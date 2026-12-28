@@ -1,0 +1,244 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Hearings</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="/static/vendor/bootstrap.min.css" rel="stylesheet">
+<link href="/static/vendor/bootstrap-icons.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="/static/vendor/fullcalendar.global.min.js"></script>
+<style>.fc .fc-button{background:#3E263F;border-color:#3E263F}.fc-event{cursor:pointer}.fc-event.st-Cancelled,.fc-event.st-Postponed{opacity:.45;text-decoration:line-through}
+.fc-event.st-Completed{opacity:.7}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}tr.go{cursor:pointer}.legend span{margin-right:14px;font-size:13px}</style>
+</head><body>
+<main class="main">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="fw-bold m-0">Hearings</h1>
+    <div><div class="btn-group me-2"><button class="btn btn-navy" id="vList">List</button><button class="btn btn-outline-secondary" id="vCal">Calendar</button></div>
+      <button class="btn btn-navy" id="addBtn"><i class="bi bi-plus-lg me-2"></i>Add Hearing</button></div>
+  </div>
+  <div class="row g-2 mb-2">
+    <div class="col-md-3"><label class="form-label" for="fcourt">Court</label><select id="fcourt" class="form-select"><option value="-1">All courts</option></select></div>
+    <div class="col-md-2"><label class="form-label" for="fstat">Status</label><select id="fstat" class="form-select"><option value="">Any status</option><option>Scheduled</option><option>Rescheduled</option><option>Completed</option><option>Postponed</option><option>Cancelled</option></select></div>
+    <div class="col-md-2" id="scopeBox"><label class="form-label" for="fscope">Show</label><select id="fscope" class="form-select"><option value="">Any date</option><option value="today">Today</option><option value="week">This week</option><option value="month">This month</option><option value="upcoming">Upcoming</option><option value="past">Past</option></select></div>
+    <div class="col-md-2" id="frmBox"><label class="form-label" for="ffrm">From</label><input id="ffrm" type="date" class="form-control"></div>
+    <div class="col-md-2" id="toBox"><label class="form-label" for="fto">To</label><input id="fto" type="date" class="form-control"></div>
+    <div class="col-md-3"><label class="form-label" for="fq">Search</label><input id="fq" class="form-control" placeholder="Search case, client or purpose"></div>
+  </div>
+  <div class="legend mb-3 text-secondary" id="legend"></div>
+
+  <div class="tbl" id="listBox" style="overflow-x:auto"><table class="table table-hover mb-0 align-middle">
+    <thead><tr><th>Date &amp; time</th><th>Case</th><th>Client</th><th>Court</th><th>Room</th><th>Purpose</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <div class="bg-white border rounded-3 p-3 d-none" id="calBox"><div id="cal"></div></div>
+</main>
+
+<!-- schedule / edit -->
+<div class="modal fade" id="hm"><div class="modal-dialog"><form class="modal-content" id="hf">
+  <div class="modal-header"><h5 class="modal-title" id="hmT">Add Hearing</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body">
+    <div id="herr" class="alert alert-danger d-none"></div>
+    <label class="small text-secondary">Case</label><select id="hcase" class="form-select mb-2" required></select>
+    <div class="row g-2 mb-2"><div class="col-7"><label class="small text-secondary" id="hatLbl">Date and time</label><input id="hat" type="datetime-local" class="form-control" required></div>
+      <div class="col-5"><label class="small text-secondary">Status</label><select id="hstat" class="form-select"><option>Scheduled</option><option>Completed</option></select></div></div>
+    <div class="row g-2 mb-2"><div class="col-4"><label class="small text-secondary">Court room</label><input id="hroom" class="form-control" maxlength="40"></div>
+      <div class="col-8"><label class="small text-secondary">Judge</label><input id="hjudge" class="form-control" maxlength="100"></div></div>
+    <label class="small text-secondary">Purpose</label><input id="hpurpose" class="form-control mb-2" maxlength="200" placeholder="e.g. Arguments, evidence, final hearing">
+    <label class="small text-secondary">Notes</label><textarea id="hnotes" class="form-control mb-2" rows="2" maxlength="1000"></textarea>
+    <div id="rsBox" class="border rounded-3 p-2 mb-2 d-none" style="background:#FBF7EE">
+      <div class="small fw-semibold mb-1"><i class="bi bi-arrow-repeat me-1"></i><span id="rsTitle">The date or time is changing. Please say why.</span></div>
+      <div class="row g-2"><div class="col-5"><label class="small text-secondary">Asked by</label><select id="hby" class="form-select" aria-label="Asked by"><option value="">Choose...</option><option>Client</option><option>Lawyer</option><option>Court</option><option>Other</option></select></div>
+        <div class="col-7"><label class="small text-secondary">Reason</label><input id="hreason" class="form-control" maxlength="500" minlength="5" placeholder="e.g. Client unwell, court adjourned"></div></div>
+    </div>
+    <div id="outBox" class="mb-2 d-none"><label class="small text-secondary" id="outLbl">Notes for the record (optional)</label><textarea id="hout" class="form-control" rows="2" maxlength="1000"></textarea></div>
+    <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="hvis"><label class="form-check-label" for="hvis">Show this hearing to the client</label></div>
+    <div class="small text-secondary mt-2">The court and judge come from the case when left blank. Overlaps with other appointments are blocked, and short gaps between different courts ask for confirmation.</div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-navy" id="hsave">Save hearing</button></div></form></div></div>
+
+<!-- outcome -->
+<div class="modal fade" id="om"><div class="modal-dialog"><form class="modal-content" id="of">
+  <div class="modal-header"><h5 class="modal-title">Record hearing outcome</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body">
+    <div id="oerr" class="alert alert-danger d-none"></div>
+    <label class="small text-secondary">What happened?</label>
+    <select id="ost" class="form-select mb-2"><option>Completed</option><option>Postponed</option><option>Cancelled</option></select>
+    <div id="orBox" class="border rounded-3 p-2 mb-2 d-none" style="background:#FBF7EE">
+      <div class="row g-2"><div class="col-5"><label class="small text-secondary">Asked by</label><select id="oby" class="form-select"><option value="">Choose...</option><option>Client</option><option>Lawyer</option><option>Court</option><option>Other</option></select></div>
+        <div class="col-7"><label class="small text-secondary" id="orLbl">Reason</label><input id="oreason" class="form-control" maxlength="500" minlength="5" placeholder="Why is it being cancelled or postponed?"></div></div>
+    </div>
+    <label class="small text-secondary">Outcome / order passed</label><textarea id="otxt" class="form-control mb-2" rows="3" maxlength="1000"></textarea>
+    <label class="small text-secondary">Next hearing (optional, creates it automatically)</label><input id="onext" type="datetime-local" class="form-control">
+  </div>
+  <div class="modal-footer"><button class="btn btn-navy">Save outcome</button></div></form></div></div>
+
+<!-- details -->
+<div class="modal fade" id="dm"><div class="modal-dialog modal-lg"><div class="modal-content">
+  <div class="modal-header"><div><h5 class="modal-title" id="dT"></h5><div id="dB"></div></div><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body" id="dBody"></div><div class="modal-footer" id="dFoot"></div></div></div></div>
+
+<script src="/static/vendor/bootstrap.bundle.min.js"></script>
+<script src="/static/shell.js"></script>
+<script>
+shell('hearings');
+const $ = id => document.getElementById(id), hm = new bootstrap.Modal($('hm')), om = new bootstrap.Modal($('om')), dm = new bootstrap.Modal($('dm'));
+const qs = new URLSearchParams(location.search);
+// "Rescheduled" = still an upcoming hearing, but its date was moved at least once
+const statBadge = x => (x.status === 'Scheduled' && x.reschedules > 0 && !x.missed)
+  ? '<span class="badge" style="background:#8E5BA8;color:#fff">Rescheduled</span>' : hearingBadge(x.status, x.missed);
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const local = d => `${ymd(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+let view = qs.get('view') === 'calendar' ? 'cal' : 'list', cal = null, COURTS = [], CASES = [], editId = null, curId = null, CUR = null;
+if (qs.get('court')) { /* set after courts load */ }
+
+function params(forCal) {
+  const p = new URLSearchParams({ court_id: $('fcourt').value, status: $('fstat').value, q: $('fq').value });
+  if (qs.get('case')) p.set('case_id', qs.get('case'));
+  if (!forCal) { p.set('scope', $('fscope').value); if ($('ffrm').value) p.set('frm', $('ffrm').value); if ($('fto').value) p.set('to', $('fto').value); }
+  return p;
+}
+async function loadList() {
+  const l = await api('/api/hearings?' + params(false));
+  $('rows').innerHTML = l.map(h => `<tr class="go" onclick="openDetail(${h.id})"><td class="text-nowrap fw-semibold">${dtFmt(h.at)}</td>
+    <td><b>${esc(h.case_no)}</b><div class="small text-secondary">${esc(h.title)}</div></td><td>${esc(h.client)}</td>
+    <td><span class="dot" style="background:${courtColor(h.court_id)}"></span>${esc(h.court)}</td><td>${esc(h.room) || '-'}</td>
+    <td>${esc(h.purpose) || '-'}</td><td>${statBadge(h)}</td></tr>`).join('')
+    || '<tr><td colspan="7" class="text-center text-secondary py-4">No hearings match these filters.</td></tr>';
+}
+function initCal() {
+  cal = new FullCalendar.Calendar($('cal'), {
+    initialView: 'dayGridMonth', height: 'auto', timeZone: 'local', nowIndicator: true,
+    headerToolbar: { left: 'prev,next today', center: 'title', right: 'dayGridMonth,timeGridWeek,timeGridDay,listWeek' },
+    events: (info, ok, fail) => { const p = params(true); p.set('frm', ymd(info.start)); p.set('to', ymd(info.end));
+      api('/api/hearings?' + p).then(l => ok(l.map(h => ({ id: h.id, title: `${h.case_no} · ${h.court}`, start: h.at,
+        end: new Date(new Date(h.at).getTime() + 3600000), color: courtColor(h.court_id), classNames: ['st-' + h.status] })))).catch(fail); },
+    eventClick: i => openDetail(+i.event.id)
+  });
+  cal.render();
+}
+function setView(v) {
+  view = v;
+  $('vList').className = 'btn ' + (v === 'list' ? 'btn-navy' : 'btn-outline-secondary'); $('vCal').className = 'btn ' + (v === 'cal' ? 'btn-navy' : 'btn-outline-secondary');
+  $('listBox').classList.toggle('d-none', v !== 'list'); $('calBox').classList.toggle('d-none', v !== 'cal');
+  ['scopeBox', 'frmBox', 'toBox'].forEach(i => $(i).classList.toggle('d-none', v === 'cal'));
+  if (v === 'cal') { if (!cal) initCal(); else cal.refetchEvents(); } else loadList();
+}
+const refresh = () => view === 'cal' ? cal.refetchEvents() : loadList();
+$('vList').onclick = () => setView('list'); $('vCal').onclick = () => setView('cal');
+['fcourt', 'fstat', 'fscope', 'ffrm', 'fto'].forEach(i => $(i).onchange = refresh);
+let tq; $('fq').oninput = () => { clearTimeout(tq); tq = setTimeout(refresh, 300); };
+
+// ----- details -----
+async function openDetail(id) {
+  let h; try { h = await api('/api/hearings/' + id); } catch (e) { return toast(e.message, 'danger'); }
+  CUR = h; curId = id;
+  $('dT').innerHTML = `<a href="/static/workspace.html?id=${h.case_id}" class="text-decoration-none">${esc(h.case_no)}</a> · ${esc(h.title)}`;
+  $('dB').innerHTML = statBadge(h) + (h.visible ? ' <span class="badge text-bg-info">Visible to client</span>' : '');
+  const rows = [['When', dtFmt(h.at)], ['Court', h.court + (h.court_type ? ' (' + h.court_type + ')' : '')], ['Court room', h.room || '-'], ['Judge', h.judge || '-'],
+    ['Client', h.client], ['Purpose', h.purpose || '-'], ['Notes', h.notes || '-'], ['Outcome', h.outcome || '-'], ['Next hearing', h.next_date ? dateFmt(h.next_date) : '-']];
+  if (h.reason) rows.splice(7, 0, [h.status === 'Scheduled' ? 'Rescheduled because' : h.status + ' because', h.reason + (h.changed_by ? ' (asked by ' + h.changed_by + ')' : '')]);
+  if (h.previous_at) rows.splice(1, 0, ['Moved from', dtFmt(h.previous_at) + (h.reschedules > 1 ? ' (rescheduled ' + h.reschedules + ' times)' : '')]);
+  $('dBody').innerHTML = `<dl class="row small mb-3">${rows.map(([k, v]) => `<dt class="col-sm-3 text-secondary fw-normal">${k}</dt><dd class="col-sm-9">${esc(v)}</dd>`).join('')}</dl>
+    <h6>Hearing history for this case</h6>${h.history.length ? h.history.map(x => `<div class="d-flex justify-content-between align-items-start border-bottom py-2 small">
+      <div><b>${dtFmt(x.at)}</b> ${esc(x.purpose)}<div class="text-secondary">${esc(x.outcome)}</div>${x.reason ? `<div class="text-secondary">Reason${x.changed_by ? ' (' + esc(x.changed_by) + ')' : ''}: ${esc(x.reason)}</div>` : ''}</div><div>${statBadge(x)}</div></div>`).join('') : '<div class="text-secondary small">No other hearings yet.</div>'}`;
+  $('dFoot').innerHTML = h.status === 'Scheduled' ? `<button class="btn btn-outline-secondary" onclick="editHearing()"><i class="bi bi-pencil me-1"></i>Edit hearing</button>
+    <button class="btn btn-navy" onclick="openOutcome()"><i class="bi bi-check2-square me-1"></i>Record outcome</button>` : '';
+  dm.show();
+}
+
+// ----- schedule / edit -----
+async function loadCases() { CASES = (await api('/api/cases')).filter(c => c.status !== 'Closed'); }
+function caseOptions(sel) { return CASES.map(c => `<option value="${c.id}" ${c.id === sel ? 'selected' : ''}>${esc(c.case_no)} · ${esc(c.title)} (${esc(c.client)})</option>`).join(''); }
+function openForm(h) {
+  editId = h ? h.id : null; $('herr').classList.add('d-none'); $('hf').reset(); $('rsBox').classList.add('d-none'); $('hby').required = $('hreason').required = false; origAt = h ? local(new Date(h.at)) : '';
+  $('hmT').textContent = h ? 'Edit hearing' : 'Add Hearing';
+  if (!CASES.length) return toast('Create an open case first', 'warning');
+  $('hcase').innerHTML = caseOptions(h ? h.case_id : +qs.get('case')); $('hcase').disabled = !!h;
+  $('hstat').innerHTML = h ? '<option>Scheduled</option><option>Rescheduled</option><option>Postponed</option><option>Cancelled</option><option>Completed</option>' : '<option>Scheduled</option><option>Completed</option>';
+  $('hat').disabled = false;
+  origStat = h && h.reschedules > 0 ? 'Rescheduled' : 'Scheduled'; $('hstat').value = h ? origStat : 'Scheduled';
+  if (h) { $('hat').value = local(new Date(h.at)); $('hroom').value = h.room; $('hjudge').value = h.judge; $('hpurpose').value = h.purpose; $('hnotes').value = h.notes; $('hvis').checked = h.visible; }
+  else { const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(10, 0, 0, 0); $('hat').value = local(d); }
+  syncStatus(); hm.show();
+}
+function editHearing() { dm.hide(); openForm(CUR); }
+let origAt = '', origStat = 'Scheduled';
+const CLOSING = ['Postponed', 'Cancelled', 'Completed'];     // these end the hearing and are saved as its outcome
+function syncStatus() {                                  // shows only the fields the chosen status needs
+  const st = $('hstat').value, closing = !!editId && CLOSING.includes(st);
+  const moving = !!editId && !closing && ($('hat').value !== origAt || (st === 'Rescheduled' && origStat !== 'Rescheduled'));
+  const needWhy = moving || (!!editId && (st === 'Postponed' || st === 'Cancelled'));
+  $('rsBox').classList.toggle('d-none', !needWhy); $('hby').required = $('hreason').required = needWhy;
+  $('rsTitle').textContent = st === 'Cancelled' ? 'Why is this hearing cancelled?' : st === 'Postponed' ? 'Why is this hearing postponed?' : 'The date or time is changing. Please say why.';
+  $('outBox').classList.toggle('d-none', !closing);
+  $('outLbl').textContent = st === 'Completed' ? 'What happened / order passed (optional)' : 'Notes for the record (optional)';
+  if (closing && st === 'Cancelled') $('hat').value = origAt;
+  $('hat').disabled = closing && st === 'Cancelled';
+  $('hatLbl').textContent = closing && st !== 'Cancelled' ? 'Next hearing date (optional, only if already fixed)' : 'Date and time';
+  $('hsave').textContent = closing ? 'Save as ' + st.toLowerCase() : 'Save hearing';
+  if (needWhy) $('rsBox').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+function dateChanged() {                                 // changing the date switches the status to Rescheduled by itself
+  if (editId && !CLOSING.includes($('hstat').value)) $('hstat').value = $('hat').value !== origAt ? 'Rescheduled' : origStat;
+  syncStatus();
+}
+$('hat').oninput = dateChanged; $('hat').onchange = dateChanged;
+$('hstat').onchange = () => {
+  if (!editId) return;
+  const st = $('hstat').value;
+  if (st === 'Scheduled' && $('hat').value !== origAt) $('hat').value = origAt;                       // back to the original date
+  syncStatus();
+  if (st === 'Rescheduled' && origStat !== 'Rescheduled') { $('hat').focus(); toast('Now choose the new date and time', 'info'); }
+};
+$('addBtn').onclick = () => openForm(null);
+$('hf').onsubmit = async e => {
+  e.preventDefault();
+  const body = { case_id: +$('hcase').value, hearing_at: $('hat').value, room: $('hroom').value, judge: $('hjudge').value, purpose: $('hpurpose').value,
+    notes: $('hnotes').value, visible: $('hvis').checked, status: editId ? 'Scheduled' : $('hstat').value, force: false,
+    reason: $('hreason').value, by: $('hby').value };
+  const err = t => { $('herr').textContent = t; $('herr').classList.remove('d-none'); $('herr').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
+  $('herr').classList.add('d-none');
+  const st = $('hstat').value;
+  if (editId && CLOSING.includes(st)) {                                  // Postponed / Cancelled / Completed
+    if (st !== 'Completed' && (!body.by || body.reason.trim().length < 5)) return err('Please choose who asked and write the reason (at least 5 characters).');
+    $('hsave').disabled = true;
+    try {
+      await api(`/api/hearings/${editId}/outcome`, 'POST', { status: st, outcome: $('hout').value, reason: body.reason, by: body.by,
+        next_at: st !== 'Cancelled' && body.hearing_at !== origAt ? body.hearing_at : null });
+      hm.hide(); toast('Hearing marked ' + st.toLowerCase()); refresh();
+    } catch (x) { err(x.message); } finally { $('hsave').disabled = false; }
+    return;
+  }
+  if (editId && $('hstat').value === 'Rescheduled' && origStat !== 'Rescheduled' && body.hearing_at === origAt) return err('To reschedule, choose a new date and time.');
+  if (editId && body.hearing_at !== origAt && (!body.by || body.reason.trim().length < 5)) return err('Please choose who asked for the change and write the reason (at least 5 characters).');
+  $('hsave').disabled = true;
+  try {
+    if (body.status === 'Scheduled') {                                  // show conflicts before saving
+      const c = await api('/api/hearings/check' + (editId ? '?exclude_id=' + editId : ''), 'POST', body);
+      if (c.conflicts.length) return err('Schedule conflict: ' + c.conflicts.join('; ') + '. Choose another time.');
+      if (c.warnings.length) { if (!confirm('Warning:\n- ' + c.warnings.join('\n- ') + '\n\nSave this hearing anyway?')) return; body.force = true; }
+    }
+    await api(editId ? '/api/hearings/' + editId : '/api/hearings', editId ? 'PUT' : 'POST', body);
+    hm.hide(); toast(editId ? 'Hearing updated' : 'Hearing scheduled'); refresh();
+  } catch (x) { err(x.message); } finally { $('hsave').disabled = false; }
+};
+
+// ----- outcome -----
+function openOutcome() { dm.hide(); $('oerr').classList.add('d-none'); $('of').reset(); showReason(); om.show(); }
+function showReason() { const need = ['Postponed', 'Cancelled'].includes($('ost').value); $('orBox').classList.toggle('d-none', !need);
+  $('oby').required = $('oreason').required = need;
+  $('orLbl').textContent = $('ost').value === 'Cancelled' ? 'Reason for cancelling' : 'Reason for postponing'; }
+$('ost').onchange = showReason;
+$('of').onsubmit = async e => {
+  e.preventDefault();
+  try {
+    const r = await api(`/api/hearings/${curId}/outcome`, 'POST', { status: $('ost').value, outcome: $('otxt').value, next_at: $('onext').value || null, reason: $('oreason').value, by: $('oby').value });
+    om.hide(); toast(r.next_id ? 'Outcome saved and the next hearing was scheduled' : 'Outcome saved'); refresh();
+  } catch (x) { $('oerr').textContent = x.message; $('oerr').classList.remove('d-none'); $('oerr').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+};
+
+(async () => {
+  COURTS = await api('/api/courts');
+  $('fcourt').insertAdjacentHTML('beforeend', COURTS.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('') + '<option value="0">Court Not Assigned</option>');
+  if (qs.get('court') !== null && qs.get('court') !== '') $('fcourt').value = qs.get('court');
+  $('legend').innerHTML = COURTS.map(c => `<span><span class="dot" style="background:${courtColor(c.id)}"></span>${esc(c.name)}</span>`).join('') + `<span><span class="dot" style="background:${courtColor(0)}"></span>Court Not Assigned</span>`;
+  await loadCases(); setView(view);
+  if (qs.get('new')) openForm(null);
+})();
+</script></body></html>

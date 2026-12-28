@@ -1,0 +1,388 @@
+<!doctype html><html><head><meta charset="utf-8"><title>JurisNova | Admin</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="/static/vendor/bootstrap.min.css" rel="stylesheet">
+<link href="/static/vendor/bootstrap-icons.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="/static/vendor/chart.umd.min.js"></script>
+<style>
+body{font-family:Inter,sans-serif;color:#29272B;background:#F7F5F0}
+.btn-navy{background:#3E263F;color:#fff}.btn-navy:hover{background:#573A59;color:#fff}
+.stat,.cbox,.tbl{background:#fff;border-radius:14px}
+.stat{padding:16px;height:100%;border-top:3px solid #B49A65}.stat small{color:#6E6272}.stat h3{font-weight:700;margin:4px 0 0;color:#3E263F}
+.stat.warn h3{color:#b26a00}.stat.bad h3{color:#dc3545}
+.cbox{padding:16px;height:100%}.cbox h6{font-weight:600}
+.tbl{overflow:hidden}.tbl th{background:#EDE7EC;font-weight:600;color:#3D3640;font-size:14px;text-transform:uppercase;letter-spacing:.5px;border:0}
+.sec-t{font-weight:700;color:#3E263F}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:6px 12px;font-size:14px}.kv dt{color:#6E6272;font-weight:500}.kv dd{margin:0}
+.pending-i{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #F3EEF3}.pending-i:last-child{border:0}
+[data-bs-theme=dark] body{background:#1A101B;color:#EDE7EC}
+[data-bs-theme=dark] .stat,[data-bs-theme=dark] .cbox,[data-bs-theme=dark] .tbl{background:#241526}
+[data-bs-theme=dark] .stat h3,[data-bs-theme=dark] .sec-t{color:#fff}[data-bs-theme=dark] .tbl th{background:#2E1E30;color:#BFB0C1}
+[data-bs-theme=dark] .table{--bs-table-bg:transparent;--bs-table-color:#EDE7EC}[data-bs-theme=dark] .pending-i{border-color:#3A2A3C}
+</style></head><body>
+<aside class="side">
+  <div class="logo"><b><i class="bi bi-hammer"></i></b><span>JurisNova<small>Lawyer-Client Management</small></span></div>
+  <a class="nav-i active" data-s="overview"><i class="bi bi-speedometer2"></i><span>Dashboard</span></a>
+  <a class="nav-i" data-s="users"><i class="bi bi-people"></i><span>User Management</span></a>
+  <a class="nav-i" data-s="lawyers"><i class="bi bi-patch-check"></i><span>Lawyer Verification</span><span class="badge rounded-pill bg-warning text-dark count d-none" id="navPend"></span></a>
+  <a class="nav-i" data-s="courts"><i class="bi bi-bank"></i><span>Court Management</span></a>
+  <a class="nav-i" data-s="cases"><i class="bi bi-eye"></i><span>Case Monitoring</span></a>
+  <a class="nav-i" data-s="reports"><i class="bi bi-bar-chart-line"></i><span>Reports</span></a>
+  <a class="nav-i" data-s="activity"><i class="bi bi-activity"></i><span>Audit Logs</span></a>
+  <a class="nav-i" data-s="settings"><i class="bi bi-gear"></i><span>Settings</span></a>
+  <div class="side-foot"><span id="meAv"></span><div class="side-who"><b id="meName"></b><small>Administrator</small></div></div>
+</aside>
+
+<main class="main">
+  <div class="alert alert-info small"><i class="bi bi-shield-lock me-2"></i>Administrators manage accounts and platform activity. They cannot open cases, documents, messages or payments.</div>
+
+  <!-- OVERVIEW -->
+  <section id="s-overview">
+    <h2 class="sec-t mb-3">Overview</h2>
+    <div class="row g-3 mb-3" id="cards"></div>
+    <div class="row g-3 mb-3">
+      <div class="col-lg-4"><div class="cbox"><h6><i class="bi bi-patch-exclamation me-1"></i>Awaiting verification</h6><div id="pendList"></div></div></div>
+      <div class="col-lg-4"><div class="cbox"><h6>Logins per day</h6><div style="height:210px"><canvas id="chLog"></canvas></div></div></div>
+      <div class="col-lg-4"><div class="cbox"><h6>New accounts per day</h6><div style="height:210px"><canvas id="chSign"></canvas></div></div></div>
+    </div>
+    <div class="row g-3">
+      <div class="col-lg-4"><div class="cbox"><h6>Platform usage</h6><ul class="list-group list-group-flush" id="usage"></ul></div></div>
+      <div class="col-lg-8"><div class="cbox"><div class="d-flex justify-content-between"><h6>Latest activity</h6><a href="#activity" class="small text-decoration-none">See all</a></div><div id="recent"></div></div></div>
+    </div>
+  </section>
+
+  <!-- USERS -->
+  <section id="s-users" class="d-none">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <h2 class="sec-t m-0">Users</h2>
+      <button class="btn btn-outline-secondary btn-sm" id="exUsers"><i class="bi bi-download me-1"></i>Export CSV</button>
+    </div>
+    <div class="row g-2 mb-3">
+      <div class="col-md-5"><label class="form-label" for="uq">Search users</label><input id="uq" class="form-control" placeholder="Search name, email, enrollment number or city"></div>
+      <div class="col-md-2"><label class="form-label" for="ur">Role</label><select id="ur" class="form-select"><option value="">All roles</option><option value="lawyer">Lawyers</option><option value="client">Clients</option><option value="admin">Admins</option></select></div>
+      <div class="col-md-2"><label class="form-label" for="us">Status</label><select id="us" class="form-select"><option value="">Any status</option><option value="active">Active</option><option value="disabled">Disabled</option></select></div>
+    </div>
+    <div class="tbl" style="overflow-x:auto"><table class="table table-hover mb-0 align-middle">
+      <thead><tr><th>User</th><th>Role</th><th>Joined</th><th>Last login</th><th>Status</th><th></th></tr></thead><tbody id="uRows"></tbody></table></div>
+    <div class="d-flex justify-content-between align-items-center mt-2"><span class="small text-secondary" id="uInfo"></span>
+      <div class="btn-group btn-group-sm"><button class="btn btn-outline-secondary" id="uPrev">Previous</button><button class="btn btn-outline-secondary" id="uNext">Next</button></div></div>
+  </section>
+
+  <!-- LAWYERS -->
+  <section id="s-lawyers" class="d-none">
+    <h2 class="sec-t mb-1">Lawyers</h2>
+    <p class="text-secondary small">Check each lawyer's Bar Council enrollment number against your state bar's published list, then mark them Verified. Clients see a Verified badge next to verified lawyers.</p>
+    <div class="row g-2 mb-3">
+      <div class="col-md-5"><label class="form-label" for="lq">Search lawyers</label><input id="lq" class="form-control" placeholder="Search name, enrollment number or city"></div>
+      <div class="col-md-3"><label class="form-label" for="lv">Verification</label><select id="lv" class="form-select"><option value="no">Awaiting verification</option><option value="yes">Verified</option><option value="">All lawyers</option></select></div>
+    </div>
+    <div class="tbl" style="overflow-x:auto"><table class="table table-hover mb-0 align-middle">
+      <thead><tr><th>Lawyer</th><th>Enrollment no.</th><th>City / firm</th><th>Experience</th><th>Clients / cases</th><th>Status</th><th></th></tr></thead><tbody id="lRows"></tbody></table></div>
+    <h2 class="sec-t mt-4 mb-2">Workload</h2>
+    <p class="text-secondary small">Counts only. Open cases, hearings in the next 7 days and open tasks per active lawyer.</p>
+    <div class="tbl" style="overflow-x:auto"><table class="table table-hover mb-0 align-middle">
+      <thead><tr><th>Lawyer</th><th>City</th><th class="text-end">Open cases</th><th class="text-end">Hearings (7 days)</th><th class="text-end">Open tasks</th><th class="text-end">Overdue</th></tr></thead>
+      <tbody id="wRows"></tbody></table></div>
+  </section>
+
+  <!-- COURTS -->
+  <section id="s-courts" class="d-none">
+    <h2 class="sec-t mb-1">Courts</h2>
+    <p class="text-secondary small mb-3" id="cSummary"></p>
+    <div class="row g-2 mb-3">
+      <div class="col-md-5"><label class="form-label" for="cq">Search courts</label><input id="cq" class="form-control" placeholder="Search court, city, judge or lawyer"></div>
+      <div class="col-md-3"><label class="form-label" for="cs">State</label><select id="cs" class="form-select"><option value="">All states</option></select></div>
+      <div class="col-md-2"><label class="form-label" for="cst">Status</label><select id="cst" class="form-select"><option value="">Any status</option>
+        <option value="active">Active</option><option value="inactive">Inactive</option></select></div>
+    </div>
+    <div class="tbl" style="overflow-x:auto"><table class="table table-hover mb-0 align-middle">
+      <thead><tr><th>Court</th><th>Type</th><th>Location</th><th>Judge / room</th><th>Lawyer</th><th>Cases</th><th>Status</th><th></th></tr></thead>
+      <tbody id="cRows"></tbody></table></div>
+    <div class="d-flex justify-content-between align-items-center mt-2"><span class="small text-secondary" id="cInfo"></span>
+      <div class="btn-group btn-group-sm"><button class="btn btn-outline-secondary" id="cPrev" type="button">Previous</button><button class="btn btn-outline-secondary" id="cNext" type="button">Next</button></div></div>
+  </section>
+
+  <!-- ACTIVITY -->
+  <section id="s-cases" class="d-none">
+    <h2 class="sec-t mb-1">Case Monitoring</h2>
+    <p class="text-secondary small">Counts only. Administrators never see case titles, clients, documents or messages.</p>
+    <div class="row row-cols-2 row-cols-lg-5 g-3 mb-3" id="cmCards"></div>
+    <div class="row g-3 mb-3">
+      <div class="col-lg-4"><div class="cbox p-3 h-100"><h6>Cases by category</h6><div id="cmCat"></div></div></div>
+      <div class="col-lg-4"><div class="cbox p-3 h-100"><h6>Cases opened per month</h6><div id="cmMonths"></div></div></div>
+      <div class="col-lg-4"><div class="cbox p-3 h-100"><h6>Final outcomes</h6><div id="cmOut"></div></div></div>
+    </div>
+    <h6 class="mt-3">Workload by lawyer</h6>
+    <div class="tbl" style="overflow-x:auto"><table class="table mb-0 align-middle"><thead><tr><th>Lawyer</th><th>City</th><th>Open cases</th><th>Closed</th><th>Hearings (7 days)</th><th>Overdue tasks</th><th>No update for 30+ days</th></tr></thead><tbody id="cmRows"></tbody></table></div>
+  </section>
+  <section id="s-reports" class="d-none">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1"><h2 class="sec-t m-0">Reports</h2>
+      <div><button class="btn btn-outline-secondary btn-sm" onclick="exportReport('csv')"><i class="bi bi-filetype-csv me-1"></i>Download CSV</button>
+        <button class="btn btn-outline-secondary btn-sm ms-1" onclick="exportReport('xlsx')"><i class="bi bi-file-earmark-excel me-1"></i>Download Excel</button></div></div>
+    <p class="text-secondary small">Platform activity for the last 6 months. Counts only, with no case content.</p>
+    <div class="tbl" style="overflow-x:auto"><table class="table mb-0 align-middle"><thead id="rpHead"></thead><tbody id="rpRows"></tbody></table></div>
+  </section>
+  <section id="s-settings" class="d-none">
+    <h2 class="sec-t mb-3">Settings</h2>
+    <div class="row g-3">
+      <div class="col-lg-6"><div class="cbox p-3" style="height:auto"><h6>My account</h6>
+        <form id="stAcc" class="row g-2"><div class="col-12"><label class="form-label" for="stName">Name</label><input id="stName" class="form-control" required minlength="2" maxlength="100"></div>
+          <div class="col-12"><label class="form-label" for="stPhone">Phone</label><input id="stPhone" class="form-control" maxlength="20"></div>
+          <div class="col-12"><button class="btn btn-navy">Save</button></div></form></div>
+        <div class="cbox p-3 mt-3" style="height:auto"><h6>Change password</h6>
+        <form id="stPw" class="row g-2"><div class="col-12"><label class="form-label" for="pwCur">Current password</label><input id="pwCur" type="password" class="form-control" required autocomplete="current-password"></div>
+          <div class="col-12"><label class="form-label" for="pwNew">New password</label><input id="pwNew" type="password" class="form-control" required minlength="8" autocomplete="new-password"><div class="form-text">At least 8 characters.</div></div>
+          <div class="col-12"><button class="btn btn-navy">Change password</button></div></form></div></div>
+      <div class="col-lg-6"><div class="cbox p-3" style="height:auto"><h6>Platform checks</h6><div id="stSys">Loading...</div></div></div>
+    </div>
+  </section>
+  <section id="s-activity" class="d-none">
+    <h2 class="sec-t mb-3">Activity log</h2>
+    <div class="row g-2 mb-3">
+      <div class="col-md-3"><label class="form-label" for="aa">Action</label><select id="aa" class="form-select"><option value="">All events</option></select></div>
+      <div class="col-md-5"><label class="form-label" for="aq">Search the log</label><input id="aq" class="form-control" placeholder="Search by person or detail"></div>
+    </div>
+    <div class="tbl" style="overflow-x:auto"><table class="table mb-0 align-middle">
+      <thead><tr><th>When</th><th>Who</th><th>Event</th><th>Detail</th></tr></thead><tbody id="aRows"></tbody></table></div>
+  </section>
+</main>
+
+<!-- user detail -->
+<div class="modal fade" id="um"><div class="modal-dialog modal-lg"><div class="modal-content">
+  <div class="modal-header"><div class="d-flex align-items-center gap-3"><span id="umAv"></span><div><h5 class="modal-title" id="umName"></h5><div id="umBadges"></div></div></div>
+    <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body" id="umBody"></div>
+  <div class="modal-footer" id="umFoot"></div></div></div></div>
+
+<script src="/static/vendor/bootstrap.bundle.min.js"></script>
+<script src="/static/shell.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+if (me.role !== 'admin') location = '/static/login.html';
+document.body.classList.add('has-side');
+$('meAv').innerHTML = avt(me.id, me.name, 34); $('meName').textContent = me.name;
+document.body.insertAdjacentHTML('beforeend', '<div class="side-scrim" id="scrim"></div>');
+topbar('admin', 'Administration', false);
+if (localStorage.getItem('jn-side') === '1') document.body.classList.add('side-collapsed'); else autoCollapse();
+const modal = new bootstrap.Modal($('um'));
+const fmt = iso => iso ? new Date(iso).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : 'Never';
+const ago = iso => { if (!iso) return 'Never'; const m = Math.round((Date.now() - new Date(iso)) / 60000);
+  return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : new Date(iso).toLocaleDateString(); };
+const LABEL = { login: 'Login', login_failed: 'Failed login', register: 'Registered', disable_user: 'Account disabled', enable_user: 'Account enabled',
+  reset_link_sent: 'Reset link sent', verify_lawyer: 'Lawyer verified', unverify_lawyer: 'Verification removed', recover_ok: 'Password recovered',
+  recover_failed: 'Failed recovery', recover_details_ok: 'Verified by details', recovery_regen: 'New recovery codes', security_set: 'Security question set',
+  archive_client: 'Client archived', restore_client: 'Client restored', delete_client: 'Client deleted', export_client: 'Client file exported',
+  conflict_override: 'Conflict warning overridden', court_enable: 'Court activated', court_disable: 'Court deactivated', case_edit: 'Case edited', deadline_status: 'Task status changed', client_task_status: 'Client updated task' };
+const roleBadge = r => `<span class="badge text-bg-${r === 'admin' ? 'dark' : r === 'lawyer' ? 'primary' : 'secondary'}">${r}</span>`;
+const verBadge = x => x.role !== 'lawyer' ? '' : x.verified ? '<span class="badge text-bg-success ms-1"><i class="bi bi-patch-check-fill me-1"></i>Verified</span>' : '<span class="badge text-bg-warning ms-1">Awaiting verification</span>';
+const evBadge = a => `<span class="badge text-bg-${a === 'login_failed' || a === 'recover_failed' ? 'danger' : /disable|unverify|delete/.test(a) ? 'warning' : 'light border'}">${esc(LABEL[a] || a)}</span>`;
+const charts = {};
+function mk(id, cfg) {
+  if (charts[id]) charts[id].destroy();
+  cfg.options = Object.assign({ responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }, cfg.options || {});
+  charts[id] = new Chart($(id), cfg);
+}
+
+// ----- sections -----
+const SECTIONS = ['overview', 'users', 'lawyers', 'courts', 'cases', 'reports', 'activity', 'settings'];
+function go(name) {
+  if (!SECTIONS.includes(name)) name = 'overview';
+  SECTIONS.forEach(s => { $('s-' + s).classList.toggle('d-none', s !== name); });
+  document.querySelectorAll('.nav-i[data-s]').forEach(a => a.classList.toggle('active', a.dataset.s === name));
+  if (location.hash.slice(1) !== name) history.replaceState(null, '', '#' + name);
+  ({ overview: loadOverview, users: loadUsers, lawyers: loadLawyers, courts: loadCourts, cases: loadCases, reports: loadReports, activity: loadActivity, settings: loadSettings })[name]();
+}
+document.querySelectorAll('.nav-i[data-s]').forEach(a => a.onclick = () => go(a.dataset.s));
+window.addEventListener('hashchange', () => go(location.hash.slice(1)));
+
+// ----- overview -----
+async function loadOverview() {
+  const d = await api('/api/admin/overview'), r = d.roles, total = Object.values(r).reduce((a, b) => a + b, 0);
+  $('cards').innerHTML = [['Total users', total, ''], ['Lawyers', r.lawyer || 0, ''], ['Clients', r.client || 0, ''],
+    ['Awaiting verification', d.pending_lawyers, d.pending_lawyers ? 'warn' : ''], ['Active (7 days)', d.active_7, ''], ['New (7 days)', d.new_7, ''],
+    ['Logins (24h)', d.logins_24, ''], ['Failed logins (24h)', d.failed_24, d.failed_24 >= 10 ? 'bad' : ''], ['Disabled accounts', d.disabled, '']]
+    .map(([a, b, c]) => `<div class="col-6 col-lg"><div class="stat ${c}"><small>${a}</small><h3>${b}</h3></div></div>`).join('');
+  navPending(d.pending_lawyers);
+  $('pendList').innerHTML = d.pending_list.map(x => `<div class="pending-i"><div style="min-width:0"><div class="fw-semibold text-truncate">${esc(x.name)}</div>
+    <div class="small text-secondary text-truncate">${esc(x.bar_no) || 'No enrollment number'} · ${esc(x.city) || '-'}</div></div>
+    <div class="text-nowrap"><button class="btn btn-sm btn-outline-secondary" onclick="openUser(${x.id})">View</button>
+    <button class="btn btn-sm btn-success" onclick="verify(${x.id}, true)">Verify</button></div></div>`).join('')
+    || '<div class="text-secondary small py-2">No lawyers are waiting.</div>';
+  mk('chLog', { type: 'line', data: { labels: d.login_labels, datasets: [{ data: d.login_counts, borderColor: '#3E263F', backgroundColor: 'rgba(62,38,63,.12)', fill: true, tension: .3 }] },
+    options: { scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } } });
+  mk('chSign', { type: 'bar', data: { labels: d.login_labels, datasets: [{ data: d.signup_counts, backgroundColor: '#B49A65' }] },
+    options: { scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } } });
+  const u = d.usage;
+  $('usage').innerHTML = [['Cases', u.cases], ['Documents', `${u.documents} (${u.storage_mb} MB)`], ['Messages', u.messages], ['Appointments', u.appointments], ['Consultations', u.consultations]]
+    .map(([a, b]) => `<li class="list-group-item d-flex justify-content-between px-0 bg-transparent"><span>${a}</span><b>${esc(b)}</b></li>`).join('');
+  const rec = await api('/api/admin/activity?limit=8');
+  $('recent').innerHTML = rec.map(a => `<div class="pending-i"><div style="min-width:0">${evBadge(a.action)} <span class="small">${esc(a.who)}</span>
+    <div class="small text-secondary text-truncate">${esc(a.detail)}</div></div><small class="text-secondary text-nowrap">${ago(a.at)}</small></div>`).join('')
+    || '<div class="text-secondary small py-2">No activity yet.</div>';
+}
+function navPending(n) { $('navPend').textContent = n; $('navPend').classList.toggle('d-none', !n); }
+
+// ----- users -----
+let uPage = 1, uTotal = 0;
+async function loadUsers() {
+  const p = new URLSearchParams({ q: $('uq').value, role: $('ur').value, status: $('us').value, page: uPage, size: 15 });
+  const d = await api('/api/admin/users?' + p); uTotal = d.total;
+  $('uRows').innerHTML = d.items.map(x => `<tr><td><div class="d-flex align-items-center gap-2">${avt(x.id, x.name, 34)}<div style="min-width:0"><div class="fw-semibold">${esc(x.name)}${x.self ? ' <span class="badge text-bg-info">You</span>' : ''}</div>
+      <div class="small text-secondary">${esc(x.email)}${x.phone ? ' · ' + esc(x.phone) : ''}</div></div></div></td>
+    <td>${roleBadge(x.role)}${verBadge(x)}${x.role === 'lawyer' ? `<div class="small text-secondary">${x.clients} clients · ${x.cases} cases</div>` : ''}</td>
+    <td class="text-nowrap">${x.joined}</td><td class="text-nowrap">${ago(x.last_login)}</td>
+    <td>${x.active ? '<span class="badge text-bg-success">Active</span>' : '<span class="badge text-bg-danger">Disabled</span>'}</td>
+    <td class="text-end text-nowrap"><button class="btn btn-sm btn-outline-secondary" title="Details" onclick="openUser(${x.id})"><i class="bi bi-eye"></i></button>
+      <button class="btn btn-sm btn-outline-secondary" title="Email a password reset link" onclick="resetLink(${x.id})"><i class="bi bi-key"></i></button>
+      ${x.self ? '' : x.active ? `<button class="btn btn-sm btn-outline-danger" onclick="setActive(${x.id}, false)">Disable</button>` : `<button class="btn btn-sm btn-success" onclick="setActive(${x.id}, true)">Enable</button>`}</td></tr>`).join('')
+    || '<tr><td colspan="6" class="text-center text-secondary py-4">No users found</td></tr>';
+  const from = uTotal ? (d.page - 1) * d.size + 1 : 0, to = Math.min(d.page * d.size, uTotal);
+  $('uInfo').textContent = `Showing ${from}-${to} of ${uTotal}`;
+  $('uPrev').disabled = d.page <= 1; $('uNext').disabled = d.page * d.size >= uTotal;
+}
+let ut; const reloadUsers = () => { clearTimeout(ut); ut = setTimeout(() => { uPage = 1; loadUsers(); }, 300); };
+$('uq').oninput = reloadUsers; $('ur').onchange = $('us').onchange = () => { uPage = 1; loadUsers(); };
+$('uPrev').onclick = () => { uPage--; loadUsers(); }; $('uNext').onclick = () => { uPage++; loadUsers(); };
+$('exUsers').onclick = () => getFile('/api/admin/export/users', 'users.csv');
+
+// ----- lawyers -----
+async function loadLawyers() {
+  const p = new URLSearchParams({ role: 'lawyer', q: $('lq').value, verified: $('lv').value, size: 100 });
+  const d = await api('/api/admin/users?' + p);
+  $('lRows').innerHTML = d.items.map(x => `<tr><td><div class="d-flex align-items-center gap-2">${avt(x.id, x.name, 34)}<div><div class="fw-semibold">${esc(x.name)}</div><div class="small text-secondary">${esc(x.email)}</div></div></div></td>
+    <td class="fw-semibold">${esc(x.bar_no) || '<span class="text-secondary">Not given</span>'}</td>
+    <td>${esc(x.city) || '-'}<div class="small text-secondary">${esc(x.firm)}</div></td>
+    <td>${x.years_exp != null ? x.years_exp + ' yrs' : '-'}<div class="small text-secondary">${esc(x.practice_areas)}</div></td>
+    <td>${x.clients} / ${x.cases}</td><td>${x.verified ? '<span class="badge text-bg-success">Verified</span>' : '<span class="badge text-bg-warning">Awaiting</span>'}${x.active ? '' : ' <span class="badge text-bg-danger">Disabled</span>'}</td>
+    <td class="text-end text-nowrap"><button class="btn btn-sm btn-outline-secondary" onclick="openUser(${x.id})">View</button>
+      ${x.verified ? `<button class="btn btn-sm btn-outline-danger" onclick="verify(${x.id}, false)">Remove</button>` : `<button class="btn btn-sm btn-success" onclick="verify(${x.id}, true)">Verify</button>`}</td></tr>`).join('')
+    || '<tr><td colspan="7" class="text-center text-secondary py-4">No lawyers in this list</td></tr>';
+  loadWorkload();
+}
+async function loadWorkload() {
+  let l; try { l = await api('/api/admin/workload'); } catch (e) { return; }
+  $('wRows').innerHTML = l.map(x => `<tr><td class="fw-semibold">${esc(x.name)}</td><td>${esc(x.city) || '-'}</td>
+    <td class="text-end">${x.open_cases}</td><td class="text-end">${x.hearings7}</td><td class="text-end">${x.open_tasks}</td>
+    <td class="text-end ${x.overdue ? 'text-danger fw-semibold' : ''}">${x.overdue}</td></tr>`).join('')
+    || '<tr><td colspan="6" class="text-center text-secondary py-3">No active lawyers</td></tr>';
+}
+let lt; $('lq').oninput = () => { clearTimeout(lt); lt = setTimeout(loadLawyers, 300); }; $('lv').onchange = loadLawyers;
+
+// ----- courts -----
+let cPage = 1, cTotal = 0; const C_SIZE = 25;
+async function loadCourts() {
+  const p = new URLSearchParams({ q: $('cq').value.trim(), state: $('cs').value, status: $('cst').value, page: cPage, size: C_SIZE });
+  let d; try { d = await api('/api/admin/courts?' + p); } catch (e) { return toast(e.message, 'danger'); }
+  cTotal = d.total;
+  if ($('cs').options.length === 1) $('cs').insertAdjacentHTML('beforeend', d.states.map(x => `<option>${esc(x)}</option>`).join(''));
+  $('cSummary').textContent = `${d.all} courts in total, ${d.active} active. Courts are created by lawyers. You can deactivate a court that is wrong or no longer in use.`;
+  $('cRows').innerHTML = d.items.map(c => `<tr>
+    <td class="fw-semibold">${esc(c.name)}</td><td>${esc(c.type)}</td>
+    <td>${esc([c.city, c.district, c.state].filter(Boolean).join(', ')) || '-'}</td>
+    <td>${esc(c.judge) || '-'}<div class="small text-secondary">${esc(c.room)}</div></td>
+    <td>${esc(c.lawyer)}</td><td>${c.cases}</td>
+    <td>${c.active ? '<span class="badge text-bg-success">Active</span>' : '<span class="badge text-bg-secondary">Inactive</span>'}</td>
+    <td class="text-end"><button class="btn btn-sm ${c.active ? 'btn-outline-danger' : 'btn-success'}" onclick="courtActive(${c.id}, ${!c.active})">${c.active ? 'Deactivate' : 'Activate'}</button></td></tr>`).join('')
+    || '<tr><td colspan="8" class="text-center text-secondary py-4">No courts found</td></tr>';
+  const from = cTotal ? (cPage - 1) * C_SIZE + 1 : 0;
+  $('cInfo').textContent = `Showing ${from}-${Math.min(cPage * C_SIZE, cTotal)} of ${cTotal}`;
+  $('cPrev').disabled = cPage <= 1; $('cNext').disabled = cPage * C_SIZE >= cTotal;
+}
+async function courtActive(id, active) {
+  if (!active && !(await jnConfirm('Deactivate this court? The lawyer can no longer pick it for new cases.'))) return;
+  try { await api(`/api/admin/courts/${id}/active`, 'PATCH', { active }); toast(active ? 'Court activated' : 'Court deactivated'); loadCourts(); }
+  catch (e) { toast(e.message, 'danger'); }
+}
+let ct; $('cq').oninput = () => { clearTimeout(ct); ct = setTimeout(() => { cPage = 1; loadCourts(); }, 300); };
+$('cs').onchange = $('cst').onchange = () => { cPage = 1; loadCourts(); };
+$('cPrev').onclick = () => { cPage--; loadCourts(); }; $('cNext').onclick = () => { cPage++; loadCourts(); };
+
+// ----- activity -----
+async function loadActivity() {
+  if ($('aa').options.length === 1) {
+    (await api('/api/admin/activity/actions')).forEach(a => $('aa').insertAdjacentHTML('beforeend', `<option value="${esc(a)}">${esc(LABEL[a] || a)}</option>`));
+  }
+  const l = await api(`/api/admin/activity?limit=150&action=${encodeURIComponent($('aa').value)}&q=${encodeURIComponent($('aq').value)}`);
+  $('aRows').innerHTML = l.map(a => `<tr><td class="text-nowrap">${fmt(a.at)}</td><td>${esc(a.who)}</td><td>${evBadge(a.action)}</td><td class="text-secondary">${esc(a.detail)}</td></tr>`).join('')
+    || '<tr><td colspan="4" class="text-center text-secondary py-4">No matching events</td></tr>';
+}
+let at_; $('aq').oninput = () => { clearTimeout(at_); at_ = setTimeout(loadActivity, 300); }; $('aa').onchange = loadActivity;
+
+// ----- user detail -----
+async function openUser(id) {
+  let x; try { x = await api('/api/admin/users/' + id); } catch (e) { return toast(e.message, 'danger'); }
+  $('umAv').innerHTML = avt(x.id, x.name, 52); $('umName').textContent = x.name;
+  $('umBadges').innerHTML = roleBadge(x.role) + verBadge(x) + (x.active ? ' <span class="badge text-bg-success">Active</span>' : ' <span class="badge text-bg-danger">Disabled</span>');
+  const rows = [['Email', x.email], ['Phone', x.phone || '-'], ['Joined', x.joined], ['Last login', fmt(x.last_login)]];
+  if (x.role === 'lawyer') rows.push(['Enrollment no.', x.bar_no || 'Not given'], ['Firm', x.firm || '-'], ['City', x.city || '-'], ['Experience', x.years_exp != null ? x.years_exp + ' years' : '-'],
+    ['Practice areas', x.practice_areas || '-'], ['Office address', x.office_address || '-'], ['Clients / cases', `${x.clients} / ${x.cases}`], ['Documents stored', x.documents ?? 0]);
+  if (x.role === 'client') rows.push(['Lawyer', x.lawyer || 'Not linked yet']);
+  rows.push(['Security question', x.has_security ? 'Set' : 'Not set'], ['Unused recovery codes', x.recovery_codes]);
+  $('umBody').innerHTML = `<dl class="kv">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+    <h6 class="mt-4">Recent activity</h6>${x.recent.map(a => `<div class="pending-i"><div>${evBadge(a.action)} <span class="small text-secondary">${esc(a.detail)}</span></div><small class="text-secondary">${ago(a.at)}</small></div>`).join('') || '<div class="small text-secondary">None yet.</div>'}`;
+  $('umFoot').innerHTML = `${x.role === 'lawyer' ? (x.verified ? `<button class="btn btn-outline-danger" onclick="verify(${x.id}, false)">Remove verification</button>` : `<button class="btn btn-success" onclick="verify(${x.id}, true)">Verify lawyer</button>`) : ''}
+    <button class="btn btn-outline-secondary" onclick="resetLink(${x.id})"><i class="bi bi-key me-1"></i>Send reset link</button>
+    ${x.self ? '' : x.active ? `<button class="btn btn-outline-danger" onclick="setActive(${x.id}, false)">Disable account</button>` : `<button class="btn btn-success" onclick="setActive(${x.id}, true)">Enable account</button>`}`;
+  modal.show();
+}
+
+// ----- actions -----
+function refreshAll() {
+  const cur = location.hash.slice(1) || 'overview'; modal.hide(); go(cur);
+  api('/api/admin/overview').then(d => navPending(d.pending_lawyers)).catch(() => {});
+}
+async function setActive(id, active) {
+  if (!(await jnConfirm(active ? 'Re-enable this account?' : 'Disable this account? The user will be signed out and cannot log in.'))) return;
+  try { await api(`/api/admin/users/${id}/active`, 'PATCH', { active }); toast(active ? 'Account enabled' : 'Account disabled'); refreshAll(); } catch (e) { toast(e.message, 'danger'); }
+}
+async function verify(id, verified) {
+  if (!(await jnConfirm(verified ? 'Mark this lawyer as verified? Clients will see a Verified badge.' : 'Remove verification from this lawyer?'))) return;
+  try { await api(`/api/admin/users/${id}/verify`, 'PATCH', { verified }); toast(verified ? 'Lawyer verified' : 'Verification removed'); refreshAll(); } catch (e) { toast(e.message, 'danger'); }
+}
+async function resetLink(id) {
+  if (!(await jnConfirm("Send this user a password reset link? It is emailed to the user's own address."))) return;
+  try { const r = await api(`/api/admin/users/${id}/reset-link`, 'POST'); toast(r.message, 'info'); } catch (e) { toast(e.message, 'danger'); }
+}
+
+// ----- case monitoring (counts only) -----
+function barList(obj, color) {
+  const e = Object.entries(obj), max = Math.max(1, ...e.map(x => x[1]));
+  return e.map(([k, v]) => `<div class="mb-2"><div class="d-flex justify-content-between small"><span>${esc(k)}</span><b>${v}</b></div><div class="progress" style="height:7px"><div class="progress-bar" style="width:${v / max * 100}%;background:${color}"></div></div></div>`).join('') || '<div class="text-secondary small">Nothing yet</div>';
+}
+async function loadCases() {
+  const d = await api('/api/admin/case-monitor');
+  $('cmCards').innerHTML = [['Ongoing', d.groups.Ongoing, ''], ['Pending', d.groups.Pending, ''], ['Disposed', d.groups.Disposed, ''], ['No update for 30+ days', d.quiet, d.quiet ? 'warn' : ''], ['Overdue tasks', d.overdue_tasks, d.overdue_tasks ? 'warn' : '']]
+    .map(([a, b, w]) => `<div class="col"><div class="stat"><small>${a}</small><h2 class="${w ? 'text-danger' : ''}">${b}</h2></div></div>`).join('');
+  $('cmCat').innerHTML = barList(d.by_category, '#3E263F');
+  $('cmMonths').innerHTML = barList(Object.fromEntries(d.labels.map((l, i) => [l, d.opened[i]])), '#B49A65');
+  $('cmOut').innerHTML = barList(d.outcomes, '#88758A');
+  $('cmRows').innerHTML = d.lawyers.map(l => `<tr><td class="fw-semibold">${esc(l.name)}${l.verified ? ' <i class="bi bi-patch-check-fill text-success" title="Verified"></i>' : ''}</td><td>${esc(l.city)}</td><td>${l.open}</td><td>${l.closed}</td><td>${l.hearings_7}</td>
+    <td class="${l.overdue_tasks ? 'text-danger fw-semibold' : ''}">${l.overdue_tasks}</td><td class="${l.quiet ? 'text-danger fw-semibold' : ''}">${l.quiet}</td></tr>`).join('') || '<tr><td colspan="7" class="text-center text-secondary py-4">No lawyers yet</td></tr>';
+}
+// ----- reports -----
+async function loadReports() {
+  const d = await api('/api/admin/reports');
+  $('rpHead').innerHTML = '<tr>' + d.head.map(h => `<th>${esc(h)}</th>`).join('') + '</tr>';
+  $('rpRows').innerHTML = d.rows.map(r => '<tr>' + r.map((c, i) => i ? `<td>${c}</td>` : `<td class="fw-semibold">${esc(c)}</td>`).join('') + '</tr>').join('');
+}
+function exportReport(fmt) { getFile('/api/admin/export/reports?fmt=' + fmt, 'monthly-report.' + fmt); }
+// ----- settings -----
+async function loadSettings() {
+  $('stName').value = me.name; $('stPhone').value = me.phone || '';
+  const s = await api('/api/admin/system');
+  const row = (ok, good, bad) => `<div class="d-flex gap-2 mb-2"><i class="bi bi-${ok ? 'check-circle-fill text-success' : 'exclamation-triangle-fill text-warning'}"></i><div>${ok ? good : bad}</div></div>`;
+  $('stSys').innerHTML = row(s.secret_key_set, 'Login secret key is set in .env.', '<b>No strong SECRET_KEY in .env.</b> A random key saved in the .secret_key file is being used. That is safe for testing, but set SECRET_KEY in .env for real use.')
+    + row(!s.demo_data, 'Demo data is switched off.', 'Demo data is switched on (SEED_DEMO=1). Switch it off and remove the demo accounts before real use.')
+    + row(s.email_on, 'Email reminders are configured.', 'Email is not configured, so reminder and password-reset emails are not sent.')
+    + `<hr><dl class="row small mb-0"><dt class="col-5">Database</dt><dd class="col-7">${esc(s.database)}</dd><dt class="col-5">Python</dt><dd class="col-7">${esc(s.python)}</dd>
+      <dt class="col-5">Server time</dt><dd class="col-7">${esc(s.server_time)}</dd><dt class="col-5">Accounts</dt><dd class="col-7">${s.users}</dd><dt class="col-5">Stored files</dt><dd class="col-7">${s.files} (${s.storage_mb} MB)</dd></dl>`;
+}
+$('stAcc').onsubmit = async e => { e.preventDefault();
+  try { await api('/api/me', 'PUT', { name: $('stName').value.trim(), phone: $('stPhone').value.trim() }); me.name = $('stName').value.trim(); toast('Saved'); } catch (x) { toast(x.message, 'danger'); } };
+$('stPw').onsubmit = async e => { e.preventDefault();
+  try { await api('/api/me/password', 'POST', { current: $('pwCur').value, new: $('pwNew').value }); $('stPw').reset(); toast('Password changed'); } catch (x) { toast(x.message, 'danger'); } };
+
+go(location.hash.slice(1));
+api('/api/admin/overview').then(d => navPending(d.pending_lawyers)).catch(() => {});
+setInterval(() => { if (!document.hidden && !$('s-overview').classList.contains('d-none')) loadOverview().catch(() => {}); }, 60000);
+</script></body></html>

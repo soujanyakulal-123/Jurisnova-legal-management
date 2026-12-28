@@ -1,0 +1,110 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Clients</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="/static/vendor/bootstrap.min.css" rel="stylesheet">
+<link href="/static/vendor/bootstrap-icons.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+.cl-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.cl-head h1{font-size:24px;display:flex;align-items:center;gap:10px}.pill{background:#EDE7EC;color:#3E263F;border-radius:12px;font-size:13px;padding:2px 12px;font-weight:600}
+.tool{background:#fff;border:1px solid #E6DFE6;border-radius:12px;padding:14px;margin-bottom:14px}
+.tool .input-group-text{background:#F7F5F0;border-color:#E6DFE6;color:#B49A65}
+.cl-card{background:#fff;border:1px solid #E6DFE6;border-radius:12px;overflow:hidden}.cl-card .table{margin:0}
+.cl-card th{background:#F7F5F0;color:#3D3640;font-size:13px;font-weight:600;border:0;padding:12px 14px}.cl-card td{padding:12px 14px;font-size:14px}
+.cl-card tbody tr:hover{background:#FBF9FC}
+.av{width:38px;height:38px;border-radius:50%;background:#3E263F;color:#B49A65;font-weight:600;font-size:14px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.who{display:flex;align-items:center;gap:12px}.who a{font-weight:600;color:#29272B}.who a:hover{color:#3E263F}
+.idc{display:inline-block;background:#EDE7EC;color:#3E263F;border-radius:6px;padding:0 8px;font-size:12px;font-weight:600;margin-top:2px}
+.ct i{color:#B49A65;width:18px;display:inline-block}.ct div{white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;border-radius:12px;padding:2px 9px;margin:1px 0}
+.chip-green{background:#E3F3EA;color:#1E7A4B}.chip-gold{background:#F3ECDD;color:#7A6232}.chip-grey{background:#EEE9EE;color:#6E6272}
+.cl-empty{padding:40px 16px;text-align:center;color:#88758A}.cl-empty i{font-size:34px;color:#B49A65;display:block;margin-bottom:6px}
+[data-bs-theme=dark] .tool,[data-bs-theme=dark] .cl-card{background:#2E1E30;border-color:#43304A}[data-bs-theme=dark] .cl-card th{background:#241526;color:#EDE7EC}
+[data-bs-theme=dark] .who a{color:#fff}[data-bs-theme=dark] .cl-card tbody tr:hover{background:#34223A}[data-bs-theme=dark] .pill,[data-bs-theme=dark] .idc{background:#43304A;color:#fff}
+</style>
+</head><body>
+<main class="main">
+  <div class="cl-head">
+    <div><h1 class="fw-bold m-0">Clients <span class="pill" id="cntTotal">0</span></h1><div class="text-secondary small mt-1">Every client has a unique ID, so clients with the same name are never confused.</div></div>
+    <button class="btn btn-navy" data-bs-toggle="modal" data-bs-target="#m"><i class="bi bi-plus-lg me-2"></i>Add Client</button>
+  </div>
+  <div class="tool"><div class="row g-2 align-items-end">
+    <div class="col-md-6"><label class="form-label" for="q">Search</label>
+      <div class="input-group"><span class="input-group-text"><i class="bi bi-search"></i></span><input id="q" class="form-control" placeholder="Name, phone, email or client ID"></div></div>
+    <div class="col-6 col-md-3"><label class="form-label" for="ar">Show</label><select id="ar" class="form-select"><option value="0">Active clients</option><option value="1">Archived clients</option></select></div>
+    <div class="col-6 col-md-3"><label class="form-label" for="fsize">Rows per page</label><select id="fsize" class="form-select"><option value="10">10 per page</option><option value="20" selected>20 per page</option><option value="50">50 per page</option></select></div>
+  </div></div>
+  <div class="cl-card"><div style="overflow-x:auto"><table class="table table-hover align-middle" id="ctab">
+    <thead><tr><th data-k="name">Client</th><th data-k="phone">Contact</th><th data-k="registered">Registered</th><th>Status</th><th></th></tr></thead>
+    <tbody id="rows"></tbody></table></div></div>
+  <div class="d-flex justify-content-between align-items-center mt-2">
+    <span class="small text-secondary" id="info"></span>
+    <div class="btn-group btn-group-sm"><button class="btn btn-outline-secondary" id="prev" type="button">Previous</button><button class="btn btn-outline-secondary" id="next" type="button">Next</button></div>
+  </div>
+</main>
+
+<div class="modal fade" id="m"><div class="modal-dialog"><form class="modal-content" id="f">
+  <div class="modal-header"><h5 class="modal-title">Add Client</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body">
+    <label class="form-label" for="cname">Full name *</label><input id="cname" name="name" class="form-control mb-2" placeholder="Full name" required minlength="2" maxlength="100">
+    <label class="form-label" for="cphone">Phone</label><input id="cphone" name="phone" class="form-control mb-2" placeholder="Phone" maxlength="20" pattern="[0-9+\-\s]{7,20}">
+    <label class="form-label" for="cemail">Email</label><input id="cemail" name="email" type="email" class="form-control" placeholder="Email (lets the client link a portal account)" maxlength="120">
+    <label class="form-label mt-2" for="caddr">Address</label><input id="caddr" name="address" class="form-control mb-2" maxlength="300" placeholder="House number, street, city and PIN code">
+    <label class="form-label" for="cnotes">Private notes</label><textarea id="cnotes" name="notes" class="form-control" rows="2" maxlength="1000" placeholder="Only you can see these notes."></textarea>
+  </div>
+  <div class="modal-footer"><button class="btn btn-navy">Save</button></div></form></div></div>
+
+<script src="/static/vendor/bootstrap.bundle.min.js"></script>
+<script src="/static/shell.js"></script>
+<script>
+shell('clients');
+const $ = id => document.getElementById(id);
+let DATA = [];
+const S = sortable($('ctab'), () => draw());
+
+let PAGE = 1, TOTAL = 0, SIZE = 20;
+async function load(keep) {                       // any call except load(true) goes back to page 1
+  if (keep !== true) PAGE = 1;
+  const p = new URLSearchParams({ archived: $('ar').value, q: $('q').value.trim(), page: PAGE, size: SIZE });
+  let d; try { d = await api('/api/clients/search?' + p); } catch (e) { return toast(e.message, 'danger'); }
+  DATA = d.items; TOTAL = d.total; PAGE = d.page;
+  draw();
+  const from = TOTAL ? (PAGE - 1) * SIZE + 1 : 0;
+  $('info').textContent = `Showing ${from}-${Math.min(PAGE * SIZE, TOTAL)} of ${TOTAL}`;
+  $('prev').disabled = PAGE <= 1; $('next').disabled = PAGE >= d.pages;
+}
+function draw() {
+  const list = S.apply(DATA);
+  const ini = n => n.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
+  $('cntTotal').textContent = TOTAL;
+  $('rows').innerHTML = list.length ? list.map(c => `<tr>
+    <td><div class="who">${c.user_id ? avt(c.user_id, c.name, 38) : `<span class="av">${esc(ini(c.name))}</span>`}
+      <div><a class="text-decoration-none" href="/static/client.html?id=${c.id}">${esc(c.name)}</a><div><span class="idc">${esc(c.code)}</span></div></div></div></td>
+    <td class="ct"><div><i class="bi bi-telephone"></i>${esc(c.phone) || '<span class="text-secondary">-</span>'}</div><div><i class="bi bi-envelope"></i>${esc(c.email) || '<span class="text-secondary">-</span>'}</div></td>
+    <td class="text-nowrap">${esc(c.registered) || '<span class="text-secondary">-</span>'}</td>
+    <td>${c.archived ? '<span class="chip chip-grey"><i class="bi bi-archive"></i>Archived</span>' : '<span class="chip chip-green"><i class="bi bi-check-circle"></i>Active</span>'}<br>
+      ${c.portal ? '<span class="chip chip-gold"><i class="bi bi-person-check"></i>Portal linked</span>' : '<span class="chip chip-grey"><i class="bi bi-person-dash"></i>No portal</span>'}</td>
+    <td class="text-end text-nowrap">
+      <a class="btn btn-sm btn-outline-secondary" title="Open profile" href="/static/client.html?id=${c.id}"><i class="bi bi-person-lines-fill"></i></a>
+      <a class="btn btn-sm btn-outline-secondary" title="Message" href="/static/messages.html?client=${c.id}"><i class="bi bi-chat-dots"></i></a>
+      <a class="btn btn-sm btn-outline-secondary" title="New case for this client" href="/static/new-case.html?client=${c.id}"><i class="bi bi-briefcase"></i></a></td></tr>`).join('')
+    : '<tr><td colspan="5"><div class="cl-empty"><i class="bi bi-people"></i>No clients found.<div class="small mt-1">Try a different search, or add a new client.</div></div></td></tr>';
+}
+let t; $('q').oninput = () => { clearTimeout(t); t = setTimeout(load, 300); };
+$('ar').onchange = load;
+$('fsize').onchange = () => { SIZE = +$('fsize').value; load(); };
+$('prev').onclick = () => { PAGE--; load(true); }; $('next').onclick = () => { PAGE++; load(true); };
+$('f').onsubmit = async e => {
+  e.preventDefault();
+  const body = Object.fromEntries(new FormData($('f')));
+  try {
+    let r;
+    try { r = await api('/api/clients', 'POST', body); }
+    catch (err) {                                  // same name already exists: ask before adding a second person with that name
+      if (!String(err.message).startsWith('Warning:') || !confirm(err.message.replace('Warning: ', ''))) throw err;
+      r = await api('/api/clients', 'POST', { ...body, force: true });
+    }
+    bootstrap.Modal.getInstance($('m')).hide(); $('f').reset(); toast('Client added with ID ' + r.code); load();
+  } catch (err) { if (!String(err.message).startsWith('Warning:')) toast(err.message, 'danger'); }
+};
+load();
+</script></body></html>

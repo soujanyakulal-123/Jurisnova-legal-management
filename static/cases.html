@@ -1,0 +1,98 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Cases</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="/static/vendor/bootstrap.min.css" rel="stylesheet">
+<link href="/static/vendor/bootstrap-icons.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head><body>
+<style>#ctabs .nav-link{color:#3E263F;font-size:14px;padding:6px 12px;border:1px solid #E6DFE6;background:#fff}
+#ctabs .nav-link.active{background:#3E263F;color:#fff;border-color:#3E263F}
+#ctabs .nav-link .badge{background:#EDE7EC!important;color:#3E263F!important;font-weight:600}
+#ctabs .nav-link.active .badge{background:#B49A65!important;color:#fff!important}</style>
+<main class="main">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="fw-bold m-0">Cases</h1>
+    <button class="btn btn-navy" id="openBtn"><i class="bi bi-plus-lg me-2"></i>New Case</button>
+  </div>
+  <div class="mod-tabs" id="phase"><a href="#" data-v="">All Cases</a><a href="#" data-v="@active">Active Cases</a><a href="#" data-v="@closed">Closed Cases</a></div>
+  <div class="small fw-semibold text-uppercase text-secondary mb-1">Type of court</div>
+  <ul class="nav nav-pills flex-wrap gap-2 mb-3" id="ctabs"></ul>
+  <div class="row g-2 mb-2">
+    <div class="col-md-4"><label class="form-label" for="q">Search</label><input id="q" class="form-control" placeholder="Case number, title or client"></div>
+    <div class="col-md-3"><label class="form-label" for="st">Status</label><select id="st" class="form-select"><option value="">All statuses</option><option value="@active">Active (open) cases</option><option value="@closed">Closed / Disposed cases</option><option>New</option><option>Active</option>
+      <option>Draft</option><option>Filed</option><option>In Progress</option><option>Adjourned</option><option>Pending</option><option>On Hold</option><option>Closed</option><option>Disposed</option></select></div>
+    <div class="col-md-5"><label class="form-label" for="fcourt">Court</label><select id="fcourt" class="form-select"><option value="">All courts</option></select></div>
+  </div>
+  <div class="row g-2 mb-3">
+    <div class="col-md-3"><label class="form-label" for="fcat">Case category</label><select id="fcat" class="form-select"><option value="">All categories</option></select></div>
+    <div class="col-md-3"><label class="form-label" for="fclient">Client</label><select id="fclient" class="form-select"><option value="">All clients</option></select></div>
+    <div class="col-md-2"><label class="form-label" for="fshow">Show</label>
+      <select id="fshow" class="form-select"><option value="0">Active cases</option><option value="1">Archived cases</option><option value="2">All cases</option></select></div>
+    <div class="col-md-2"><label class="form-label" for="fsize">Rows per page</label><select id="fsize" class="form-select"><option value="10">10 per page</option><option value="20" selected>20 per page</option><option value="50">50 per page</option></select></div>
+    <div class="col-md-2"><label class="form-label d-none d-md-block">&nbsp;</label><button class="btn btn-outline-secondary w-100" id="clear" type="button">Clear filters</button></div>
+  </div>
+  <div class="tbl"><table class="table mb-0 align-middle" id="ctab">
+    <thead><tr><th data-k="case_no">Case No.</th><th data-k="title">Title</th><th data-k="client">Client</th><th data-k="category">Category</th><th data-k="court">Court</th><th data-k="next_hearing">Next hearing</th><th data-k="started">Started / duration</th><th data-k="status">Status</th></tr></thead>
+    <tbody id="rows"></tbody></table></div>
+  <div class="d-flex justify-content-between align-items-center mt-2">
+    <span class="small text-secondary" id="info"></span>
+    <div class="btn-group btn-group-sm"><button class="btn btn-outline-secondary" id="prev" type="button">Previous</button><button class="btn btn-outline-secondary" id="next" type="button">Next</button></div>
+  </div>
+</main>
+
+<script src="/static/vendor/bootstrap.bundle.min.js"></script>
+<script src="/static/shell.js"></script>
+<script>
+shell('cases');
+const $ = id => document.getElementById(id);
+const CASE_CATS = ['Civil', 'Criminal', 'Family', 'Commercial', 'Property', 'Labour', 'Consumer', 'Cybercrime', 'Corporate', 'Employment', 'Other'];
+const color = { Active: 'success', New: 'primary', Pending: 'warning', 'On Hold': 'secondary', Closed: 'dark', Disposed: 'dark', Draft: 'light', Filed: 'primary', 'In Progress': 'info', Adjourned: 'warning' };
+let DATA = [];
+const S = sortable($('ctab'), () => draw());
+
+const fd = s => s ? new Date(s + 'T00:00:00').toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '-';
+const clientLabel = c => `${c.name} · ${c.phone || c.email || 'no contact'} · ${c.code}`;
+let PAGE = 1, TOTAL = 0, SIZE = 20, CT = '';       // CT = selected type of court ('' = all, 'none' = no court yet)
+async function loadTabs() {
+  let d; try { d = await api('/api/cases/court-types?archived=' + $('fshow').value); } catch (e) { return; }
+  const tab = (v, label, n) => `<li class="nav-item"><a href="#" class="nav-link ${CT === v ? 'active' : ''}" data-ct="${esc(v)}">${esc(label)} <span class="badge rounded-pill">${n}</span></a></li>`;
+  $('ctabs').innerHTML = tab('', 'All courts', d.total) + d.items.map(x => tab(x.type, x.type === 'none' ? 'No court selected' : x.type, x.count)).join('');
+}
+$('ctabs').onclick = e => { const a = e.target.closest('[data-ct]'); if (!a) return; e.preventDefault(); CT = a.dataset.ct; load(); };
+async function load(keep) {                       // any call except load(true) goes back to page 1
+  if (keep !== true) { PAGE = 1; loadTabs(); }
+  const p = new URLSearchParams({ status: $('st').value, q: $('q').value.trim(), court_id: $('fcourt').value || 0,
+    court_type: CT, category: $('fcat').value, archived: $('fshow').value, client_id: $('fclient').value || 0, page: PAGE, size: SIZE });
+  let d; try { d = await api('/api/cases/search?' + p); } catch (e) { return toast(e.message, 'danger'); }
+  DATA = d.items; TOTAL = d.total; PAGE = d.page;
+  draw();
+  const from = TOTAL ? (PAGE - 1) * SIZE + 1 : 0;
+  $('info').textContent = `Showing ${from}-${Math.min(PAGE * SIZE, TOTAL)} of ${TOTAL}`;
+  $('prev').disabled = PAGE <= 1; $('next').disabled = PAGE >= d.pages;
+}
+function draw() {
+  const list = S.apply(DATA);
+  $('rows').innerHTML = list.length ? list.map(c => `<tr><td>${esc(c.case_no)}</td>
+    <td class="fw-semibold"><a class="text-decoration-none" href="/static/workspace.html?id=${c.id}">${esc(c.title)}</a></td>
+    <td><a class="text-decoration-none text-reset" href="/static/client.html?id=${c.client_id}">${esc(c.client)}</a>
+      <div class="small text-secondary">${esc(c.client_code)}${c.client_contact ? ' · ' + esc(c.client_contact) : ''}</div></td>
+    <td>${esc(c.category)}<div class="small text-secondary">${esc(c.case_type)}</div></td><td>${esc(c.court) || '-'}<div class="small text-secondary">${esc(c.court_type) || 'No court selected'}</div></td>
+    <td class="text-nowrap small">${c.next_hearing ? dtFmt(c.next_hearing) : '-'}</td>
+    <td class="small">${fd(c.started)}<div class="text-secondary">${c.closed ? 'Closed ' + fd(c.closed) + ' · took ' : 'Running · '}${esc(c.duration)}</div></td>
+    <td><span class="badge text-bg-${{ Pending: 'warning', Ongoing: 'success', Disposed: 'dark' }[c.status_group] || 'secondary'}">${esc(c.status_group || c.status)}</span>${c.status_group && c.status_group !== c.status ? `<div class="small text-secondary">${esc(c.status)}</div>` : ''}${c.archived ? ' <span class="badge text-bg-light border">Archived</span>' : ''}</td></tr>`).join('')
+    : '<tr><td colspan="8" class="text-center text-secondary py-4">No cases found</td></tr>';
+}
+$('openBtn').onclick = () => { location = '/static/new-case.html'; };
+['st', 'fcourt', 'fcat', 'fclient', 'fshow'].forEach(id => $(id).onchange = load);
+function markPhase() { document.querySelectorAll('#phase a').forEach(a => a.classList.toggle('on', a.dataset.v === $('st').value)); }
+document.querySelectorAll('#phase a').forEach(a => a.onclick = e => { e.preventDefault(); $('st').value = a.dataset.v; PAGE = 1; markPhase(); load(); });
+$('st').addEventListener('change', markPhase); markPhase();
+$('fsize').onchange = () => { SIZE = +$('fsize').value; load(); };
+$('prev').onclick = () => { PAGE--; load(true); }; $('next').onclick = () => { PAGE++; load(true); };
+$('clear').onclick = () => { ['q', 'st', 'fcourt', 'fcat', 'fclient'].forEach(id => $(id).value = ''); $('fshow').value = '0'; CT = ''; load(); };
+$('fcat').innerHTML += CASE_CATS.map(c => `<option>${c}</option>`).join('');
+api('/api/clients').then(l => { $('fclient').innerHTML += l.map(c => `<option value="${c.id}">${esc(clientLabel(c))}</option>`).join(''); }).catch(() => {});
+let t; $('q').oninput = () => { clearTimeout(t); t = setTimeout(load, 300); };
+api('/api/courts').then(l => { $('fcourt').innerHTML += l.map(c => `<option value="${c.id}">${esc(c.name)} (${esc(c.court_type)})</option>`).join(''); }).catch(() => {});
+if (new URLSearchParams(location.search).get('new')) location = '/static/new-case.html';
+load();
+</script></body></html>

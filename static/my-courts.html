@@ -1,0 +1,121 @@
+<!doctype html><html><head><meta charset="utf-8"><title>My Courts &amp; Cases</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="/static/vendor/bootstrap.min.css" rel="stylesheet">
+<link href="/static/vendor/bootstrap-icons.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>.stat{padding:14px;height:100%;background:#fff;border-radius:12px;border-top:3px solid #B49A65}.stat small{color:#6E6272}.stat h3{font-weight:700;margin:2px 0 0;color:#3E263F}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}tr.go{cursor:pointer}
+[data-bs-theme=dark] .stat{background:#241526}[data-bs-theme=dark] .stat h3{color:#fff}</style>
+</head><body>
+<main class="main">
+  <h1 class="fw-bold mb-1">My Courts &amp; Cases</h1>
+  <p class="text-secondary">The courts where your cases are registered, how many cases you have in each, and when they are next heard.</p>
+  <div class="row g-3 mb-3" id="cards"></div>
+
+  <div class="row g-2 mb-3">
+    <div class="col-md-3"><label class="form-label" for="q">Search</label><input id="q" class="form-control" placeholder="Search court, case number, title or client"></div>
+    <div class="col-md-2"><label class="form-label" for="ftype">Court type</label><select id="ftype" class="form-select"><option value="">All court types</option></select></div>
+    <div class="col-md-2"><label class="form-label" for="fstat">Case status</label><select id="fstat" class="form-select"><option value="">All case statuses</option><option>New</option><option>Active</option><option>Pending</option><option>On Hold</option><option>Closed</option><option>Disposed</option></select></div>
+    <div class="col-md-2"><label class="form-label" for="fcli">Client</label><select id="fcli" class="form-select"><option value="">All clients</option></select></div>
+    <div class="col-md-2"><label class="form-label" for="fdate">Hearing date</label><input id="fdate" type="date" class="form-control" title="Only cases with a hearing on this date"></div>
+    <div class="col-md-1"><label class="form-label" for="fsort">Sort by</label><select id="fsort" class="form-select" title="Sort courts"><option value="cases">Most cases</option><option value="next">Next hearing</option><option value="name">Name</option></select></div>
+  </div>
+
+  <div class="tbl mb-4" style="overflow-x:auto"><table class="table table-hover mb-0 align-middle">
+    <thead><tr><th>Court name</th><th class="text-end">Total cases</th><th class="text-end">Active</th><th class="text-end">Pending</th><th class="text-end">Closed</th><th class="text-end">Disposed</th>
+      <th class="text-end">Today's hearings</th><th class="text-end">Upcoming hearings</th><th>Next hearing</th><th></th></tr></thead>
+    <tbody id="rows"></tbody></table></div>
+
+  <!-- one court -->
+  <section id="drill" class="d-none">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+      <div><h3 class="fw-bold m-0" id="dName"></h3><div class="text-secondary" id="dMeta"></div></div>
+      <div><a id="dCal" class="btn btn-outline-secondary btn-sm" href="#"><i class="bi bi-calendar-event me-1"></i>Hearing calendar</a>
+        <a id="dMap" class="btn btn-outline-secondary btn-sm d-none" target="_blank" rel="noopener"><i class="bi bi-geo-alt me-1"></i>Map</a>
+        <button class="btn btn-outline-secondary btn-sm" id="dClose"><i class="bi bi-x-lg me-1"></i>Close</button></div>
+    </div>
+    <div class="row g-2 mb-3">
+      <div class="col-md-3"><label class="form-label" for="dq">Search</label><input id="dq" class="form-control" placeholder="Search case number, title or client"></div>
+      <div class="col-md-2"><label class="form-label" for="dstat">Case status</label><select id="dstat" class="form-select"><option value="">Any status</option><option>New</option><option>Active</option><option>Pending</option><option>On Hold</option><option>Closed</option><option>Disposed</option></select></div>
+      <div class="col-md-2"><label class="form-label" for="dcli">Client</label><select id="dcli" class="form-select"><option value="">All clients</option></select></div>
+      <div class="col-md-3"><label class="form-label" for="dwhen">Hearing date</label><select id="dwhen" class="form-select"><option value="">Any hearing date</option><option value="today">Hearing today</option><option value="week">Hearing this week</option><option value="month">Hearing this month</option></select></div>
+      <div class="col-md-2"><label class="form-label" for="dsort">Sort by</label><select id="dsort" class="form-select"><option value="next">Next hearing first</option><option value="title">Title A-Z</option></select></div>
+    </div>
+    <div class="tbl mb-3" style="overflow-x:auto"><table class="table table-hover mb-0 align-middle">
+      <thead><tr><th>Case no.</th><th>Title</th><th>Client</th><th>Type</th><th>Judge</th><th>Status</th><th>Filed</th><th>Next hearing</th><th>Time</th><th>Room</th></tr></thead>
+      <tbody id="dRows"></tbody></table></div>
+    <div class="row g-3 mb-5">
+      <div class="col-lg-6"><div class="cbox"><h6><i class="bi bi-calendar-check me-1"></i>Upcoming hearings</h6><div id="dUp"></div></div></div>
+      <div class="col-lg-6"><div class="cbox"><h6><i class="bi bi-clock-history me-1"></i>Previous hearings</h6><div id="dPrev"></div></div></div>
+    </div>
+  </section>
+</main>
+<script src="/static/vendor/bootstrap.bundle.min.js"></script>
+<script src="/static/shell.js"></script>
+<script>
+shell('my-courts');
+const $ = id => document.getElementById(id);
+const TYPES = ['Supreme Court', 'High Court', 'District Court', 'Sessions Court', 'Magistrate Court', 'Family Court', 'Civil Court', 'Criminal Court', 'Consumer Court', 'Consumer Forum', 'Tribunal', 'Other'];
+$('ftype').insertAdjacentHTML('beforeend', TYPES.map(t => `<option>${t}</option>`).join(''));
+const CSTAT = { Active: 'success', New: 'primary', Pending: 'warning', 'On Hold': 'secondary', Closed: 'dark', Disposed: 'dark', Draft: 'light', Filed: 'primary', 'In Progress': 'info', Adjourned: 'warning' };
+let curCourt = null;
+
+async function loadOverview() {
+  const p = new URLSearchParams({ q: $('q').value, type: $('ftype').value, status: $('fstat').value, client_id: $('fcli').value || 0, sort: $('fsort').value });
+  if ($('fdate').value) p.set('hearing_date', $('fdate').value);
+  const d = await api('/api/my-courts?' + p), t = d.totals;
+  $('cards').innerHTML = [['Courts', d.courts.filter(c => c.court_id).length, ''], ['Total cases', t.total, ''], ['Active cases', t.active_cases, ''],
+    ["Today's hearings", t.today, ''], ['Upcoming hearings', t.upcoming, ''], ['Missed hearings', t.missed, t.missed ? 'text-danger' : '']]
+    .map(([a, b, c]) => `<div class="col-6 col-lg-2"><div class="stat"><small>${a}</small><h3 class="${c}">${b}</h3></div></div>`).join('');
+  $('rows').innerHTML = d.courts.map(c => `<tr class="go ${c.active ? '' : 'opacity-75'}" onclick="openCourt(${c.court_id})">
+    <td><div class="fw-semibold"><span class="dot" style="background:${courtColor(c.court_id)}"></span>${esc(c.name)}${c.active ? '' : ' <span class="badge text-bg-secondary">Inactive</span>'}</div>
+      <div class="small text-secondary">${esc([c.type, c.city, c.judge && 'Judge ' + c.judge].filter(Boolean).join(' · '))}</div></td>
+    <td class="text-end fw-bold">${c.total}${c.other ? `<div class="small fw-normal text-secondary">+${c.other} new / on hold</div>` : ''}</td>
+    <td class="text-end">${c.active_cases}</td><td class="text-end">${c.pending}</td><td class="text-end">${c.closed}</td><td class="text-end">${c.disposed}</td>
+    <td class="text-end">${c.today ? `<span class="badge text-bg-warning">${c.today}</span>` : 0}</td>
+    <td class="text-end">${c.upcoming}${c.missed ? `<div class="small text-danger">${c.missed} missed</div>` : ''}</td>
+    <td class="text-nowrap small">${c.next ? dtFmt(c.next) : '-'}</td>
+    <td class="text-end"><button class="btn btn-sm btn-navy" onclick="event.stopPropagation();openCourt(${c.court_id})">View cases</button></td></tr>`).join('')
+    || '<tr><td colspan="10" class="text-center text-secondary py-4">No cases match. Cases appear here once they are linked to a court.</td></tr>';
+}
+let tq; ['q'].forEach(i => $(i).oninput = () => { clearTimeout(tq); tq = setTimeout(loadOverview, 300); });
+['ftype', 'fstat', 'fcli', 'fdate', 'fsort'].forEach(i => $(i).onchange = loadOverview);
+
+// ----- one court -----
+async function openCourt(id) {
+  curCourt = id; if (location.hash !== '#court=' + id) history.replaceState(null, '', '#court=' + id);
+  const p = new URLSearchParams({ q: $('dq').value, status: $('dstat').value, client_id: $('dcli').value || 0, when: $('dwhen').value, sort: $('dsort').value });
+  let d; try { d = await api(`/api/my-courts/${id}/cases?` + p); } catch (e) { return toast(e.message, 'danger'); }
+  const c = d.court; $('drill').classList.remove('d-none');
+  $('dName').innerHTML = `<span class="dot" style="background:${courtColor(c.id)}"></span>${esc(c.name)}`;
+  $('dMeta').textContent = [c.court_type, [c.address, c.city, c.state].filter(Boolean).join(', '), c.judge && 'Judge ' + c.judge].filter(Boolean).join(' · ') || 'These cases have no court selected yet. Open a case and choose its court.';
+  $('dCal').href = id ? `/static/hearings.html?court=${id}&view=calendar` : '/static/hearings.html?court=0&view=calendar';
+  const map = mapsLink([c.name, c.address, c.city].filter(Boolean).join(', ')); $('dMap').classList.toggle('d-none', !map || !id); if (map) $('dMap').href = map;
+  $('dRows').innerHTML = d.cases.map(r => `<tr class="go" onclick="location='/static/workspace.html?id=${r.id}'">
+    <td class="fw-semibold">${esc(r.case_no)}${r.official_no ? `<div class="small fw-normal text-secondary">${esc(r.official_no)}</div>` : ''}</td><td>${esc(r.title)}</td><td>${esc(r.client)}<div class="small text-secondary">${esc(r.client_code)}</div></td><td>${esc(r.category)}</td>
+    <td>${esc(r.judge) || '-'}</td><td><span class="badge text-bg-${CSTAT[r.status] || 'secondary'}">${esc(r.status)}</span></td>
+    <td class="text-nowrap">${dateFmt(r.filing_date)}</td>
+    <td class="text-nowrap">${r.next_at ? dateFmt(r.next_at) : '-'}${r.purpose ? `<div class="small text-secondary">${esc(r.purpose)}</div>` : ''}</td>
+    <td class="text-nowrap">${r.next_at ? timeFmt(r.next_at) : '-'}</td><td>${esc(r.room) || '-'}</td></tr>`).join('')
+    || '<tr><td colspan="10" class="text-center text-secondary py-4">No cases match in this court.</td></tr>';
+  const hl = l => l.map(h => `<div class="d-flex justify-content-between align-items-start gap-2 border-bottom py-2"><div><b>${esc(h.case_no)}</b> ${esc(h.title)}
+    <div class="small text-secondary">${esc(h.purpose)}${h.room ? ' · Room ' + esc(h.room) : ''}${h.outcome ? ' · ' + esc(h.outcome.slice(0, 80)) : ''}</div></div>
+    <div class="text-end text-nowrap small">${dtFmt(h.at)}<div>${hearingBadge(h.status, h.missed)}</div></div></div>`).join('');
+  $('dUp').innerHTML = hl(d.upcoming) || '<div class="text-secondary small">No upcoming hearings.</div>';
+  $('dPrev').innerHTML = hl(d.previous) || '<div class="text-secondary small">No previous hearings.</div>';
+  $('drill').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+let td; $('dq').oninput = () => { clearTimeout(td); td = setTimeout(() => openCourt(curCourt), 300); };
+['dstat', 'dcli', 'dwhen', 'dsort'].forEach(i => $(i).onchange = () => openCourt(curCourt));
+$('dClose').onclick = () => { $('drill').classList.add('d-none'); history.replaceState(null, '', location.pathname); };
+
+(async () => {
+  try {
+    const cl = await api('/api/clients?archived=2');
+    const opts = cl.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+    $('fcli').insertAdjacentHTML('beforeend', opts); $('dcli').insertAdjacentHTML('beforeend', opts);
+  } catch (e) {}
+  await loadOverview();
+  const m = location.hash.match(/court=(\d+)/); if (m) openCourt(+m[1]);
+})();
+</script></body></html>

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>About | JurisNova</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="What JurisNova is, who it is for, how a case moves through it and how client information is protected.">
+<link href="/static/vendor/bootstrap-icons.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="/static/site.css" rel="stylesheet">
+</head><body>
+
+<header class="nav" id="nav"><div class="wrap">
+  <a class="brand" href="/static/index.html"><b><i class="bi bi-hammer"></i></b>JurisNova</a>
+  <button class="menu-btn" id="menuBtn" aria-label="Open the menu" aria-expanded="false"><i class="bi bi-list"></i></button>
+  <nav class="nav-links" id="links">
+    <a href="/static/index.html">Home</a><a href="/static/index.html#tour">Product tour</a><a href="/static/index.html#features">Features</a><a href="/static/index.html#privacy">Privacy</a><a class="on" href="/static/about.html">About</a>
+    <a class="btn btn-o btn-sm" id="signin" href="/static/login.html">Sign in</a>
+    <a class="btn btn-p btn-sm" id="signup" href="/static/login.html?mode=up">Sign up</a>
+  </nav>
+</div></header>
+
+<section class="phead"><div class="wrap"><h1>About JurisNova</h1><p>A case management system that keeps a lawyer organised and their clients informed, without giving up confidentiality.</p></div></section>
+
+<section class="pad"><div class="wrap"><div class="grid g2" style="gap:48px;align-items:start">
+  <div class="reveal"><h2 class="sec-t">What it is</h2>
+    <p>JurisNova is a web application for advocates. It brings clients, cases, courts, hearings, documents, fees and messages into one place, so the day's work is planned from a single dashboard and every case has a clear record from filing to closure.</p>
+    <p>Clients get their own sign-in. They follow the progress of their case, upload the documents their lawyer needs, book appointments and message their lawyer, and they see only their own records.</p></div>
+  <div class="reveal"><h2 class="sec-t">What it is not</h2>
+    <p>JurisNova does not give legal advice, and it does not move real money. It tracks fees, part payments and balances and produces invoices and receipts, but each payment is recorded by the lawyer when it is received.</p>
+    <p>Reminders by email are sent only when the person who runs the installation has set up email.</p></div>
+</div></div></section>
+
+<section class="pad alt"><div class="wrap">
+  <h2 class="sec-t">Who it is for</h2><p class="sec-s">Three kinds of user, each with a view made for them.</p>
+  <div class="grid g3">
+    <div class="role reveal"><small>Lawyer</small><h5>Runs the practice</h5><p style="color:var(--muted);margin:8px 0 0">Manages clients, cases, courts, hearings, documents, tasks, fees, expenses and messages. Posts progress updates, closes and reopens cases, and reads reports on workload, duration and fees.</p></div>
+    <div class="role reveal"><small>Client</small><h5>Follows their case</h5><p style="color:var(--muted);margin:8px 0 0">Sees their own cases with a stage tracker, court hearings the lawyer shares, tasks, documents still needed, fees, invoices and receipts. Can upload documents, book appointments and send messages.</p></div>
+    <div class="role reveal"><small>Administrator</small><h5>Looks after the platform</h5><p style="color:var(--muted);margin:8px 0 0">Verifies lawyers, manages accounts and courts, and reads counts-only monitoring, monthly reports and the audit log. Never opens a case, document, message or payment.</p></div>
+  </div>
+</div></section>
+
+<section class="pad"><div class="wrap">
+  <h2 class="sec-t">How a case moves</h2><p class="sec-s">Every case follows nine stages. A stage is marked completed only when the lawyer records it, and closing a case never assumes a win or a loss.</p>
+  <div class="stages reveal"><div><i>1</i><b>Case Filed</b></div><div><i>2</i><b>Notice Issued</b></div><div><i>3</i><b>Defendant's Reply</b></div><div><i>4</i><b>Evidence Submission</b></div><div><i>5</i><b>Witness Examination</b></div><div><i>6</i><b>Final Arguments</b></div><div><i>7</i><b>Judgment Reserved</b></div><div><i>8</i><b>Judgment Delivered</b></div><div><i>9</i><b>Case Closed</b></div></div>
+  <div class="grid g3" style="margin-top:36px">
+    <div class="fcard reveal"><i class="bi bi-activity"></i><h5>Status</h5><p>Where the case stands now: Pending, Ongoing or Disposed.</p></div>
+    <div class="fcard reveal"><i class="bi bi-signpost-split"></i><h5>Progress</h5><p>The stages and updates, each with a date, a description and the next action.</p></div>
+    <div class="fcard reveal"><i class="bi bi-trophy"></i><h5>Outcome</h5><p>The final result: Won, Lost, Partially Won, Settled, Withdrawn, Dismissed, Transferred or Other, with the appeal status.</p></div>
+  </div>
+  <p style="margin-top:22px;color:var(--muted)">A closed case is never deleted. Its documents, payments and history stay available under Closed Cases, and it can be reopened with a recorded reason.</p>
+</div></section>
+
+<section class="pad dark"><div class="wrap">
+  <h2 class="sec-t">How information is protected</h2><p class="sec-s">The protections that are built in.</p>
+  <div class="grid g3">
+    <div class="pcard reveal"><i class="bi bi-person-lock"></i><div><h6>Separate views</h6><p>A lawyer sees only their own clients. A client sees only their own records. Access is checked on every request.</p></div></div>
+    <div class="pcard reveal"><i class="bi bi-eye-slash"></i><div><h6>Administrators see counts</h6><p>Monitoring and reports contain numbers only, never case content.</p></div></div>
+    <div class="pcard reveal"><i class="bi bi-share"></i><div><h6>Sharing is your choice</h6><p>Court papers you upload stay private until you share them with the client.</p></div></div>
+    <div class="pcard reveal"><i class="bi bi-key"></i><div><h6>Protected sign-in</h6><p>Passwords are stored hashed. Five wrong passwords lock sign-in for that email for 15 minutes. Sessions expire after 8 hours.</p></div></div>
+    <div class="pcard reveal"><i class="bi bi-file-earmark-check"></i><div><h6>Checked uploads</h6><p>PDF, image and Word files up to 10 MB, and the contents must match the file type.</p></div></div>
+    <div class="pcard reveal"><i class="bi bi-journal-text"></i><div><h6>An audit trail</h6><p>Sign-ins, failed attempts, case closures and reopenings, and profile changes are recorded.</p></div></div>
+  </div>
+  <p style="margin-top:26px;color:#D9CCDA;font-size:14.5px">Good to know: files and data are stored on the server where JurisNova is installed, so backups and HTTPS are the responsibility of whoever runs that server.</p>
+</div></section>
+
+<section class="pad"><div class="wrap"><div class="grid g2" style="gap:48px;align-items:start">
+  <div class="reveal"><h2 class="sec-t">Built with</h2><p class="sec-s" style="margin-bottom:18px">A full-stack web application.</p>
+    <div class="chips"><span>Python and FastAPI</span><span>MySQL</span><span>SQLAlchemy</span><span>Pydantic</span><span>JSON Web Tokens</span><span>Bootstrap 5</span><span>JavaScript</span><span>Chart.js</span><span>FullCalendar</span><span>ReportLab</span></div></div>
+  <div class="reveal"><h2 class="sec-t">The project</h2>
+    <p>JurisNova was developed by Soujanya as a full-stack project.</p>
+    <h5 style="color:var(--plum);font-weight:700;margin:22px 0 6px">Need help?</h5>
+    <p style="color:var(--muted);margin:0">If you are a client, message your lawyer from your dashboard. If you are a lawyer, contact the administrator of your JurisNova installation.</p></div>
+</div></div></section>
+
+<section class="cta"><h2>Ready to try it?</h2><p>Create an account or sign in to continue.</p>
+  <a class="btn btn-g" id="cta2" href="/static/login.html?mode=up"><i class="bi bi-person-plus"></i>Create your account</a></section>
+
+<footer class="site">
+  <a class="brand" href="/static/index.html"><b style="background:rgba(255,255,255,.1)"><i class="bi bi-hammer"></i></b>JurisNova</a>
+  <div class="links"><a href="/static/index.html">Home</a><a href="/static/index.html#features">Features</a><a href="/static/about.html">About</a><a href="/static/login.html">Sign in</a></div>
+  <small>&copy; <span id="yr"></span> JurisNova. Smart Lawyer-Client Management System.</small>
+</footer>
+
+<script>
+document.getElementById('yr').textContent = new Date().getFullYear();
+const nav = document.getElementById('nav'), mb = document.getElementById('menuBtn');
+mb.onclick = () => { const o = nav.classList.toggle('open'); mb.setAttribute('aria-expanded', o); };
+document.querySelectorAll('#links a').forEach(a => a.addEventListener('click', () => nav.classList.remove('open')));
+const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .1 }) : null;
+document.querySelectorAll('.reveal').forEach(el => io ? io.observe(el) : el.classList.add('in'));
+try {
+  const me = JSON.parse(localStorage.getItem('jn') || 'null');
+  if (me && me.access_token) {
+    const home = me.role === 'lawyer' ? '/static/dashboard.html' : me.role === 'admin' ? '/static/admin.html' : '/static/portal.html';
+    const si = document.getElementById('signin'), su = document.getElementById('signup');
+    si.href = home; si.textContent = 'Go to my dashboard'; su.remove();
+    const b = document.getElementById('cta2'); b.href = home; b.innerHTML = '<i class="bi bi-speedometer2"></i>Go to my dashboard';
+  }
+} catch (e) { }
+</script>
+</body></html>

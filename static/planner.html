@@ -1,0 +1,114 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Daily Planner</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="/static/vendor/bootstrap.min.css" rel="stylesheet">
+<link href="/static/vendor/bootstrap-icons.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+.stat{border:1px solid #e5e8ee;border-radius:12px;padding:16px;background:#fff;height:100%}.stat small{color:#6b7686}.stat h3{font-weight:700;margin:4px 0 0}
+.pi{padding:10px 14px;border-bottom:1px solid #f0f2f6;border-left:4px solid transparent;background:#fff}
+.pi:last-child{border-bottom:0}.lv-urgent{border-left-color:#dc3545;background:#fff5f5}.lv-high{border-left-color:#fd7e14}
+.past{opacity:.5}.sec-h{font-weight:600;padding:10px 14px;background:#f5f7fb;border-bottom:1px solid #e5e8ee}
+[data-bs-theme=dark] .pi{background:#13233d;border-bottom-color:#1f3556}[data-bs-theme=dark] .lv-urgent{background:#3a1c26}
+[data-bs-theme=dark] .sec-h{background:#1a2d4b;border-color:#1f3556;color:#e3eaf5}
+</style></head><body>
+<main class="main">
+  <h1 class="fw-bold m-0">Daily Planner</h1>
+  <p class="text-secondary fs-5" id="date"></p>
+  <div class="row g-3 mb-4" id="cards"></div>
+  <div id="focus"></div>
+  <div class="row g-4">
+    <div class="col-lg-6" id="colA"></div>
+    <div class="col-lg-6" id="colB"></div>
+  </div>
+</main>
+<div class="modal fade" id="rvModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+  <div class="modal-header"><h5 class="modal-title"><i class="bi bi-file-earmark-check me-2"></i>Review document</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body"><h6 id="rvName" class="mb-2"></h6><div id="rvMeta" class="small mb-3"></div>
+    <div class="d-flex gap-2 mb-3"><button class="btn btn-outline-secondary btn-sm" id="rvPreview" onclick="previewFile('/api/documents/'+curDoc.id+'/preview', curDoc.doc_name)"><i class="bi bi-eye me-1"></i>Preview</button>
+      <button class="btn btn-outline-secondary btn-sm" onclick="getFile('/api/documents/'+curDoc.id+'/download', curDoc.doc_name)"><i class="bi bi-download me-1"></i>Download</button></div>
+    <label class="form-label" for="rvRemarks">Remarks (needed to reject or ask for a correction)</label><textarea id="rvRemarks" class="form-control" rows="2" maxlength="300"></textarea></div>
+  <div class="modal-footer justify-content-between"><button class="btn btn-outline-danger" onclick="submitReview('Rejected')">Reject</button>
+    <div class="d-flex gap-2"><button class="btn btn-outline-secondary" onclick="submitReview('Correction')">Requires Correction</button>
+    <button class="btn btn-navy" onclick="submitReview('Reviewed')">Mark as Reviewed</button></div></div></div></div></div>
+<script src="/static/vendor/bootstrap.bundle.min.js"></script>
+<script src="/static/shell.js"></script>
+<script>
+shell('planner');
+const $ = id => document.getElementById(id);
+$('date').textContent = new Date().toLocaleDateString([], { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+const tm = iso => new Date(iso).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+const hm = iso => new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+function row(i, actions = '', timeOnly = false) {
+  const title = i.case_id ? `<a class="text-decoration-none text-reset" href="/static/workspace.html?id=${i.case_id}">${esc(i.title)}</a>` : esc(i.title);
+  return `<div class="pi lv-${i.level} ${i.past ? 'past' : ''}"><div class="d-flex justify-content-between gap-2">
+    <div><div class="fw-semibold">${title}</div><small class="text-secondary">${esc(i.sub)}</small></div>
+    <div class="text-end text-nowrap"><div class="small">${i.at ? (timeOnly ? hm(i.at) : tm(i.at)) : ''}</div>
+    ${actions}</div></div></div>`;
+}
+const sec = (title, icon, list, fn, empty) => `<div class="tbl mb-4"><div class="sec-h"><i class="bi bi-${icon} me-2"></i>${title}
+  <span class="badge text-bg-secondary ms-1">${list.length}</span></div>
+  ${list.length ? list.map(fn).join('') : `<div class="p-3 text-secondary">${empty}</div>`}</div>`;
+
+function route(list) {                       // today's stops in time order, with directions and short-gap warnings
+  const stops = list.filter(i => mapsLink(i.location)).sort((a, b) => a.at.localeCompare(b.at));
+  if (!stops.length) return '';
+  const place = s => s.location.split(' · ')[0];
+  const rows = stops.map((s, i) => {
+    const p = stops[i - 1];
+    const gap = p && place(p) !== place(s) ? Math.round((new Date(s.at) - new Date(p.end)) / 60000) : null;
+    const warn = gap !== null && gap < 60 ? `<div class="px-3 pt-2"><span class="badge text-bg-warning"><i class="bi bi-exclamation-triangle me-1"></i>${gap < 0 ? 'Overlaps the previous stop' : 'Only ' + gap + ' min after the previous stop'}</span></div>` : '';
+    return warn + `<div class="pi ${s.past ? 'past' : ''}"><div class="d-flex gap-3 align-items-start">
+      <div class="fw-bold" style="color:#16365c;min-width:22px">${i + 1}</div>
+      <div class="flex-grow-1"><div class="fw-semibold">${esc(s.title)}</div><div class="small text-secondary">${esc(s.location)}</div></div>
+      <div class="text-end text-nowrap"><div class="small">${hm(s.at)}</div>
+        <a class="small" href="${mapsLink(s.location)}" target="_blank" rel="noopener"><i class="bi bi-geo-alt"></i> Directions</a></div></div></div>`;
+  }).join('');
+  return `<div class="tbl mb-4"><div class="sec-h"><i class="bi bi-signpost-split me-2"></i>Today's route <span class="badge text-bg-secondary ms-1">${stops.length}</span></div>${rows}</div>`;
+}
+
+async function load() {
+  let d; try { d = await api('/api/planner'); } catch (e) { return toast(e.message, 'danger'); }
+  const upcomingToday = d.today.filter(i => !i.past).length;
+  REVIEWS = d.reviews;
+  $('cards').innerHTML = [["Today's events", upcomingToday, ''], ['Needs attention', d.focus.length, d.focus.length ? 'text-danger' : ''],
+    ['Open tasks', d.tasks.length, ''], ['Documents to review', d.reviews.length, '']]
+    .map(([a, b, c]) => `<div class="col-6 col-lg-3"><div class="stat"><small>${a}</small><h3 class="${c}">${b}</h3></div></div>`).join('');
+  $('focus').innerHTML = d.focus.length ? `<div class="tbl mb-4 border-danger"><div class="sec-h text-danger"><i class="bi bi-exclamation-octagon me-2"></i>Needs attention now</div>
+    ${d.focus.map(i => row(i)).join('')}</div>` : '<div class="alert alert-success"><i class="bi bi-check-circle me-2"></i>Nothing urgent right now.</div>';
+  $('colA').innerHTML = route(d.today) +
+    sec("Today's schedule", 'calendar-day', d.today, i => row(i, '', true), 'No appointments today') +
+    sec('Upcoming court hearings', 'bank', d.hearings, i => row(i), 'No hearings in the next 14 days') +
+    sec('Important deadlines', 'alarm', d.deadlines, i => row(i), 'No deadlines in the next 14 days');
+  $('colB').innerHTML =
+    sec('Incomplete tasks', 'check2-square', d.tasks, i => row(i, `<button class="btn btn-sm btn-outline-success ms-1" title="Mark done" onclick="finish(${i.id})"><i class="bi bi-check-lg"></i></button>`), 'All tasks are done') +
+    sec('Pending document reviews', 'file-earmark-check', d.reviews, reviewRow, 'No documents waiting') +
+    sec('Payments due', 'cash-coin', d.payments, i => row(i), 'No payments due soon');
+}
+async function finish(id) { try { await api(`/api/activities/${id}/done`, 'PATCH'); toast('Task completed'); load(); } catch (e) { toast(e.message, 'danger'); } }
+const DOC_LABEL = { Uploaded: 'Awaiting review', 'Under Review': 'Under review', Correction: 'Requires correction', Reviewed: 'Reviewed', Approved: 'Reviewed', Rejected: 'Rejected' };
+let REVIEWS = [], curDoc = null;
+function reviewRow(i) {                       // client, case ID, document name and submitted date, with one clear action
+  return `<div class="pi"><div class="d-flex justify-content-between gap-2 align-items-center">
+    <div><div class="fw-semibold"><i class="bi bi-file-earmark-text me-1"></i>${esc(i.doc_name)}</div>
+      <small class="text-secondary">${esc(i.client)} · <a href="/static/workspace.html?id=${i.case_id}" class="text-reset">${esc(i.case_no)}</a> · Submitted ${esc(i.submitted)}</small>
+      <div><span class="badge text-bg-light border mt-1">${DOC_LABEL[i.doc_status] || esc(i.doc_status)}</span></div></div>
+    <button class="btn btn-sm btn-navy text-nowrap" onclick="openReview(${i.id})"><i class="bi bi-eye me-1"></i>Review Document</button></div></div>`;
+}
+function openReview(id) {
+  curDoc = REVIEWS.find(r => r.id === id); if (!curDoc) return;
+  $('rvName').textContent = curDoc.doc_name;
+  $('rvMeta').innerHTML = `<b>Client:</b> ${esc(curDoc.client)}<br><b>Case:</b> ${esc(curDoc.case_no)}<br><b>Category:</b> ${esc(curDoc.category)}<br><b>Submitted:</b> ${esc(curDoc.submitted)}<br><b>Status:</b> ${DOC_LABEL[curDoc.doc_status] || esc(curDoc.doc_status)}`;
+  $('rvRemarks').value = ''; $('rvPreview').disabled = !curDoc.can_preview;
+  bootstrap.Modal.getOrCreateInstance($('rvModal')).show();
+}
+async function submitReview(status) {
+  const remarks = $('rvRemarks').value.trim();
+  if ((status === 'Rejected' || status === 'Correction') && remarks.length < 3) return toast('Please add a remark for the client', 'danger');
+  try { await api(`/api/documents/${curDoc.id}/review`, 'POST', { status, remarks });
+    toast('Marked as ' + (DOC_LABEL[status] || status).toLowerCase()); bootstrap.Modal.getInstance($('rvModal')).hide(); load();
+  } catch (e) { toast(e.message, 'danger'); }
+}
+async function setDoc(id, status) { try { let remarks = ''; if (status === 'Rejected' || status === 'Correction') { remarks = (prompt('Reason (the client will see this):') || '').trim(); if (remarks.length < 3) return toast('A reason is needed', 'warning'); } await api('/api/documents/' + id + '/review', 'POST', { status, remarks }); toast('Document ' + status.toLowerCase()); load(); } catch (e) { toast(e.message, 'danger'); } }
+load(); setInterval(load, 60000);
+</script></body></html>

@@ -1,0 +1,71 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Appointment Requests</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="/static/vendor/bootstrap.min.css" rel="stylesheet">
+<link href="/static/vendor/bootstrap-icons.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head><body>
+<main class="main">
+  <h1 class="fw-bold mb-4">Appointment Requests</h1>
+
+  <div class="tbl p-3 mb-4">
+    <h5 class="fw-semibold mb-1">When you are free</h5>
+    <p class="text-secondary small">Clients see these times as a timetable and can request one-hour appointments up to 14 days ahead. Slots that clash with your calendar show as busy to them, without any details.</p>
+    <div id="av"></div>
+    <button class="btn btn-navy btn-sm mt-2" id="avSave">Save availability</button>
+  </div>
+
+  <div class="tbl" style="overflow-x:auto"><table class="table mb-0 align-middle">
+    <thead><tr><th>Client</th><th>When</th><th>Type</th><th>Case</th><th>Note</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+</main>
+<script src="/static/vendor/bootstrap.bundle.min.js"></script>
+<script src="/static/shell.js"></script>
+<script>
+shell('consultations');
+const $ = id => document.getElementById(id);
+const BADGE = { Accepted: 'success', Pending: 'warning', Rejected: 'danger' };
+const MODE = { online: 'Online', office: 'Office meeting', phone: 'Phone call' };
+const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+let LIST = [];
+
+async function load() {
+  LIST = await api('/api/consultations');
+  $('rows').innerHTML = LIST.map(c => `<tr><td class="fw-semibold">${esc(c.client)}</td><td class="text-nowrap">${c.at}</td>
+    <td>${MODE[c.mode] || 'Online'}</td><td>${esc(c.case) || '-'}</td><td>${esc(c.note)}</td>
+    <td><span class="badge text-bg-${BADGE[c.status]}">${c.status}</span></td>
+    <td class="text-end text-nowrap">${c.status === 'Pending' ? `
+      <button class="btn btn-sm btn-success" onclick="decide(${c.id},'Accepted')">Accept</button>
+      <button class="btn btn-sm btn-outline-danger" onclick="decide(${c.id},'Rejected')">Reject</button>`
+      : (/^https?:\/\//.test(c.link) ? `<a href="${esc(c.link)}" target="_blank" rel="noopener">Meeting link</a>` : esc(c.link))}</td></tr>`).join('')
+    || '<tr><td colspan="7" class="text-center text-secondary py-4">No requests yet</td></tr>';
+}
+async function decide(id, status) {
+  const c = LIST.find(x => x.id === id);
+  let link = '';
+  if (status === 'Accepted' && c && c.mode === 'online') {          // only online appointments need a video link
+    link = prompt('Video meeting link (e.g. https://meet.google.com/...):', '');
+    if (link === null) return;
+    link = link.trim();
+    if (link && !/^https?:\/\//.test(link)) return toast('Link must start with http:// or https://', 'danger');
+  }
+  try { await api('/api/consultations/' + id, 'PATCH', { status, meeting_link: link });
+    toast(status === 'Accepted' ? 'Accepted and added to your calendar' : 'Request rejected'); load();
+  } catch (e) { toast(e.message, 'danger'); }
+}
+
+async function loadAv() {
+  const m = Object.fromEntries((await api('/api/availability')).map(x => [x.weekday, x]));
+  $('av').innerHTML = DAYS.map((d, i) => `<div class="d-flex flex-wrap align-items-center gap-3 mb-2">
+    <div class="form-check" style="width:140px"><input class="form-check-input" type="checkbox" id="on${i}" ${m[i] ? 'checked' : ''}>
+      <label class="form-check-label" for="on${i}">${d}</label></div>
+    <input type="time" id="s${i}" class="form-control form-control-sm" style="width:130px" value="${m[i] ? m[i].start : '09:00'}">
+    <span>to</span>
+    <input type="time" id="e${i}" class="form-control form-control-sm" style="width:130px" value="${m[i] ? m[i].end : '17:00'}"></div>`).join('');
+}
+$('avSave').onclick = async () => {
+  const items = [];
+  for (let i = 0; i < 7; i++) if ($('on' + i).checked) items.push({ weekday: i, start: $('s' + i).value, end: $('e' + i).value });
+  try { await api('/api/availability', 'PUT', { items }); toast('Availability saved'); } catch (e) { toast(e.message, 'danger'); }
+};
+load(); loadAv();
+setInterval(load, 60000);
+</script></body></html>

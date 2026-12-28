@@ -1,0 +1,415 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>JurisNova | Case Workspace</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="/static/vendor/bootstrap.min.css" rel="stylesheet">
+<link href="/static/vendor/bootstrap-icons.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+.crumbs{font-size:14px;color:#6E6272;margin:4px 0 14px}.crumbs a{color:var(--navy);text-decoration:none}.crumbs a:hover{text-decoration:underline}.crumbs i{font-size:11px;margin:0 6px}
+.wh{background:#fff;border-radius:14px;overflow:hidden;margin-bottom:16px}
+.wh-band{height:8px;background:linear-gradient(90deg,#3E263F,#88758A 60%,#B49A65)}
+.wh-body{display:flex;flex-wrap:wrap;gap:22px;padding:18px 22px;align-items:flex-start}
+.wh-col{flex:1 1 320px;min-width:0}.wh-col+.wh-col{border-left:1px solid #EEE9EE;padding-left:22px}
+.wh-lbl{font-size:12px;letter-spacing:.5px;text-transform:uppercase;color:#6E6272;margin-bottom:6px}
+.wh h2{font-size:22px;font-weight:700;margin:0}.wh .meta{font-size:14px;color:#3D3640;display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px}
+.wh .meta i{color:var(--gold);margin-right:5px}
+.chip{display:inline-block;border-radius:14px;padding:2px 10px;font-size:13px;font-weight:500;background:#EFE8EF;color:var(--navy)}
+.chip.gold{background:#F3ECDD;color:#7A6232}.chip.green{background:#E3F3EA;color:#1E7A4B}.chip.red{background:#FBE9EA;color:#B3261E}.chip.grey{background:#EEE9EE;color:#6E6272}
+.wtabs{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid #E6DFE6;margin-bottom:18px;scrollbar-width:thin}
+.wtabs button{border:0;background:none;padding:10px 14px;font-size:14px;font-weight:500;color:#6E6272;white-space:nowrap;border-bottom:3px solid transparent;margin-bottom:-1px}
+.wtabs button:hover{color:var(--navy)}.wtabs button.on{color:var(--navy);border-bottom-color:var(--gold);font-weight:600}
+.wc{background:#fff;border-radius:14px;padding:18px;height:100%}.wc h6{font-size:18px;font-weight:600;margin:0 0 12px}
+.wc table{font-size:14px}.wc th{font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:#6E6272;font-weight:600}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:8px 14px;font-size:14px}.kv dt{color:#6E6272;font-weight:500}.kv dd{margin:0;word-break:break-word}
+@media(max-width:576px){.kv{grid-template-columns:1fr}.wh-col+.wh-col{border-left:0;padding-left:0}}
+.empty{color:#6E6272;font-size:14px;padding:6px 0}
+/* stage tracker */
+.stepper{display:flex;gap:0;overflow-x:auto;padding:6px 2px 14px}
+.st{flex:1 0 108px;text-align:center;position:relative;font-size:13px;padding:0 4px}
+.st:before{content:"";position:absolute;top:15px;left:-50%;width:100%;height:3px;background:#E3DAE3}
+.st:first-child:before{display:none}
+.st.completed:before,.st.current:before{background:var(--gold)}
+.st .dot{width:32px;height:32px;border-radius:50%;margin:0 auto 6px;display:grid;place-items:center;background:#fff;border:3px solid #E3DAE3;color:#fff;position:relative;z-index:1;font-size:15px}
+.st.completed .dot{background:#3E263F;border-color:#3E263F}
+.st.current .dot{background:#fff;border-color:var(--gold);box-shadow:0 0 0 5px rgba(180,154,101,.25)}
+.st.current .dot:after{content:"";width:10px;height:10px;border-radius:50%;background:var(--gold)}
+.st b{display:block;font-weight:600;line-height:1.2}.st small{color:#6E6272}
+.st.upcoming{color:#8A7E8D}
+.upd{border-left:3px solid var(--gold);padding:4px 0 4px 14px;margin-bottom:14px;position:relative}
+.upd.void{border-left-color:#C9BFC9;opacity:.65}
+.bub{max-width:78%;padding:8px 12px;border-radius:12px;font-size:14px;background:#F3EEF3;word-break:break-word}.bub.mine{background:#3E263F;color:#fff;margin-left:auto}
+.thread{max-height:340px;overflow:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+[data-bs-theme=dark] .wh,[data-bs-theme=dark] .wc{background:#241526}[data-bs-theme=dark] .st .dot{background:#241526}[data-bs-theme=dark] .bub{background:#3A2A3C}
+[data-bs-theme=dark] .bub.mine{background:#5B3A5E}
+[data-bs-theme=dark] .crumbs,[data-bs-theme=dark] .wh-lbl,[data-bs-theme=dark] .empty,[data-bs-theme=dark] .kv dt,[data-bs-theme=dark] .wc th,[data-bs-theme=dark] .st small,[data-bs-theme=dark] .wtabs button{color:#C9BCCB}
+[data-bs-theme=dark] .wh .meta{color:#E6DCE7}
+[data-bs-theme=dark] .wtabs{border-bottom-color:#43304A}[data-bs-theme=dark] .wh-col+.wh-col{border-left-color:#43304A}
+[data-bs-theme=dark] .wtabs button:hover,[data-bs-theme=dark] .wtabs button.on,[data-bs-theme=dark] .crumbs a{color:#fff}
+[data-bs-theme=dark] .chip{background:#3A2A3C;color:#EADCEB}[data-bs-theme=dark] .chip.gold{background:#4A3E22;color:#E8CF92}
+[data-bs-theme=dark] .chip.green{background:#1C3A2B;color:#7FD6A5}[data-bs-theme=dark] .chip.red{background:#4A2024;color:#FF9C98}[data-bs-theme=dark] .chip.grey{background:#3A2A3C;color:#C9BCCB}
+</style></head><body>
+<main class="main">
+  <div class="crumbs" id="crumbs"></div>
+  <div id="head"></div>
+  <div class="wtabs" id="tabs" role="tablist"></div>
+  <div id="pane"><div class="empty">Loading case...</div></div>
+</main>
+
+<!-- progress update -->
+<div class="modal fade" id="pm" tabindex="-1" aria-hidden="true"><div class="modal-dialog"><form class="modal-content" id="pf">
+  <div class="modal-header"><h5 class="modal-title" id="pmT">Add progress update</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+  <div class="modal-body row g-3">
+    <div class="col-md-7"><label class="form-label" for="pStage">Stage *</label><select id="pStage" class="form-select" required></select></div>
+    <div class="col-md-5"><label class="form-label" for="pDate">Update date *</label><input id="pDate" type="date" class="form-control" required></div>
+    <div class="col-12"><div class="form-check"><input class="form-check-input" type="checkbox" id="pDone"><label class="form-check-label" for="pDone">This stage is completed</label></div>
+      <div class="form-text">A stage is only shown as completed when you tick this.</div></div>
+    <div class="col-12"><label class="form-label" for="pDesc">What happened *</label><textarea id="pDesc" class="form-control" rows="3" minlength="3" maxlength="1000" required></textarea></div>
+    <div class="col-md-7"><label class="form-label" for="pNext">Next action required</label><input id="pNext" class="form-control" maxlength="300"></div>
+    <div class="col-md-5"><label class="form-label" for="pNextD">Next action date</label><input id="pNextD" type="date" class="form-control"></div>
+  </div>
+  <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-navy">Save update</button></div>
+</form></div></div>
+
+<!-- close case -->
+<div class="modal fade" id="cm" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-lg modal-dialog-scrollable"><form class="modal-content" id="cf">
+  <div class="modal-header"><h5 class="modal-title">Close case</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+  <div class="modal-body row g-3">
+    <div class="col-12"><div class="alert alert-warning m-0 small"><i class="bi bi-exclamation-triangle me-1"></i>The case is not deleted. It moves out of Active Cases to Closed Cases and its history, documents and payments stay available. You can reopen it later with a reason.</div></div>
+    <div class="col-md-4"><label class="form-label" for="cStatus">Final case status *</label><select id="cStatus" class="form-select"><option>Closed</option><option>Disposed</option></select></div>
+    <div class="col-md-4"><label class="form-label" for="cOut">Final outcome *</label><select id="cOut" class="form-select" required></select></div>
+    <div class="col-md-4"><label class="form-label" for="cAppeal">Appeal status *</label><select id="cAppeal" class="form-select"></select></div>
+    <div class="col-md-6"><label class="form-label" for="cJd">Judgment date</label><input id="cJd" type="date" class="form-control"></div>
+    <div class="col-md-6"><label class="form-label" for="cCd">Case closure date *</label><input id="cCd" type="date" class="form-control" required></div>
+    <div class="col-12"><label class="form-label" for="cDet">Judgment details</label><textarea id="cDet" class="form-control" rows="3" maxlength="2000"></textarea></div>
+    <div class="col-12"><label class="form-label" for="cFile">Final judgment document (PDF, image or Word, optional)</label><input id="cFile" type="file" class="form-control" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"><div class="form-text">Up to 10 MB.</div></div>
+    <div class="col-12"><label class="form-label" for="cNotes">Additional notes</label><textarea id="cNotes" class="form-control" rows="2" maxlength="1000"></textarea></div>
+    <div class="col-12"><div class="form-check"><input class="form-check-input" type="checkbox" id="cConfirm" required><label class="form-check-label" for="cConfirm">I confirm this case has concluded and I want to close it.</label></div></div>
+  </div>
+  <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-danger" id="cBtn">Confirm closure</button></div>
+</form></div></div>
+
+<!-- reopen -->
+<div class="modal fade" id="rm" tabindex="-1" aria-hidden="true"><div class="modal-dialog"><form class="modal-content" id="rf">
+  <div class="modal-header"><h5 class="modal-title">Reopen case</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+  <div class="modal-body"><label class="form-label" for="rReason">Reason for reopening *</label><textarea id="rReason" class="form-control" rows="3" minlength="5" maxlength="300" required></textarea>
+    <div class="form-text">The reason, the earlier outcome and who did this are saved in the case history.</div></div>
+  <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-navy">Reopen case</button></div>
+</form></div></div>
+
+<!-- edit history -->
+<div class="modal fade" id="hm" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-lg modal-dialog-scrollable"><div class="modal-content">
+  <div class="modal-header"><h5 class="modal-title">Edit history</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+  <div class="modal-body" id="hBody"></div></div></div></div>
+
+<!-- task -->
+<div class="modal fade" id="tkm" tabindex="-1" aria-hidden="true"><div class="modal-dialog"><form class="modal-content" id="tkf">
+  <div class="modal-header"><h5 class="modal-title" id="tkT">Add a task</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+  <div class="modal-body row g-3">
+    <div class="col-12"><label class="form-label" for="tkTitle">Task *</label><input id="tkTitle" class="form-control" required minlength="3" maxlength="150"></div>
+    <div class="col-12"><label class="form-label" for="tkDesc">Details</label><textarea id="tkDesc" class="form-control" rows="2" maxlength="500"></textarea></div>
+    <div class="col-md-6"><label class="form-label" for="tkDue">Due date *</label><input id="tkDue" type="date" class="form-control" required></div>
+    <div class="col-md-6"><label class="form-label" for="tkFor">Who does it</label><select id="tkFor" class="form-select"><option value="client">The client</option><option value="lawyer">Me</option></select></div>
+  </div>
+  <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-navy">Save task</button></div>
+</form></div></div>
+
+<!-- upload -->
+<div class="modal fade" id="um" tabindex="-1" aria-hidden="true"><div class="modal-dialog"><form class="modal-content" id="uf">
+  <div class="modal-header"><h5 class="modal-title">Upload document</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+  <div class="modal-body row g-3">
+    <div class="col-12"><label class="form-label" for="uCat">Category *</label><select id="uCat" class="form-select"></select></div>
+    <div class="col-12"><label class="form-label" for="uFile">File *</label><input id="uFile" type="file" class="form-control" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" required><div class="form-text">PDF, DOC, DOCX, JPG or PNG, up to 10 MB.</div></div>
+  </div>
+  <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-navy">Upload</button></div>
+</form></div></div>
+
+<script src="/static/vendor/bootstrap.bundle.min.js"></script>
+<script src="/static/shell.js"></script>
+<script>
+shell('cases');
+const $ = id => document.getElementById(id), CID = new URLSearchParams(location.search).get('id');
+const WTABS = [['overview', 'Overview', 'grid'], ['client', 'Client Profile', 'person'], ['case', 'Case Details', 'briefcase'], ['progress', 'Progress & Outcome', 'signpost-split'],
+  ['hearings', 'Hearings', 'bank'], ['documents', 'Documents', 'file-earmark-text'], ['money', 'Expenses & Payments', 'cash-coin'], ['consults', 'Consultations', 'calendar-check'],
+  ['messages', 'Messages', 'chat-dots'], ['tasks', 'Tasks & Deadlines', 'check2-square'], ['activity', 'Activity History', 'clock-history']];
+const DOC_CATS = ['Identity Proof', 'Agreements', 'Evidence', 'Court Orders', 'Legal Notices', 'Petition', 'Supporting Documents', 'Other'];
+const OUTCOMES = ['Won', 'Lost', 'Partially Won', 'Settled', 'Withdrawn', 'Dismissed', 'Transferred', 'Other'];
+const APPEALS = ['Not Applicable', 'Not Filed', 'Appeal Filed', 'Appeal Pending', 'Appeal Decided'];
+const DOC_LABEL = { Uploaded: 'Awaiting review', 'Under Review': 'Under review', Correction: 'Requires correction', Reviewed: 'Reviewed', Approved: 'Reviewed', Rejected: 'Rejected', Submitted: 'Submitted' };
+const MAX_FILE = 10 * 1024 * 1024;
+const validTab = k => WTABS.some(t => t[0] === k) ? k : 'overview';
+let W = null, P = null, tab = validTab((location.hash || '#overview').slice(1)), editId = null, taskId = null, showSeq = 0;
+const today = () => new Date().toLocaleDateString('en-CA');          // the local date (toISOString would give the previous day early in the morning in India)
+const inr = n => '₹' + Number(n || 0).toLocaleString('en-IN');
+const lc = s => String(s || '').toLowerCase();
+const chip = (t, c = '') => `<span class="chip ${c}">${esc(t)}</span>`;
+const stCls = s => ({ Closed: 'grey', Disposed: 'grey', Ongoing: 'green', Active: 'green', 'On Hold': 'gold', Pending: 'gold' }[s] || '');
+const statusChip = k => chip(k.status_group || k.status, stCls(k.status_group || k.status)) + (k.status_group && k.status_group !== k.status ? ` <span class="small text-secondary">${esc(k.status)}</span>` : '');
+const empty = t => `<div class="empty">${t}</div>`;
+const tbl = (head, rows, none) => rows.length ? `<div class="table-responsive"><table class="table table-sm align-middle mb-0"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>` : empty(none);
+const box = (title, body, extra = '') => `<div class="wc"><div class="d-flex justify-content-between align-items-start"><h6>${title}</h6>${extra}</div>${body}</div>`;
+const kv = rows => `<dl class="kv m-0">${rows.filter(r => r[1] !== undefined).map(([k, v]) => `<dt>${k}</dt><dd>${v === '' || v == null ? '<span class="text-muted">-</span>' : v}</dd>`).join('')}</dl>`;
+// file buttons carry the url and name in data-* attributes (esc() makes them safe), so a name like  Client's ID.pdf  cannot break the page
+const fileAttrs = (kind, url, name) => `data-file="${kind}" data-url="${esc(url)}" data-name="${esc(name)}"`;
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-file]'); if (!a) return;
+  e.preventDefault();
+  (a.dataset.file === 'preview' ? previewFile : getFile)(a.dataset.url, a.dataset.name);
+});
+const refresh = async () => { W = await api(`/api/cases/${CID}/workspace`); };
+const reload = async t => { try { await refresh(); show(t); } catch (x) { toast(x.message, 'danger'); } };
+const lockBtn = e => { const b = e.submitter || e.target.querySelector('[type=submit]'); if (b) b.disabled = true; return () => { if (b) b.disabled = false; }; };
+
+async function load() {
+  if (!CID) { $('pane').innerHTML = empty('No case selected. <a href="/static/cases.html">Go to Cases</a>.'); return; }
+  try { await refresh(); } catch (e) { $('pane').innerHTML = empty(esc(e.message) + ' <a href="/static/cases.html">Back to Cases</a>'); return; }
+  document.title = `JurisNova | ${W.case.case_no}`;
+  header(); drawTabs(); show(tab);
+}
+function header() {
+  const c = W.client, k = W.case, pr = W.progress;
+  $('crumbs').innerHTML = `<a href="/static/dashboard.html">Dashboard</a><i class="bi bi-chevron-right"></i><a href="/static/clients.html">My Clients</a><i class="bi bi-chevron-right"></i>
+    <a href="/static/client.html?id=${c.id}">${esc(c.name)}</a><i class="bi bi-chevron-right"></i><b>${esc(k.case_no)}</b>`;
+  $('head').innerHTML = `<div class="wh"><div class="wh-band"></div><div class="wh-body">
+    <div class="wh-col d-flex gap-3"><div>${c.user_id ? avt(c.user_id, c.name, 64) : `<span class="rounded-circle d-inline-grid" style="width:64px;height:64px;background:#B49A65;color:#fff;display:inline-grid;place-items:center;font-size:24px;font-weight:600">${esc((c.name || '?')[0])}</span>`}</div>
+      <div class="min-w-0"><div class="wh-lbl">Client</div><h2>${esc(c.name)}</h2>
+        <div class="meta"><span>${chip(c.code)}</span><span><i class="bi bi-telephone"></i>${esc(c.phone || '-')}</span><span><i class="bi bi-envelope"></i>${esc(c.email || '-')}</span></div></div></div>
+    <div class="wh-col"><div class="d-flex justify-content-between gap-2 flex-wrap"><div><div class="wh-lbl">Case ${esc(k.case_no)}</div><h2>${esc(k.title)}</h2></div>
+      <div class="d-flex gap-2 align-items-start">${k.closed ? '<button type="button" class="btn btn-outline-secondary btn-sm" onclick="openReopen()"><i class="bi bi-arrow-counterclockwise me-1"></i>Reopen case</button>'
+        : '<button type="button" class="btn btn-navy btn-sm" onclick="openClose()"><i class="bi bi-flag me-1"></i>Close case</button>'}
+        <a class="btn btn-outline-secondary btn-sm" href="/static/progress.html?id=${k.id}" title="Edit the case, document checklist and change history">Full case file</a></div></div>
+      <div class="meta"><span><i class="bi bi-bank"></i>${esc(k.court || 'Court not set')}</span>
+        <span>${statusChip(k)}</span>
+        <span>${pr.current ? chip('Stage: ' + pr.current, 'gold') : chip('No progress recorded yet', 'grey')}</span>
+        ${k.closed && k.final && k.final.outcome ? `<span>${chip('Outcome: ' + k.final.outcome, 'green')}</span>` : ''}</div></div></div></div>`;
+}
+function drawTabs() {
+  $('tabs').innerHTML = WTABS.map(([k, l, i]) => `<button type="button" role="tab" aria-selected="${k === tab}" class="${k === tab ? 'on' : ''}" onclick="go('${k}')"><i class="bi bi-${i} me-1"></i>${l}</button>`).join('');
+}
+function go(k) { tab = validTab(k); history.replaceState(null, '', '#' + tab); drawTabs(); show(tab); }
+window.addEventListener('hashchange', () => { const k = validTab((location.hash || '#overview').slice(1)); if (W && k !== tab) { tab = k; drawTabs(); show(k); } });
+async function show(k) {
+  const f = { overview, client, case: caseTab, progress, hearings, documents, money: finTab, consults, messages, tasks, activity }[k] || overview;
+  const my = ++showSeq;                                            // if you click another tab while this one loads, the slower answer is dropped
+  $('pane').innerHTML = '<div class="empty">Loading...</div>';
+  let html;
+  try { html = await f(); } catch (e) { html = empty('Could not load this tab: ' + esc(e.message)); }
+  if (my !== showSeq) return;
+  $('pane').innerHTML = html;
+  const th = $('thread'); if (th) th.scrollTop = th.scrollHeight;   // newest message in view
+}
+
+// ---------------- tabs
+function overview() {
+  const c = W.client, k = W.case, now = Date.now();
+  const hs = W.hearings.filter(h => h.upcoming).sort((a, b) => String(a.at).localeCompare(String(b.at))).slice(0, 3);
+  const pend = W.documents.filter(d => ['Uploaded', 'Under Review', 'Correction', 'Rejected'].includes(d.status)).slice(0, 4);
+  const cons = W.consultations.filter(x => x.status !== 'Rejected' && new Date(x.at).getTime() >= now).slice(0, 3);
+  return `<div class="row g-3">
+    <div class="col-lg-6">${box('Client', kv([['Name', esc(c.name)], ['Client ID', esc(c.code)], ['Phone', esc(c.phone)], ['Email', esc(c.email)], ['Other cases', (c.other_cases || []).length]]))}</div>
+    <div class="col-lg-6">${box('Case', kv([['Case ID', esc(k.case_no)], ['Type', esc(k.case_type || k.category)], ['Court', esc(k.court)], ['Judge', esc(k.judge)], ['Filed', dateFmt(k.filing_date)], ['Status', esc(k.status)]]))}</div>
+    <div class="col-lg-6">${box('Upcoming hearings', tbl(['When', 'Purpose', 'Room'], hs.map(h => `<tr><td>${dtFmt(h.at)}</td><td>${esc(h.purpose)}</td><td>${esc(h.room)}</td></tr>`), 'No hearings scheduled.'))}</div>
+    <div class="col-lg-6">${box('Pending documents', tbl(['Document', 'Status'], pend.map(d => `<tr><td>${esc(d.name)}</td><td>${chip(DOC_LABEL[d.status] || d.status, 'gold')}</td></tr>`), 'Nothing waiting for review.'))}</div>
+    <div class="col-lg-6">${box('Upcoming consultations', tbl(['When', 'Mode', 'Status'], cons.map(x => `<tr><td>${dtFmt(x.at)}</td><td>${esc(x.mode)}</td><td>${esc(x.status)}</td></tr>`), 'No upcoming consultations for this case.'))}</div>
+    <div class="col-lg-6">${box('Recent payments', tbl(['Item', 'Amount', 'Status'], W.payments.items.slice(0, 3).map(p => `<tr><td>${esc(p.kind)}</td><td>${inr(p.amount)}</td><td>${esc(p.status)}</td></tr>`), 'No payments recorded.'))}</div>
+    <div class="col-12">${box('Recent activities', W.activity.slice(0, 5).map(a => `<div class="d-flex justify-content-between border-bottom py-2"><div><b>${esc(a.title)}</b><div class="small text-secondary">${esc(a.details)}</div></div><small class="text-muted text-nowrap ms-3">${dateFmt(a.at)}</small></div>`).join('') || empty('No activity yet.'))}</div></div>`;
+}
+function client() {
+  const c = W.client;
+  return `<div class="row g-3"><div class="col-lg-5">${box('Client profile', `<div class="d-flex gap-3 align-items-center mb-3">${c.user_id ? avt(c.user_id, c.name, 72) : ''}<div><h5 class="m-0">${esc(c.name)}</h5>${chip(c.code)}</div></div>
+      ${kv([['Full name', esc(c.name)], ['Phone', esc(c.phone)], ['Email', esc(c.email)], ['Address', esc(c.address)], ['Client since', esc(c.since)], ['Portal account', c.user_id ? 'Active' : 'Not created yet'], ['Private notes', esc(c.notes)]])}
+      <div class="mt-3"><a class="btn btn-outline-secondary btn-sm" href="/static/client.html?id=${c.id}">Open full client profile</a></div>`)}</div>
+    <div class="col-lg-7"><div class="mb-3">${box('Consultation history (all of this client\'s cases)', tbl(['Date', 'Mode', 'Status', 'Note'], (c.consultations || []).map(x => `<tr><td>${dtFmt(x.at)}</td><td>${esc(x.mode)}</td><td>${esc(x.status)}</td><td>${esc(x.note)}</td></tr>`), 'No consultations yet.'))}</div>
+      ${box('Other cases of this client', (c.other_cases || []).length ? c.other_cases.map(o => `<a class="d-flex justify-content-between text-decoration-none border-bottom py-2" href="/static/workspace.html?id=${o.id}"><span><b>${esc(o.case_no)}</b> ${esc(o.title)}</span>${chip(o.status, stCls(o.status))}</a>`).join('') : empty('This is the only case for this client.'))}</div></div>`;
+}
+function caseTab() {
+  const k = W.case;
+  return `<div class="row g-3"><div class="col-lg-7">${box('Case details', kv([['Case ID', esc(k.case_no)], ['Court case no.', esc(k.official_no)], ['Title', esc(k.title)], ['Case type', esc(k.case_type)], ['Category', esc(k.category)],
+      ['Description', esc(k.description)], ['Plaintiff', esc(k.plaintiff)], ['Defendant', esc(k.defendant)], ['Opposite party', esc(k.opposite_party)], ['Opposite advocate', esc(k.opp_advocate)],
+      ['Legal act / section', esc(k.legal_act)], ['Court', esc(k.court)], ['Courtroom', esc(k.court_room)], ['Judge', esc(k.judge)], ['Filing date', dateFmt(k.filing_date)], ['Registered', esc(k.opened)], ['Case status', statusChip(k)]]))}</div>
+    <div class="col-lg-5">${box('Lawyer notes', `<p class="m-0" style="white-space:pre-wrap">${esc(k.notes) || '<span class="text-muted">No notes.</span>'}</p>`)}
+      <div class="mt-3"><a class="btn btn-outline-secondary btn-sm" href="/static/progress.html?id=${k.id}"><i class="bi bi-pencil me-1"></i>Edit case, checklist and change history</a></div></div></div>`;
+}
+async function progress() {
+  P = await api(`/api/cases/${CID}/progress`);
+  const k = W.case, f = k.final || {};
+  const steps = P.stages.map(s => `<div class="st ${esc(s.state)}"><div class="dot">${s.state === 'completed' ? '<i class="bi bi-check-lg"></i>' : ''}</div><b>${esc(s.name)}</b><small>${s.state === 'completed' ? dateFmt(s.date) : s.state === 'current' ? 'Current' : 'Upcoming'}</small></div>`).join('');
+  const ups = P.updates.map(u => `<div class="upd ${u.voided ? 'void' : ''}"><div class="d-flex justify-content-between gap-2"><div><b>${esc(u.stage)}</b> ${chip(u.stage_status, u.stage_status === 'Completed' ? 'green' : 'gold')}
+      ${u.voided ? chip('Reversed when the case was reopened', 'grey') : ''}${u.edited ? ' <span class="small text-muted">(edited)</span>' : ''}</div>
+      <div class="text-nowrap">${!u.voided ? `<button type="button" class="btn btn-sm btn-outline-secondary" onclick="editUpdate(${u.id})" title="Correct this update" aria-label="Correct this update"><i class="bi bi-pencil"></i></button>` : ''}
+      ${u.edits ? `<button type="button" class="btn btn-sm btn-outline-secondary ms-1" onclick="showHistory(${u.id})" title="Edit history" aria-label="Edit history"><i class="bi bi-clock-history"></i></button>` : ''}</div></div>
+      <div class="small text-secondary">${dateFmt(u.update_date)} · recorded ${esc(u.recorded)} by ${esc(u.by)}</div><div>${esc(u.description)}</div>
+      ${u.next_action ? `<div class="small mt-1"><i class="bi bi-arrow-right-circle me-1 text-warning"></i>Next: ${esc(u.next_action)}${u.next_action_date ? ' by ' + dateFmt(u.next_action_date) : ''}</div>` : ''}</div>`).join('');
+  const outcome = k.closed ? `<div class="mb-3">${chip('Final outcome: ' + (f.outcome || 'not recorded'), 'green')} ${chip('Appeal: ' + (f.appeal || '-'), 'grey')}</div>` + kv([['Case status', esc(k.status)], ['Judgment date', dateFmt(f.judgment_date)], ['Closure date', dateFmt(f.closed_on)],
+      ['Judgment details', esc(f.details)], ['Judgment document', f.doc_id ? `<a href="#" ${fileAttrs('preview', `/api/documents/${f.doc_id}/preview`, f.doc_name)}>${esc(f.doc_name)}</a> · <a href="#" ${fileAttrs('download', `/api/documents/${f.doc_id}/download`, f.doc_name)}>Download</a>` : ''], ['Notes', esc(f.notes)]])
+    + '<div class="mt-3"><button type="button" class="btn btn-outline-secondary btn-sm" onclick="openReopen()"><i class="bi bi-arrow-counterclockwise me-1"></i>Reopen case</button></div>'
+    : `<p class="text-secondary">This case is still open. When it concludes, record the final outcome and judgment here.</p><button type="button" class="btn btn-navy btn-sm" onclick="openClose()"><i class="bi bi-flag me-1"></i>Close case</button>`;
+  return `<div class="row g-3"><div class="col-12">${box('Case progress', `<div class="stepper">${steps}</div>
+      <div class="row g-3 mt-1"><div class="col-md-4"><div class="wh-lbl">Current stage</div><b>${esc(P.current) || 'Not started'}</b></div>
+      <div class="col-md-4"><div class="wh-lbl">Latest update</div><b>${P.latest_date ? dateFmt(P.latest_date) : '-'}</b></div>
+      <div class="col-md-4"><div class="wh-lbl">Next expected action</div><b>${esc(P.next_action) || '-'}</b>${P.next_action_date ? ' <small class="text-secondary">by ' + dateFmt(P.next_action_date) + '</small>' : ''}</div></div>`,
+      P.closed ? '' : '<button type="button" class="btn btn-navy btn-sm" onclick="openUpdate()"><i class="bi bi-plus-lg me-1"></i>Add progress update</button>')}</div>
+    <div class="col-lg-7">${box('Updates (newest first)', ups || empty('No progress updates yet. Add the first one when something happens in the case.'))}</div>
+    <div class="col-lg-5">${box('Case result', outcome)}
+      <div class="small text-secondary mt-2">Status (${esc(k.status)}), progress (stages) and outcome (final result) are recorded separately. A closed case is never assumed to be won or lost.</div></div></div>`;
+}
+function hearings() {
+  return box('Hearings', tbl(['Date & time', 'Courtroom', 'Purpose', 'Status', 'Outcome', 'Next hearing'], W.hearings.map(h => `<tr><td>${dtFmt(h.at)}</td><td>${esc(h.room)}</td><td>${esc(h.purpose)}</td><td>${chip(h.status, h.status === 'Completed' ? 'green' : h.status === 'Scheduled' ? '' : 'grey')}</td><td>${esc(h.outcome)}</td><td>${h.next ? dateFmt(h.next) : '-'}</td></tr>`), 'No hearings for this case.'),
+    '<a class="btn btn-sm btn-outline-secondary" href="/static/hearings.html">Manage hearings</a>');
+}
+function documents() {
+  return box('Documents', tbl(['Document', 'Category', 'Uploaded', 'Review status', ''], W.documents.map(d => `<tr><td>${esc(d.name)}${d.remarks ? `<div class="small text-danger">${esc(d.remarks)}</div>` : ''}</td><td>${esc(d.category)}</td><td>${esc(d.uploaded)}</td><td>${chip(DOC_LABEL[d.status] || d.status, ['Approved', 'Reviewed'].includes(d.status) ? 'green' : d.status === 'Rejected' ? 'red' : 'gold')}</td>
+      <td class="text-nowrap">${d.previewable ? `<button type="button" class="btn btn-sm btn-outline-secondary" ${fileAttrs('preview', `/api/documents/${d.id}/preview`, d.name)} title="Preview" aria-label="Preview"><i class="bi bi-eye"></i></button>` : ''}
+      <button type="button" class="btn btn-sm btn-outline-secondary ms-1" ${fileAttrs('download', `/api/documents/${d.id}/download`, d.name)} title="Download" aria-label="Download"><i class="bi bi-download"></i></button></td></tr>`), 'No documents uploaded for this case yet.'),
+    '<button type="button" class="btn btn-navy btn-sm" onclick="openUpload()"><i class="bi bi-upload me-1"></i>Upload document</button>');
+}
+function finTab() {
+  const p = W.payments, e = W.expenses;
+  const t = (a, b) => `<div class="col-6 col-lg-3"><div class="wc"><small class="text-secondary">${a}</small><h4 class="m-0 mt-1">${inr(b)}</h4></div></div>`;
+  return `<div class="row g-3 mb-3">${t('Total fees', p.total)}${t('Received', p.paid)}${t('Pending amount', p.pending)}${t('Case expenses', e.total)}</div>
+    <div class="row g-3"><div class="col-lg-7">${box('Fees, advances and installments', tbl(['Item', 'Amount', 'Paid', 'Due', 'Status', ''], p.items.map(x => `<tr><td>${esc(x.kind)}<div class="small text-secondary">${esc(x.description)}</div></td><td>${inr(x.amount)}</td><td>${inr(x.paid)}</td><td>${x.due ? dateFmt(x.due) : '-'}</td><td>${chip(x.status, lc(x.status) === 'paid' ? 'green' : 'gold')}</td>
+      <td class="text-nowrap"><button type="button" class="btn btn-sm btn-outline-secondary" ${fileAttrs('download', `/api/payments/${x.id}/invoice`, `Invoice-${x.id}.pdf`)} title="Download invoice" aria-label="Download invoice"><i class="bi bi-file-earmark-text"></i></button>
+        ${lc(x.status) !== 'pending' && x.receipt ? `<button type="button" class="btn btn-sm btn-outline-secondary" ${fileAttrs('download', `/api/payments/${x.id}/receipt`, `Receipt-${x.receipt}.pdf`)} title="Receipt" aria-label="Download receipt"><i class="bi bi-receipt"></i></button>` : ''}</td></tr>`), 'No payments recorded for this case.'),
+      '<a class="btn btn-sm btn-outline-secondary" href="/static/payments.html#fees">Manage payments</a>')}</div>
+    <div class="col-lg-5">${box('Expenses', tbl(['Date', 'Expense', 'Amount', 'Status'], e.items.map(x => `<tr><td>${dateFmt(x.date)}</td><td>${esc(x.description)}<div class="small text-secondary">${esc(x.category)}</div></td><td>${inr(x.amount)}</td><td>${esc(x.status)}</td></tr>`), 'No expenses for this case.'),
+      '<a class="btn btn-sm btn-outline-secondary" href="/static/payments.html#expenses">Manage expenses</a>')}</div></div>`;
+}
+function consults() {
+  return box('Consultations for this case', tbl(['Date', 'Time', 'Purpose / notes', 'Mode', 'Status'], W.consultations.map(x => `<tr><td>${dateFmt(x.at)}</td><td>${timeFmt(x.at)}</td><td>${esc(x.note) || '-'}</td><td>${esc(x.mode)}</td><td>${esc(x.status)}</td></tr>`), 'No consultations linked to this case.'),
+    '<a class="btn btn-sm btn-outline-secondary" href="/static/consultations.html">All consultations</a>');
+}
+async function messages() {
+  const c = W.client; if (!c.user_id) return box('Messages', empty('This client has not created a portal account yet, so messaging is not available.'));
+  const t = await api(`/api/chat/${c.id}`);
+  return box('Messages with ' + esc(c.name), `<div class="small text-secondary mb-2">One private conversation per client; it is shared by all of this client's cases.</div>
+    <div class="thread" id="thread">${t.messages.map(m => `<div class="bub ${m.mine ? 'mine' : ''}">${esc(m.body)}${m.doc ? `<div class="small mt-1"><i class="bi bi-paperclip"></i> ${esc(m.doc.name)}</div>` : ''}<div class="small opacity-75">${dtFmt(m.at)}</div></div>`).join('') || empty('No messages yet.')}</div>
+    <form onsubmit="sendMsg(event)" class="d-flex gap-2 align-items-center"><label class="btn btn-outline-secondary m-0" for="msgFile" title="Attach a file"><i class="bi bi-paperclip"></i></label>
+      <input type="file" id="msgFile" class="d-none" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" onchange="$('msgFileName').textContent = this.files[0] ? 'Attached: ' + this.files[0].name : ''">
+      <input id="msg" class="form-control" maxlength="2000" placeholder="Write a message..." aria-label="Message"><button type="submit" class="btn btn-navy">Send</button></form><div class="small text-secondary mt-1" id="msgFileName"></div>`);
+}
+async function sendMsg(e) {
+  e.preventDefault(); const b = $('msg').value.trim(), f = $('msgFile').files[0]; if (!b && !f) return;
+  if (f && f.size > MAX_FILE) return toast('That file is larger than 10 MB', 'danger');
+  const unlock = lockBtn(e);
+  try {
+    if (f) {
+      const fd = new FormData(); fd.append('file', f); fd.append('body', b);
+      const r = await fetch(`/api/chat/${W.client.id}/upload`, { method: 'POST', headers: { Authorization: 'Bearer ' + me.access_token }, body: fd });
+      const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(typeof j.detail === 'string' ? j.detail : 'The file could not be sent');
+    } else await api(`/api/chat/${W.client.id}`, 'POST', { body: b });
+    await show('messages');
+  } catch (x) { toast(x.message, 'danger'); } finally { unlock(); }
+}
+function tasks() {
+  const open = W.tasks.filter(t => t.status !== 'Completed'), done = W.tasks.filter(t => t.status === 'Completed');
+  const row = t => `<tr><td><input type="checkbox" class="form-check-input" ${t.status === 'Completed' ? 'checked' : ''} onchange="toggleTask(${t.id},this.checked)" aria-label="Mark complete"></td><td>${esc(t.title)}<div class="small text-secondary">${esc(t.description)}</div></td><td class="${t.overdue ? 'text-danger' : ''}">${dateFmt(t.due)}${t.overdue ? ' (overdue)' : ''}</td><td>${t.assigned_to === 'client' ? chip('Client', 'gold') : chip('Me', 'grey')}</td>
+    <td class="text-nowrap text-end"><button type="button" class="btn btn-sm btn-outline-secondary" title="Edit" aria-label="Edit task" onclick="openTask(${t.id})"><i class="bi bi-pencil"></i></button> <button type="button" class="btn btn-sm btn-outline-danger ms-1" title="Delete" aria-label="Delete task" onclick="delTask(${t.id})"><i class="bi bi-trash"></i></button></td></tr>`;
+  return `<div class="row g-3"><div class="col-lg-7">${box('Upcoming deadlines', tbl(['', 'Task', 'Due', 'For', ''], open.map(row), 'No open tasks.'), '<button type="button" class="btn btn-navy btn-sm" onclick="openTask()"><i class="bi bi-plus-lg me-1"></i>Add task</button>')}</div>
+    <div class="col-lg-5">${box('Completed tasks', tbl(['', 'Task', 'Due', 'For', ''], done.map(row), 'Nothing completed yet.'))}</div></div>`;
+}
+function openTask(id) {
+  const t = id ? W.tasks.find(x => x.id === id) : null; taskId = id || null;
+  $('tkT').textContent = t ? 'Edit task' : 'Add a task'; $('tkf').reset();
+  if (t) { $('tkTitle').value = t.title || ''; $('tkDesc').value = t.description || ''; $('tkDue').value = t.due || ''; $('tkFor').value = t.assigned_to; }
+  bootstrap.Modal.getOrCreateInstance($('tkm')).show();
+}
+$('tkf').onsubmit = async e => {
+  e.preventDefault();
+  const body = { case_id: +CID, title: $('tkTitle').value.trim(), description: $('tkDesc').value.trim(), due_date: $('tkDue').value, assigned_to: $('tkFor').value };
+  if (!body.due_date) return toast('Please choose a due date', 'danger');
+  const unlock = lockBtn(e), editing = !!taskId;
+  try { await api(editing ? `/api/deadlines/${taskId}` : '/api/deadlines', editing ? 'PUT' : 'POST', body); bootstrap.Modal.getOrCreateInstance($('tkm')).hide(); toast(editing ? 'Task updated' : 'Task added');
+    await reload('tasks'); } catch (x) { toast(x.message, 'danger'); } finally { unlock(); }
+};
+async function delTask(id) {
+  if (!confirm('Delete this task?')) return;
+  try { await api(`/api/deadlines/${id}`, 'DELETE'); toast('Task deleted'); await reload('tasks'); } catch (x) { toast(x.message, 'danger'); }
+}
+async function toggleTask(id, done) {
+  try { await api(`/api/deadlines/${id}/done`, 'PATCH', { done }); await reload('tasks'); } catch (e) { toast(e.message, 'danger'); show('tasks'); }
+}
+function activity() {
+  const I = { Case: 'briefcase', Document: 'file-earmark-text', Payment: 'cash-coin', Expense: 'receipt', Progress: 'signpost-split', Audit: 'pencil-square' };
+  return box('Activity history', W.activity.map(a => `<div class="d-flex gap-3 border-bottom py-2"><i class="bi bi-${I[a.type] || 'circle'} text-warning mt-1"></i><div class="flex-grow-1"><b>${esc(a.title)}</b>${a.details ? `<div class="small text-secondary">${esc(a.details)}</div>` : ''}</div><small class="text-muted text-nowrap">${dtFmt(a.at)}</small></div>`).join('') || empty('No activity yet.'));
+}
+
+// ---------------- progress updates
+function fillStages() { $('pStage').innerHTML = W.progress.stage_names.map(s => `<option>${esc(s)}</option>`).join(''); }
+function openUpdate() {
+  editId = null; $('pmT').textContent = 'Add progress update'; fillStages(); $('pf').reset();
+  $('pDate').value = today(); $('pDate').max = today();
+  const cur = W.progress.stage_names.indexOf(W.progress.current); $('pStage').selectedIndex = cur >= 0 ? cur : 0;
+  bootstrap.Modal.getOrCreateInstance($('pm')).show();
+}
+function editUpdate(id) {
+  const u = P && P.updates.find(x => x.id === id); if (!u) return;
+  editId = id; $('pmT').textContent = 'Correct progress update'; fillStages(); $('pf').reset();
+  $('pStage').value = u.stage; $('pDate').value = u.update_date; $('pDate').max = today(); $('pDone').checked = u.stage_status === 'Completed';
+  $('pDesc').value = u.description || ''; $('pNext').value = u.next_action || ''; $('pNextD').value = u.next_action_date || '';
+  bootstrap.Modal.getOrCreateInstance($('pm')).show();
+}
+$('pf').onsubmit = async e => {
+  e.preventDefault();
+  const body = { stage: $('pStage').value, stage_status: $('pDone').checked ? 'Completed' : 'In Progress', update_date: $('pDate').value, description: $('pDesc').value.trim(),
+    next_action: $('pNext').value.trim(), next_action_date: $('pNextD').value || null };
+  if (!body.update_date) return toast('Please choose the update date', 'danger');
+  if (body.description.length < 3) return toast('Please describe what happened', 'danger');
+  const unlock = lockBtn(e), editing = !!editId;
+  try { await api(editing ? `/api/progress/${editId}` : `/api/cases/${CID}/progress`, editing ? 'PUT' : 'POST', body);
+    bootstrap.Modal.getOrCreateInstance($('pm')).hide(); toast(editing ? 'Update corrected; the original is kept in its history' : 'Progress update added'); await load();
+  } catch (x) { toast(x.message, 'danger'); } finally { unlock(); }
+};
+async function showHistory(id) {
+  try {
+    const h = await api(`/api/progress/${id}/history`);
+    $('hBody').innerHTML = h.map(x => `<div class="border rounded p-3 mb-2"><div class="small text-secondary mb-1">Changed ${esc(x.at)} by ${esc(x.by)}. It used to say:</div>
+      <b>${esc(x.before.stage)}</b> ${chip(x.before.stage_status)} · ${dateFmt(x.before.update_date)}<div>${esc(x.before.description)}</div>
+      ${x.before.next_action ? `<div class="small">Next: ${esc(x.before.next_action)} ${x.before.next_action_date ? 'by ' + dateFmt(x.before.next_action_date) : ''}</div>` : ''}</div>`).join('') || empty('No earlier versions.');
+    bootstrap.Modal.getOrCreateInstance($('hm')).show();
+  } catch (x) { toast(x.message, 'danger'); }
+}
+
+// ---------------- close / reopen
+function openClose() {
+  $('cf').reset(); $('cOut').innerHTML = '<option value="">Choose...</option>' + OUTCOMES.map(o => `<option>${o}</option>`).join('');
+  $('cAppeal').innerHTML = APPEALS.map(o => `<option>${o}</option>`).join(''); $('cCd').value = today(); $('cCd').max = today(); $('cJd').max = today();
+  bootstrap.Modal.getOrCreateInstance($('cm')).show();
+}
+$('cf').onsubmit = async e => {
+  e.preventDefault(); const btn = $('cBtn');
+  const file = $('cFile').files[0];
+  if (file && file.size > MAX_FILE) return toast('The judgment document is larger than 10 MB', 'danger');
+  if ($('cJd').value && $('cCd').value && $('cJd').value > $('cCd').value) return toast('The judgment date cannot be after the closure date', 'danger');
+  btn.disabled = true;
+  try {
+    let doc = null;
+    if (file) {                                                    // the judgment document is stored like any other document of this case
+      const fd = new FormData(); fd.append('case_id', CID); fd.append('category', 'Court Orders'); fd.append('file', file);
+      const r = await fetch('/api/documents', { method: 'POST', headers: { Authorization: 'Bearer ' + me.access_token }, body: fd });
+      const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(typeof j.detail === 'string' ? j.detail : 'The judgment document could not be uploaded'); doc = j.id;
+    }
+    await api(`/api/cases/${CID}/close`, 'POST', { final_status: $('cStatus').value, final_outcome: $('cOut').value, judgment_date: $('cJd').value || null, judgment_details: $('cDet').value.trim(),
+      closure_date: $('cCd').value || null, appeal_status: $('cAppeal').value, notes: $('cNotes').value.trim(), judgment_doc_id: doc, confirm: $('cConfirm').checked });
+    bootstrap.Modal.getOrCreateInstance($('cm')).hide(); toast('Case closed. It is now under Closed cases.'); tab = 'progress'; history.replaceState(null, '', '#progress'); await load();
+  } catch (x) { toast(x.message, 'danger'); } finally { btn.disabled = false; }
+};
+function openReopen() { $('rf').reset(); bootstrap.Modal.getOrCreateInstance($('rm')).show(); }
+$('rf').onsubmit = async e => {
+  e.preventDefault();
+  const unlock = lockBtn(e);
+  try { await api(`/api/cases/${CID}/reopen`, 'POST', { reason: $('rReason').value.trim() }); bootstrap.Modal.getOrCreateInstance($('rm')).hide(); toast('Case reopened'); await load(); }
+  catch (x) { toast(x.message, 'danger'); } finally { unlock(); }
+};
+
+// ---------------- upload
+function openUpload() { $('uf').reset(); $('uCat').innerHTML = DOC_CATS.map(c => `<option>${c}</option>`).join(''); bootstrap.Modal.getOrCreateInstance($('um')).show(); }
+$('uf').onsubmit = async e => {
+  e.preventDefault(); const file = $('uFile').files[0]; if (!file) return toast('Choose a file', 'danger');
+  if (file.size > MAX_FILE) return toast('That file is larger than 10 MB', 'danger');
+  const fd = new FormData(); fd.append('case_id', CID); fd.append('category', $('uCat').value); fd.append('file', file);
+  const unlock = lockBtn(e);
+  try { const r = await fetch('/api/documents', { method: 'POST', headers: { Authorization: 'Bearer ' + me.access_token }, body: fd }); const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(typeof j.detail === 'string' ? j.detail : 'Upload failed');
+    bootstrap.Modal.getOrCreateInstance($('um')).hide(); toast('Document uploaded'); await reload('documents');
+  } catch (x) { toast(x.message, 'danger'); } finally { unlock(); }
+};
+load();
+</script></body></html>

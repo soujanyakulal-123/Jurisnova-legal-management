@@ -1,0 +1,141 @@
+<!doctype html><html><head><meta charset="utf-8"><title>JurisNova | Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="/static/vendor/bootstrap.min.css" rel="stylesheet">
+<link href="/static/vendor/bootstrap-icons.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="/static/vendor/chart.umd.min.js"></script>
+<script src="/static/vendor/fullcalendar.global.min.js"></script>
+<style>
+.stat{border-radius:12px;padding:16px 18px;background:#fff;height:100%;display:block;color:inherit;text-decoration:none;border-left:3px solid var(--navy)!important;border-top:0!important}
+.stat.gold{border-left-color:var(--gold)!important}
+a.stat:hover{color:inherit}.stat small{color:#6E6272;font-size:13px}.stat h2{font-weight:700;margin:4px 0 0;font-size:28px;color:var(--navy)}
+.case{border-radius:12px;overflow:hidden;background:#fff;height:100%;display:block;color:inherit;text-decoration:none;border-top:4px solid var(--navy)!important}
+.case:hover{color:inherit}.case.c1{border-top-color:var(--navy)!important}.case.c2{border-top-color:#88758A!important}.case.c3{border-top-color:var(--gold)!important}
+.case .img{height:96px;background-color:#88758A;background-size:cover;background-position:center;position:relative}
+.case .img i{position:absolute;right:10px;bottom:8px;color:#fff;background:rgba(62,38,63,.7);width:30px;height:30px;border-radius:8px;display:grid;place-items:center}
+.case h6{font-weight:600;font-size:16px;margin:0 0 2px}.case p{color:#6E6272;font-size:13px;margin:0}
+.pill{display:inline-block;background:#EFE8EF;color:var(--navy);border-radius:20px;padding:2px 10px;font-size:12px;margin:6px 0}
+.cbox{border-radius:14px;background:#fff;padding:18px;height:100%}.cbox h6{font-weight:600;font-size:18px;margin:0 0 12px}
+.act{padding:10px 0;border-bottom:1px solid #EEE9EE;display:flex;gap:10px;justify-content:space-between}.act:last-child{border-bottom:0}
+.bar-r{margin-bottom:12px}.bar-r .lbl{display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px}
+.bar-t{height:7px;border-radius:6px;background:#EFE8EF;overflow:hidden}.bar-t i{display:block;height:100%;border-radius:6px;background:var(--navy)}
+.dl{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid #EEE9EE}.dl:last-child{border:0}
+.dl .d{width:46px;text-align:center;border-radius:9px;background:#F7F5F0;padding:4px 0;flex:none;line-height:1.1}.dl .d b{display:block;font-size:17px}.dl .d small{font-size:11px;color:#6E6272;text-transform:uppercase}
+.dl.over .d{background:#FBE9EA}
+.onb{background:#fff;border-radius:14px;padding:18px 22px;margin-bottom:20px;border-left:4px solid var(--gold);box-shadow:0 2px 14px rgba(62,38,63,.1)}
+.onb h5{margin:0;font-size:18px;font-weight:600;color:var(--navy)}.onb .ring{flex:none}.onb .ring text{font-weight:700;fill:#3E263F;font-size:15px}
+.onb .st{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:20px;background:#F3EEF3;color:#29272B;text-decoration:none;font-size:14px;margin:4px 6px 0 0}
+.onb .st:hover{background:#EDE4EE}.onb .st.done{background:#E3F3EA;color:#1E7A4B;text-decoration:line-through}.onb .st i{color:var(--gold)}.onb .st.done i{color:#1E7A4B}
+.cd{display:inline-block;border-radius:14px;padding:2px 10px;font-size:12px;font-weight:600;background:#EDE4EE;color:#3E263F;margin:4px 6px 0 0}.cd.warn{background:#FBE9EA;color:#B3261E}.cd.quiet{background:#FFF3D6;color:#7A5A00}
+.sk{min-height:86px;border:0!important;background:linear-gradient(90deg,#EFE8EF 25%,#F7F3F7 37%,#EFE8EF 63%);background-size:400% 100%;animation:shimmer 1.3s ease infinite}
+@keyframes shimmer{0%{background-position:100% 50%}100%{background-position:0 50%}}
+@media (prefers-reduced-motion:reduce){.sk{animation:none}}
+[data-bs-theme=dark] .onb{background:#241526}[data-bs-theme=dark] .onb h5{color:#fff}[data-bs-theme=dark] .onb .st{background:#33223A;color:#EDE7EC}[data-bs-theme=dark] .onb .ring text{fill:#fff}
+.fc{font-size:12px}.fc .fc-toolbar-title{font-size:16px}.fc .fc-button{background:#3E263F;border-color:#3E263F;padding:.2em .5em}
+[data-bs-theme=dark] .stat,[data-bs-theme=dark] .case,[data-bs-theme=dark] .cbox{background:#241526}
+[data-bs-theme=dark] .stat h2{color:#fff}[data-bs-theme=dark] .bar-t,[data-bs-theme=dark] .pill{background:#3A2A3C}[data-bs-theme=dark] .dl .d{background:#2E1E30}
+</style></head><body>
+<main class="main">
+  <div class="mb-4"><h1 class="fw-bold m-0" id="hello"></h1><p class="text-secondary m-0" id="sub"></p></div>
+
+  <div id="onb" class="onb d-none"></div>
+  <div class="row row-cols-2 row-cols-lg-5 g-3 mb-4" id="row1"><div class="col"><div class="stat sk"></div></div><div class="col"><div class="stat sk"></div></div><div class="col"><div class="stat sk"></div></div><div class="col"><div class="stat sk"></div></div><div class="col"><div class="stat sk"></div></div></div>
+
+  <div class="row g-3 mb-3">
+    <div class="col-lg-8"><div class="cbox"><div class="d-flex justify-content-between align-items-center mb-2"><h6 class="m-0">Active cases</h6>
+      <a href="/static/cases.html" class="text-decoration-none small">View all</a></div><div class="row g-3" id="cases"></div></div></div>
+    <div class="col-lg-4"><div class="cbox"><div class="d-flex justify-content-between mb-2"><h6 class="m-0">Calendar</h6>
+      <a href="/static/calendar.html" class="small text-decoration-none">Open</a></div><div id="cal"></div></div></div>
+  </div>
+  <div class="row g-3 mb-3">
+    <div class="col-lg-4"><div class="cbox"><h6>Cases by status</h6><div id="status"></div></div></div>
+    <div class="col-lg-4"><div class="cbox"><h6>Monthly fee collection (₹)</h6><div style="height:220px"><canvas id="c2"></canvas></div></div></div>
+    <div class="col-lg-4"><div class="cbox"><div class="d-flex justify-content-between"><h6>Upcoming deadlines</h6><a href="/static/tasks.html" class="small text-decoration-none">All tasks</a></div><div id="dl"></div></div></div>
+  </div>
+  <div class="cbox"><h6>Recent notifications</h6><div id="notes"></div></div>
+</main>
+<script src="/static/vendor/bootstrap.bundle.min.js"></script>
+<script src="/static/shell.js"></script>
+<script>
+shell('dashboard');
+const $ = id => document.getElementById(id), charts = {};
+const ago = iso => { const m = Math.round((Date.now() - new Date(iso)) / 60000);
+  return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : new Date(iso).toLocaleDateString(); };
+const h = new Date().getHours();
+$('hello').textContent = (h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening') + ', ' + me.name;
+$('sub').textContent = new Date().toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function countUp() {                                // numbers rise to their value instead of just appearing
+  document.querySelectorAll('h2[data-v]').forEach(el => {
+    const raw = el.dataset.v, target = parseFloat(raw); if (!isFinite(target) || REDUCED) return;
+    const suf = raw.replace(/^[-\d.]+/, ''), dec = raw.includes('.') ? 1 : 0, t0 = performance.now();
+    (function tick(now) { const p = Math.min(1, (now - t0) / 700), v = target * (1 - Math.pow(1 - p, 3)); el.textContent = v.toFixed(dec) + suf; if (p < 1) requestAnimationFrame(tick); })(t0);
+  });
+}
+function hearingChip(iso) {
+  if (!iso) return '';
+  const a = new Date(iso), n0 = new Date(); a.setHours(0, 0, 0, 0); n0.setHours(0, 0, 0, 0);
+  const n = Math.round((a - n0) / 864e5); if (n < 0) return '';
+  return `<span class="cd ${n <= 1 ? 'warn' : ''}"><i class="bi bi-bell"></i> ${n === 0 ? 'Hearing today' : n === 1 ? 'Hearing tomorrow' : 'Hearing in ' + n + ' days'}</span>`;
+}
+function renderOnboarding(o) {                      // a short getting-started list for a new practice; hides itself when everything is done
+  const box = $('onb'); if (!o || localStorage.getItem('jn-onb-hide') === '1') return;
+  const S = [['Add a court', '/static/courts.html', o.courts > 0, 'bank'], ['Add your first client', '/static/clients.html', o.clients > 0, 'person-plus'], ['Create a case', '/static/new-case.html', o.cases > 0, 'briefcase'],
+    ['Post a progress update', '/static/cases.html', o.updates > 0, 'signpost-split'], ['Invite a client to the portal', '/static/clients.html', o.linked > 0, 'envelope-paper']];
+  const done = S.filter(s => s[2]).length; if (done === S.length) return;
+  const C = 2 * Math.PI * 26;
+  box.innerHTML = `<div class="d-flex gap-3 align-items-center flex-wrap"><svg class="ring" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="${done} of ${S.length} steps done"><circle cx="32" cy="32" r="26" fill="none" stroke="#EDE4EE" stroke-width="7"/>
+    <circle cx="32" cy="32" r="26" fill="none" stroke="#B49A65" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - done / S.length)}" transform="rotate(-90 32 32)"/><text x="32" y="37" text-anchor="middle">${done}/${S.length}</text></svg>
+    <div class="flex-grow-1"><h5>Get your practice set up</h5><div class="text-secondary small">Five quick steps. Each one ticks itself off when you finish it.</div>
+    <div>${S.map(s => `<a class="st ${s[2] ? 'done' : ''}" href="${s[1]}"><i class="bi bi-${s[2] ? 'check-circle-fill' : s[3]}"></i>${s[0]}</a>`).join('')}</div></div>
+    <button class="btn btn-sm btn-outline-secondary" onclick="localStorage.setItem('jn-onb-hide','1');$('onb').classList.add('d-none')">Hide</button></div>`;
+  box.classList.remove('d-none');
+}
+const ICON = { Criminal: 'shield-exclamation', Family: 'people', Property: 'house', Consumer: 'cart', Corporate: 'building', Civil: 'bank' };
+
+async function loadMain() {
+  const [d, n] = await Promise.allSettled([api('/api/dashboard'), api('/api/notifications')]);
+  if (d.status === 'fulfilled') {
+    const x = d.value;
+    $('sub').textContent += ' · ' + x.hearings_week + ' hearing' + (x.hearings_week === 1 ? '' : 's') + ' in the next 7 days';
+    $('row1').innerHTML = [['Active cases', x.active_cases, '/static/cases.html', ''], ['Win rate', x.win_rate + '%', '/static/reports.html', 'gold'],
+      ['Total clients', x.clients, '/static/clients.html', ''], ["Today's appointments", x.today_appointments, '/static/calendar.html', ''],
+      ['Pending tasks', x.pending_tasks, '/static/tasks.html', 'gold']]
+      .map(([a, b, l, c]) => `<div class="col"><a class="stat ${c}" href="${l}"><small>${a}</small><h2 data-v="${esc(b)}">${esc(b)}</h2></a></div>`).join('');
+    countUp(); renderOnboarding(x.onboarding);
+    // the image goes in "background:" (a colour can't sit inside background-image, which is why the pictures never showed)
+    $('cases').innerHTML = x.recent_cases.map((c, i) => `<div class="col-md-4"><a class="case c${i + 1}" href="/static/workspace.html?id=${c.id}">
+      <div class="img" style="background:url(/static/img/case${i + 1}.jpg) center/cover no-repeat,linear-gradient(135deg,#88758A,#3E263F)"><i class="bi bi-${ICON[c.category] || 'briefcase'}"></i></div>
+      <div class="p-3"><h6>${esc(c.title)}</h6><p>${esc(c.case_no)}</p><span class="pill">${esc(c.court || 'Court not set')}</span><div>${hearingChip(c.next_hearing)}${c.quiet_days >= 30 ? `<span class="cd quiet" title="Nothing recorded on this case for a while"><i class="bi bi-hourglass-split"></i> No update for ${c.quiet_days} days</span>` : ''}</div>
+      <p>${c.next_hearing ? 'Next hearing<br><b class="text-dark">' + dtFmt(c.next_hearing) + '</b>' : 'No hearing scheduled'}</p></div></a></div>`).join('')
+      || '<div class="col-12 text-secondary">No active cases yet. <a href="/static/cases.html?new=1">Create your first case</a>.</div>';
+    $('dl').innerHTML = x.tasks_due.map(r => { const dd = new Date(r.due + 'T00:00');
+      return `<div class="dl jn-it ${r.overdue ? 'over' : ''}"><div class="d"><b>${dd.getDate()}</b><small>${dd.toLocaleString([], { month: 'short' })}</small></div>
+      <div class="min-w-0"><div class="fw-medium">${esc(r.title)}</div><small class="text-secondary">${esc(r.case_no)}${r.overdue ? ' · <span class="text-danger">Overdue</span>' : ''}</small></div></div>`; }).join('')
+      || '<div class="text-secondary py-3">No upcoming deadlines.</div>';
+  } else toast('Could not load dashboard figures', 'danger');
+  if (n.status === 'fulfilled') {
+    $('notes').innerHTML = n.value.items.slice(0, 5).map(i => `<div class="act jn-it"><div><div class="fw-semibold">${esc(i.title)}</div>
+      <small class="text-secondary">${esc(i.message)}</small></div><small class="text-muted text-nowrap">${ago(i.at)}</small></div>`).join('')
+      || '<div class="text-secondary">No notifications yet.</div>';
+  }
+}
+async function loadCharts() {
+  let r; try { r = await api('/api/reports'); } catch (e) { return; }
+  const st = Object.entries(r.by_status), max = Math.max(1, ...st.map(([, v]) => v)), cols = ['#3E263F', '#B49A65', '#88758A', '#A895AB', '#6a994e'];
+  $('status').innerHTML = st.map(([k, v], i) => `<div class="bar-r"><div class="lbl"><span>${esc(k)}</span><b>${v}</b></div>
+    <div class="bar-t"><i style="width:${v / max * 100}%;background:${cols[i % cols.length]}"></i></div></div>`).join('') || '<div class="text-secondary">No cases yet.</div>';
+  if (charts.c2) charts.c2.destroy();
+  charts.c2 = new Chart($('c2'), { type: 'bar', data: { labels: r.labels, datasets: [{ data: r.fees, backgroundColor: r.fees.map((_, i) => i === r.fees.length - 1 ? '#B49A65' : '#3E263F'), borderRadius: 6 }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => money(c.parsed.y) } } },
+      scales: { y: { beginAtZero: true, ticks: { callback: v => '₹' + Number(v).toLocaleString('en-IN') } } } } });
+}
+const cal = new FullCalendar.Calendar($('cal'), {
+  initialView: 'dayGridMonth', height: 'auto', fixedWeekCount: false, timeZone: 'local',
+  headerToolbar: { left: 'prev,next', center: 'title', right: '' },
+  events: (i, ok, fail) => api('/api/appointments').then(ok).catch(fail),
+  eventColor: '#B49A65', dateClick: () => location = '/static/calendar.html', eventClick: () => location = '/static/calendar.html'
+});
+cal.render(); loadMain(); loadCharts();
+setInterval(() => { loadMain(); cal.refetchEvents(); }, 60000);
+</script></body></html>

@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><title>JurisNova | Judges</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="/static/vendor/bootstrap.min.css" rel="stylesheet">
+<link href="/static/vendor/bootstrap-icons.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+.jc{background:#fff;border-radius:14px;padding:16px 18px;box-shadow:0 2px 14px rgba(62,38,63,.1)}
+.jc h5{margin:0;font-size:18px;font-weight:600;color:var(--navy)}
+.jn{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px}.jn div{min-width:70px}.jn b{display:block;font-size:20px;color:var(--navy)}.jn small{color:#6E6272}
+.chip{display:inline-block;border-radius:14px;padding:2px 10px;font-size:13px;font-weight:500;background:#EFE8EF;color:var(--navy)}
+.chip.green{background:#E3F3EA;color:#1E7A4B}.chip.gold{background:#F3ECDD;color:#7A6232}.chip.grey{background:#EEE9EE;color:#6E6272}
+details.cl summary{cursor:pointer;color:var(--navy);font-size:14px;margin-top:10px}
+details.cl a{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid #EEE9EE;color:inherit;text-decoration:none;font-size:14px}
+details.cl a:hover{background:#F3EEF3}
+[data-bs-theme=dark] .jc{background:#241526}[data-bs-theme=dark] .jn b,[data-bs-theme=dark] .jc h5{color:#fff}
+</style></head><body>
+<main class="main">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div><h1 class="fw-bold m-0">Judges</h1><div class="text-secondary small">The judges your cases are before, with how many cases each has and the next hearing.</div></div>
+    <input id="q" class="form-control" style="max-width:260px" placeholder="Search judge or court" aria-label="Search judges">
+  </div>
+  <div class="row g-3" id="list"><div class="text-secondary">Loading...</div></div>
+</main>
+<script src="/static/vendor/bootstrap.bundle.min.js"></script>
+<script src="/static/shell.js"></script>
+<script>
+shell('judges');
+const $ = id => document.getElementById(id); let J = [];
+const GB = { Ongoing: 'green', Pending: 'gold', Disposed: 'grey' };
+function draw() {
+  const q = $('q').value.trim().toLowerCase();
+  const rows = J.filter(g => !q || g.judge.toLowerCase().includes(q) || g.court.toLowerCase().includes(q));
+  $('list').innerHTML = rows.map(g => `<div class="col-lg-6"><div class="jc"><div class="d-flex justify-content-between gap-2"><div><h5><i class="bi bi-person-badge me-2 text-warning"></i>${esc(g.judge)}</h5>
+      <div class="text-secondary small">${esc(g.court)}</div></div><div class="small text-secondary text-end">${g.next ? 'Next hearing<br><b class="text-dark">' + dtFmt(g.next) + '</b>' : 'No hearing scheduled'}</div></div>
+    <div class="jn"><div><b>${g.total}</b><small>Cases</small></div><div><b>${g.active}</b><small>Open</small></div><div><b>${g.closed}</b><small>Closed</small></div><div><b>${g.won}</b><small>Won</small></div><div><b>${g.lost}</b><small>Lost</small></div></div>
+    <details class="cl"><summary>Show the ${g.total} case${g.total === 1 ? '' : 's'}</summary>${g.cases.map(c => `<a href="/static/workspace.html?id=${c.id}"><span><b>${esc(c.case_no)}</b> ${esc(c.title)}</span><span class="chip ${GB[c.status_group] || ''}">${esc(c.status_group)}</span></a>`).join('')}</details></div></div>`).join('')
+    || '<div class="col-12 text-secondary">No judges found. Add the judge name when you create or edit a case.</div>';
+}
+$('q').oninput = draw;
+api('/api/judges').then(d => { J = d; draw(); }).catch(e => { $('list').innerHTML = '<div class="text-danger">' + esc(e.message) + '</div>'; });
+</script></body></html>

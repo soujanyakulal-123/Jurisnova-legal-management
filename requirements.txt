@@ -1,0 +1,11 @@
+﻿fastapi
+uvicorn
+sqlalchemy
+pymysql
+cryptography
+bcrypt
+PyJWT
+python-dotenv
+python-multipart
+reportlab
+openpyxl

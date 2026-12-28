@@ -1,0 +1,384 @@
+<!doctype html><html><head><meta charset="utf-8"><title>JurisNova | Client Portal</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="/static/vendor/bootstrap.min.css" rel="stylesheet">
+<link href="/static/vendor/bootstrap-icons.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{font-family:Inter,sans-serif;color:#29272B}
+.btn-navy{background:#3E263F;color:#fff}.btn-navy:hover{background:#573A59;color:#fff}
+.stat{background:#fff;border:1px solid #E6DFE6;border-radius:12px;padding:18px;height:100%}.stat small{color:#6E6272}.stat h4{margin:6px 0 0;font-weight:700}
+.tbl,.card-b{border:1px solid #E6DFE6;border-radius:10px;overflow:hidden;background:#fff}.tbl th{background:#F7F5F0;font-weight:500}
+.card-b{padding:18px;overflow:visible;border-radius:14px;border:0}.card-b .tbl{border:0;border-radius:0}
+.sec-h{font-size:18px;font-weight:600;margin:0 0 10px}
+.card-b .table{font-size:14px}.card-b .table>:not(caption)>*>*{padding:.5rem .55rem}.card-b td .btn{padding:.2rem .55rem;font-size:13px;white-space:nowrap}.card-b td .badge{white-space:nowrap}
+.mini{background:#F7F5F0;border-radius:10px;padding:10px 12px;height:100%}.mini small{color:#6E6272;font-size:12px}.mini b{display:block;font-size:17px}
+.cc{border:1px solid #E6DFE6;border-radius:12px;padding:14px 16px}.cc a{color:#29272B}
+.stepper{display:flex;overflow-x:auto;padding:8px 2px 4px}.st{flex:1 0 92px;text-align:center;position:relative;font-size:12px;padding:0 3px}
+.st:before{content:"";position:absolute;top:9px;left:-50%;width:100%;height:3px;background:#E3DAE3}.st:first-child:before{display:none}
+.st.completed:before,.st.current:before{background:#B49A65}
+.st .pt{width:20px;height:20px;border-radius:50%;margin:0 auto 5px;background:#fff;border:3px solid #E3DAE3;position:relative;z-index:1}
+.st.completed .pt{background:#B49A65;border-color:#B49A65}.st.current .pt{background:#fff;border-color:#B49A65;box-shadow:0 0 0 4px rgba(180,154,101,.25)}
+.st b{display:block;font-weight:500;line-height:1.2}.st.upcoming{color:#8A7E8D}
+[data-bs-theme=dark] .mini{background:#2E1E30}[data-bs-theme=dark] .cc{border-color:#3A2A3C}[data-bs-theme=dark] .cc a{color:#EDE7EC}
+.logo b{background:#3E263F;width:34px;height:34px;border-radius:7px;display:inline-grid;place-items:center}.logo b i{color:#B49A65;font-size:20px}
+.tt{border-collapse:separate;border-spacing:6px;min-width:640px;width:100%}
+.tt th{font-weight:600;color:#3E263F;padding:4px 2px;text-align:center}.tt th.today{color:#9C8452}
+.slot{display:block;width:100%;border:0;border-radius:8px;padding:8px 4px;font-size:13px;text-align:center;min-height:34px}
+.slot.free{background:#e3f4ea;color:#146c43;font-weight:600;cursor:pointer}.slot.free:hover{background:#198754;color:#fff}
+.slot.busy{background:#eceff4;color:#88758A}.slot.past{color:#c3c9d4}.slot.off{background:transparent}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+[data-bs-theme=dark] .slot.free{background:#14382a;color:#7be0a8}[data-bs-theme=dark] .slot.busy{background:#2E1E30;color:#A895AB}
+[data-bs-theme=dark] .tt th{color:#EDE7EC}[data-bs-theme=dark] .card-b{background:#241526}
+</style></head><body>
+
+<main class="main">
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+    <div><h1 class="fw-bold m-0" id="hello" style="font-size:24px"></h1><div class="text-secondary small" id="sub"></div></div>
+    <a class="btn btn-navy" href="/static/messages.html" id="msgBtn"><i class="bi bi-chat-dots me-2"></i>Message your lawyer</a>
+  </div>
+  <div id="nolink" class="alert alert-warning d-none">Your account isn't linked to a lawyer yet. Ask your lawyer to add you as a client using the email you registered with.</div>
+
+  <div id="app" class="d-none">
+    <div class="row g-3 mb-3 d-none" id="stats"></div>
+    <div class="row g-3">
+      <!-- left column -->
+      <div class="col-xl-7"><div class="d-flex flex-column gap-3">
+        <div class="card-b" id="book">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+            <div><h4 class="sec-h" id="sec-appointments">Book an appointment</h4>
+              <div class="small text-secondary">When your lawyer is free. Choose a green slot and send a request.</div></div>
+            <div class="btn-group"><button class="btn btn-outline-secondary btn-sm" id="tPrev"><i class="bi bi-chevron-left"></i> This week</button>
+              <button class="btn btn-outline-secondary btn-sm" id="tNext">Next week <i class="bi bi-chevron-right"></i></button></div>
+          </div>
+          <div id="ttWrap" style="overflow-x:auto"></div>
+          <div class="small text-secondary mt-2"><span class="dot" style="background:#198754"></span>Free
+            <span class="dot ms-3" style="background:#cfd6e2"></span>Busy
+            <span class="ms-3">Requests are confirmed by your lawyer. Times are one hour.</span></div>
+        </div>
+
+        <div class="card-b"><div class="d-flex justify-content-between align-items-center mb-2"><h4 class="sec-h m-0" id="sec-cases">My cases</h4></div>
+          <div id="caseCards" class="d-flex flex-column gap-3 mb-3"></div>
+          <div class="tbl" style="overflow-x:auto"><table class="table mb-0 align-middle">
+            <thead><tr><th>Case No.</th><th>Title</th><th>Category</th><th>Status</th><th>Opened</th></tr></thead><tbody id="cases"></tbody></table></div></div>
+
+        <div class="card-b"><h4 class="sec-h" id="sec-hearings">Court hearings shared by your lawyer</h4>
+          <div class="tbl" style="overflow-x:auto"><table class="table mb-0 align-middle">
+            <thead><tr><th>When</th><th>Case</th><th>Court</th><th>Purpose</th><th>Status</th></tr></thead><tbody id="hear"></tbody></table></div></div>
+
+        <div class="card-b"><h4 class="sec-h">Upcoming appointments</h4>
+          <div class="tbl" style="overflow-x:auto"><table class="table mb-0 align-middle">
+            <thead><tr><th>What</th><th>Type</th><th>When</th><th>Where</th></tr></thead><tbody id="appts"></tbody></table></div></div>
+
+        <div class="card-b"><h4 class="sec-h">My appointment requests</h4>
+          <div class="tbl" style="overflow-x:auto"><table class="table mb-0 align-middle">
+            <thead><tr><th>When</th><th>Type</th><th>Case</th><th>Note</th><th>Status</th><th>Details</th></tr></thead><tbody id="cons"></tbody></table></div></div>
+      </div></div>
+
+      <!-- right column -->
+      <div class="col-xl-5"><div class="d-flex flex-column gap-3">
+        <div class="card-b d-none" id="ckWrap">
+          <div class="d-flex justify-content-between align-items-center"><h4 class="sec-h m-0">Documents needed</h4><small class="text-secondary" id="ckCount"></small></div>
+          <div class="progress my-2" style="height:6px"><div class="progress-bar" id="ckBar" style="width:0;background:#B49A65"></div></div>
+          <p class="text-secondary small mb-2" id="ckSummary"></p>
+          <div class="tbl" style="overflow-x:auto"><table class="table mb-0 align-middle">
+            <thead><tr><th>Case</th><th>Document</th><th>Status</th><th></th></tr></thead><tbody id="ckRows"></tbody></table></div>
+          <input type="file" id="ckFile" class="d-none" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"></div>
+
+        <div class="card-b d-none" id="taskWrap"><h4 class="sec-h">My tasks</h4>
+          <div class="tbl" style="overflow-x:auto"><table class="table mb-0 align-middle">
+            <thead><tr><th>Task</th><th>Case</th><th>Due</th><th>Status</th></tr></thead><tbody id="tasks"></tbody></table></div></div>
+
+        <div class="card-b d-none" id="reqWrap"><h4 class="sec-h">Documents your lawyer requested</h4>
+          <div class="tbl" style="overflow-x:auto"><table class="table mb-0 align-middle">
+            <thead><tr><th>Document</th><th>Case</th><th>Due</th><th>Status</th><th></th></tr></thead><tbody id="reqd"></tbody></table></div></div>
+
+        <div class="card-b"><div class="d-flex justify-content-between align-items-center mb-2"><h4 class="sec-h m-0" id="sec-payments">Payments</h4><span class="small text-secondary" id="ptot"></span></div>
+          <div class="row g-2 mb-3" id="payTiles"></div>
+          <div class="tbl" style="overflow-x:auto"><table class="table mb-0 align-middle">
+            <thead><tr><th>Case</th><th>Description</th><th>Amount</th><th>Due</th><th>Status</th><th></th></tr></thead><tbody id="pays"></tbody></table></div></div>
+
+        <div class="card-b"><div class="d-flex justify-content-between align-items-center mb-2"><h4 class="sec-h m-0" id="sec-documents">Documents</h4>
+          <button class="btn btn-navy btn-sm" id="upBtn"><i class="bi bi-upload me-1"></i>Upload</button></div>
+          <div class="tbl" style="overflow-x:auto"><table class="table mb-0 align-middle">
+            <thead><tr><th>Document</th><th>Case</th><th>Category</th><th>Status</th><th>Uploaded</th><th></th></tr></thead><tbody id="docs"></tbody></table></div></div>
+      </div></div>
+    </div>
+  </div>
+</main>
+
+<!-- Booking modal -->
+<div class="modal fade" id="bkModal"><div class="modal-dialog"><form class="modal-content" id="fbk">
+  <div class="modal-header"><h5 class="modal-title">Request an appointment</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body">
+    <div class="alert alert-light border d-flex align-items-center gap-2"><i class="bi bi-clock"></i><b id="bkWhen"></b></div>
+    <label class="small text-secondary">Type of appointment</label>
+    <select id="bkMode" class="form-select mb-2">
+      <option value="online">Online consultation (video link)</option>
+      <option value="office">Meeting at the lawyer's office</option>
+      <option value="phone">Phone call</option></select>
+    <label class="small text-secondary">Related case (optional)</label>
+    <select id="bkCase" class="form-select mb-2"></select>
+    <textarea aria-label="Note for your lawyer" id="bkNote" class="form-control" rows="3" maxlength="500" placeholder="What would you like to discuss?"></textarea>
+  </div>
+  <div class="modal-footer"><button class="btn btn-navy" id="bkSend">Send request</button></div></form></div></div>
+
+<!-- Upload modal -->
+<div class="modal fade" id="upModal"><div class="modal-dialog"><form class="modal-content" id="fu">
+  <div class="modal-header"><h5 class="modal-title">Upload Document</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body">
+    <label class="small text-secondary">Case</label><select id="ucase" class="form-select mb-2" required></select>
+    <label class="small text-secondary">Category</label>
+    <select id="ucat" class="form-select mb-2"><option>Identity Proof</option><option>Agreements</option><option>Evidence</option>
+      <option>Court Orders</option><option>Legal Notices</option><option>Other</option></select>
+    <label class="small text-secondary">File (PDF, DOC, DOCX, JPG, PNG, max 10 MB)</label>
+    <input type="file" id="ufile" class="form-control" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" required>
+  </div>
+  <div class="modal-footer"><button class="btn btn-navy" id="ubtn">Upload</button></div></form></div></div>
+
+<div class="modal fade" id="payM"><div class="modal-dialog"><form class="modal-content" id="payF">
+  <div class="modal-header"><h5 class="modal-title">I have paid my lawyer</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body">
+    <div class="alert alert-light border small">Fees are paid directly to your lawyer (cash, UPI, bank transfer or cheque). After you pay, tell your lawyer here. They confirm it and a receipt is issued.</div>
+    <div class="small text-secondary mb-2" id="payInfo"></div>
+    <label class="form-label" for="payAmt">Amount paid (&#8377;) *</label><input id="payAmt" type="number" min="1" step="0.01" class="form-control mb-3" required>
+    <label class="form-label" for="payMeth">How did you pay? *</label><select id="payMeth" class="form-select mb-3"><option>Cash</option><option>UPI</option><option>Bank transfer</option><option>Cheque</option><option>Demand draft</option><option>Other</option></select>
+    <label class="form-label" for="payRef">Reference (optional)</label><input id="payRef" class="form-control" maxlength="60" placeholder="UPI ref, cheque no., transaction id">
+  </div>
+  <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-navy">Tell my lawyer</button></div></form></div></div>
+
+<script src="/static/vendor/bootstrap.bundle.min.js"></script>
+<script src="/static/shell.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+if (me.role !== 'client') location = me.role === 'admin' ? '/static/admin.html' : '/static/dashboard.html';
+$('hello').textContent = 'Welcome, ' + me.name.split(' ')[0];
+shell('dashboard');
+
+const upM = new bootstrap.Modal($('upModal')), bkM = new bootstrap.Modal($('bkModal'));
+const safe = s => esc(s).replace(/'/g, '');
+const link = v => /^https?:\/\//.test(v) ? `<a href="${esc(v)}" target="_blank" rel="noopener">Join meeting</a>`
+  : v ? `${esc(v)} ${mapsLink(v) ? `<a href="${mapsLink(v)}" target="_blank" rel="noopener" title="Directions"><i class="bi bi-geo-alt"></i></a>` : ''}` : '-';
+const empty = n => `<tr><td colspan="${n}" class="text-center text-secondary py-3">Nothing here yet</td></tr>`;
+const CBADGE = { Accepted: 'success', Pending: 'warning', Rejected: 'danger' };
+const MODE = { online: 'Online consultation', office: 'Office meeting', phone: 'Phone call' };
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+let data = null, TT = null, pick = null;
+
+async function load() {
+  try { data = await api('/api/portal/me'); } catch (e) { return toast(e.message, 'danger'); }
+  if (!data.linked) return $('nolink').classList.remove('d-none');
+  $('app').classList.remove('d-none');
+
+  $('stats').innerHTML = [['Your lawyer', data.lawyer], ['Cases', data.cases.length], ['Shared documents', data.documents.length],
+    ['Pending requests', data.consultations.filter(c => c.status === 'Pending').length]]
+    .map(([a, b]) => `<div class="col-6 col-lg-3"><div class="stat"><small>${a}</small><h4>${esc(b)}</h4></div></div>`).join('');
+  $('sub').textContent = 'Your lawyer: ' + data.lawyer + (data.lawyer_info ? ' · ' + data.lawyer_info : '');
+  const lawyerStat = $('stats').firstElementChild.querySelector('.stat');
+  lawyerStat.querySelector('h4').innerHTML = `${avt(data.lawyer_id, data.lawyer, 34)} <span class="align-middle">${esc(data.lawyer)}</span>`;
+  lawyerStat.insertAdjacentHTML('beforeend',
+    (data.lawyer_verified ? '<div class="mt-1"><span class="badge text-bg-success"><i class="bi bi-patch-check-fill me-1"></i>Verified lawyer</span></div>' : '') +
+    (data.lawyer_info ? `<div class="small text-secondary mt-1">${esc(data.lawyer_info)}</div>` : ''));
+
+  loadCaseCards(data.cases);
+  $('cases').innerHTML = data.cases.map(c => `<tr><td>${esc(c.case_no)}</td>
+    <td class="fw-semibold"><a class="text-decoration-none" href="/static/progress.html?id=${c.id}">${esc(c.title)}</a></td>
+    <td>${esc(c.category)}</td><td><span class="badge text-bg-${{ Pending: 'warning', Ongoing: 'success', Disposed: 'dark' }[c.status_group] || 'secondary'}">${esc(c.status_group || c.status)}</span>${c.status_group && c.status_group !== c.status ? `<div class="small text-secondary">${esc(c.status)}</div>` : ''}</td><td>${c.opened}</td></tr>`).join('') || empty(5);
+
+  $('docs').innerHTML = data.documents.map(d => `<tr><td class="fw-semibold">${esc(d.name)}</td><td>${esc(d.case_no)}</td>
+    <td>${esc(d.category)}</td><td>${esc(({ Uploaded: 'Waiting for review', Reviewed: 'Reviewed', Correction: 'Needs correction' })[d.status] || d.status)}${d.remarks ? `<div class="small text-danger">${esc(d.remarks)}</div>` : ''}</td><td>${d.uploaded}</td>
+    <td class="text-end text-nowrap">
+      <button class="btn btn-sm btn-outline-secondary" title="Preview" onclick="previewFile('/api/portal/documents/${d.id}/preview','${safe(d.name)}')"><i class="bi bi-zoom-in"></i></button>
+      <button class="btn btn-sm btn-outline-secondary" title="Download" onclick="getFile('/api/portal/documents/${d.id}/download','${safe(d.name)}')"><i class="bi bi-download"></i></button></td></tr>`).join('') || empty(6);
+
+  const caseNo = id => (data.cases.find(c => c.id === id) || {}).case_no || '';
+  $('cons').innerHTML = data.consultations.map(c => `<tr><td class="text-nowrap">${c.at}</td><td>${MODE[c.mode] || 'Consultation'}</td>
+    <td>${esc(caseNo(c.case_id)) || '-'}</td><td>${esc(c.note)}</td>
+    <td><span class="badge text-bg-${CBADGE[c.status] || 'secondary'}">${c.status}</span></td>
+    <td>${c.status === 'Pending' ? `<button class="btn btn-sm btn-outline-danger" onclick="cancelReq(${c.id})">Cancel</button>`
+      : c.status === 'Accepted' ? (c.mode === 'online' ? link(c.link) : c.mode === 'office' ? 'At the lawyer\'s office' : 'Your lawyer will call you') : ''}</td></tr>`).join('') || empty(6);
+
+  await Promise.allSettled([loadTT(), loadReqs(), loadCk(), loadTasks(), loadAppts(), loadHearings(), loadPays()]);
+}
+
+// ----- timetable -----
+async function loadTT(start) {
+  TT = await api('/api/portal/timetable' + (start ? '?start=' + start : '')); drawTT();
+}
+function drawTT() {
+  const t = TT;
+  if (!t.has_rules) {
+    $('tPrev').disabled = $('tNext').disabled = true;
+    $('ttWrap').innerHTML = '<div class="alert alert-info mb-0">Your lawyer has not published free times yet. <a href="/static/messages.html">Send a message</a> to arrange a time.</div>';
+    return;
+  }
+  const head = `<tr><th></th>${t.days.map(d => `<th class="${d.date === t.today ? 'today' : ''}">${d.label}<div class="small fw-normal text-secondary">${d.short}</div></th>`).join('')}</tr>`;
+  const rows = t.hours.map(h => `<tr><td class="text-secondary small text-nowrap">${h}</td>${t.days.map(d => {
+    const sl = d.slots.find(x => x.time === h);
+    if (!sl) return '<td><span class="slot off"></span></td>';
+    if (sl.state === 'free') return `<td><button type="button" class="slot free" data-d="${d.date}" data-t="${h}">Book</button></td>`;
+    return `<td><span class="slot ${sl.state}">${sl.state === 'busy' ? 'Busy' : '–'}</span></td>`;
+  }).join('')}</tr>`).join('');
+  $('ttWrap').innerHTML = `<table class="tt">${head}${rows}</table>`;
+  $('tPrev').disabled = !t.can_prev; $('tNext').disabled = !t.can_next;
+}
+const shiftWeek = n => { const d = new Date(TT.start + 'T00:00'); d.setDate(d.getDate() + n); return ymd(d); };
+$('tPrev').onclick = () => loadTT(shiftWeek(-7));
+$('tNext').onclick = () => loadTT(shiftWeek(7));
+$('ttWrap').onclick = e => {
+  const b = e.target.closest('.slot.free'); if (!b) return;
+  pick = b.dataset.d + 'T' + b.dataset.t;
+  $('bkWhen').textContent = new Date(pick).toLocaleString([], { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+  $('bkCase').innerHTML = '<option value="">Not about a specific case</option>' + data.cases.map(c => `<option value="${c.id}">${esc(c.case_no)} - ${esc(c.title)}</option>`).join('');
+  $('bkNote').value = ''; $('bkMode').value = 'online'; bkM.show();
+};
+$('fbk').onsubmit = async e => {
+  e.preventDefault();
+  $('bkSend').disabled = true;
+  try {
+    await api('/api/portal/consultations', 'POST', { preferred_at: pick, mode: $('bkMode').value,
+      case_id: $('bkCase').value ? +$('bkCase').value : null, note: $('bkNote').value });
+    bkM.hide(); toast('Request sent. Your lawyer will confirm it.'); load();
+  } catch (x) { toast(x.message, 'danger'); loadTT(TT && TT.start); } finally { $('bkSend').disabled = false; }
+};
+async function cancelReq(id) {
+  if (!confirm('Cancel this request?')) return;
+  try { await api('/api/portal/consultations/' + id, 'DELETE'); toast('Request cancelled'); load(); } catch (e) { toast(e.message, 'danger'); }
+}
+
+async function loadReqs() {
+  const l = await api('/api/portal/doc-requests');
+  $('reqWrap').classList.toggle('d-none', !l.length);
+  $('reqd').innerHTML = l.map(r => `<tr><td class="fw-semibold">${esc(r.category)}<div class="small text-secondary fw-normal">${esc(r.note)}</div></td>
+    <td>${esc(r.case_no)}</td><td>${r.due}</td>
+    <td><span class="badge text-bg-${r.state === 'overdue' ? 'danger' : 'warning'}">${r.state === 'overdue' ? 'Overdue' : 'Due'}</span></td>
+    <td class="text-end"><button class="btn btn-sm btn-navy" onclick="uploadFor(${r.case_id},'${esc(r.category)}')">Upload</button></td></tr>`).join('');
+}
+async function loadAppts() {
+  const l = await api('/api/portal/appointments');
+  $('appts').innerHTML = l.map(a => `<tr><td class="fw-semibold">${esc(a.title)}</td><td>${esc(a.kind)}</td><td>${a.at}</td><td>${link(a.location)}</td></tr>`).join('')
+    || '<tr><td colspan="4" class="text-center text-secondary py-3">Nothing scheduled</td></tr>';
+}
+async function loadHearings() {
+  const l = await api('/api/portal/hearings');
+  $('hear').innerHTML = l.map(h => `<tr><td class="text-nowrap">${dtFmt(h.at)}</td><td><b>${esc(h.case_no)}</b><div class="small text-secondary">${esc(h.title)}</div></td>
+    <td>${esc(h.court) || '-'}${h.address ? ` <a href="${mapsLink(h.court + ', ' + h.address)}" target="_blank" rel="noopener" title="Directions"><i class="bi bi-geo-alt"></i></a>` : ''}
+      <div class="small text-secondary">${h.room ? 'Room ' + esc(h.room) : ''}${h.judge ? ' · Judge ' + esc(h.judge) : ''}</div></td>
+    <td>${esc(h.purpose) || '-'}</td><td>${h.status === 'Scheduled' && h.previous_at ? '<span class="badge" style="background:#8E5BA8;color:#fff">Rescheduled</span>' : hearingBadge(h.status, false)}${h.reason ? `<div class="small mt-1"><b>${h.status === 'Scheduled' ? 'Rescheduled' : esc(h.status)}${h.changed_by ? ' (asked by ' + esc(h.changed_by) + ')' : ''}:</b> ${esc(h.reason)}</div>` : ''}${h.previous_at && h.status === 'Scheduled' ? `<div class="small text-secondary">Earlier: ${dtFmt(h.previous_at)}</div>` : ''}${h.outcome ? `<div class="small text-secondary mt-1">${esc(h.outcome)}</div>` : ''}</td></tr>`).join('')
+    || '<tr><td colspan="5" class="text-center text-secondary py-3">No hearings shared with you yet</td></tr>';
+}
+async function loadCaseCards(cases) {
+  const open = cases.filter(c => !['Closed', 'Disposed'].includes(c.status));
+  $('caseCards').innerHTML = open.length ? '' : '<div class="text-secondary small">No open cases right now.</div>';
+  for (const c of open) {
+    let p = null; try { p = await api('/api/portal/cases/' + c.id + '/progress'); } catch (e) {}
+    const steps = p ? p.stages.map(s => `<div class="st ${s.state}"><div class="pt"></div><b>${esc(s.name)}</b></div>`).join('') : '';
+    $('caseCards').insertAdjacentHTML('beforeend', `<div class="cc"><div class="d-flex justify-content-between align-items-start gap-2">
+      <div><a class="fw-semibold text-decoration-none" href="/static/progress.html?id=${c.id}">${esc(c.title)}</a><div class="small text-secondary">${esc(c.case_no)} · ${esc(c.category)}</div></div>
+      <span class="badge text-bg-${{ Pending: 'warning', Ongoing: 'success', Disposed: 'dark' }[c.status_group] || 'warning'}">${esc(c.status_group || c.status)}</span></div>
+      ${p ? `<div class="stepper">${steps}</div><div class="small text-secondary">${p.current ? 'Current stage: <b>' + esc(p.current) + '</b>' : 'Your lawyer has not posted progress yet.'}${p.next_action ? ' · Next: ' + esc(p.next_action) : ''}</div>` : ''}</div>`);
+  }
+}
+async function loadPays() {
+  const d = await api('/api/portal/payments');
+  $('ptot').textContent = '';
+  const total = d.items.reduce((a, p) => a + Number(p.amount || 0), 0);
+  $('payTiles').innerHTML = [['Total fees', total], ['Paid', d.paid], ['Balance', d.pending]].map(([a, b]) => `<div class="col-4"><div class="mini"><small>${a}</small><b>${money(b)}</b></div></div>`).join('');
+  $('pays').innerHTML = d.items.map(p => `<tr><td>${esc(p.case_no)}</td><td>${esc(p.kind)}<div class="small text-secondary">${esc(p.description)}</div></td>
+    <td class="fw-semibold">${money(p.amount)}</td><td>${p.due || '-'}</td>
+    <td>${p.status === 'paid' ? '<span class="badge text-bg-success">Paid</span>' : p.overdue ? '<span class="badge text-bg-danger">Overdue</span>'
+         : p.status === 'partial' ? `<span class="badge text-bg-info">Partially Paid</span><div class="small text-secondary">Balance ${money(p.balance)}</div>`
+         : '<span class="badge text-bg-warning">Pending</span>'}${p.claim ? `<div class="small text-secondary mt-1">You told your lawyer you paid ${money(p.claim.amount)} (${esc(p.claim.method)}). Waiting for confirmation.</div>` : ''}${p.status !== 'paid' && p.amount_paid > 0 && p.method ? `<div class="small text-secondary">Last payment: ${esc(p.method)}</div>` : ''}</td>
+    <td class="text-end text-nowrap"><button class="btn btn-sm btn-outline-secondary me-1" onclick="getFile('/api/payments/${p.id}/invoice','Invoice-${p.id}.pdf')" title="Download invoice"><i class="bi bi-file-earmark-text me-1"></i>Invoice</button>${p.amount_paid > 0 ? `<button class="btn btn-sm btn-outline-secondary" onclick="getFile('/api/payments/${p.id}/receipt','${p.receipt}.pdf')"><i class="bi bi-receipt me-1"></i>Receipt</button> ` : ''}
+      ${p.status === 'paid' || p.claim ? '' : `<button class="btn btn-sm btn-navy" onclick="reportPay(${p.id},${p.balance})"><i class="bi bi-check2-circle me-1"></i>I've paid</button>`}</td></tr>`).join('')
+    || '<tr><td colspan="6" class="text-center text-secondary py-3">No fees yet</td></tr>';
+}
+
+// ----- upload -----
+function fillCases() { $('ucase').innerHTML = data.cases.map(c => `<option value="${c.id}">${esc(c.case_no)} - ${esc(c.title)}</option>`).join(''); }
+$('upBtn').onclick = () => {
+  if (!data.cases.length) return toast('You have no cases yet', 'warning');
+  $('fu').reset(); fillCases(); upM.show();
+};
+function uploadFor(caseId, category) { $('fu').reset(); fillCases(); $('ucase').value = caseId; $('ucat').value = category; upM.show(); }
+$('fu').onsubmit = async e => {
+  e.preventDefault();
+  const f = $('ufile').files[0];
+  if (!f) return;
+  if (f.size > 10 * 1024 * 1024) return toast('File exceeds 10 MB', 'danger');
+  const fd = new FormData(); fd.append('case_id', $('ucase').value); fd.append('category', $('ucat').value); fd.append('file', f);
+  $('ubtn').disabled = true;
+  try {
+    const r = await fetch('/api/portal/documents', { method: 'POST', body: fd, headers: { Authorization: 'Bearer ' + me.access_token } });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(typeof d.detail === 'string' ? d.detail : 'Upload failed');
+    upM.hide(); $('fu').reset(); toast('Document uploaded'); load();
+  } catch (err) { toast(err.message, 'danger'); } finally { $('ubtn').disabled = false; }
+};
+
+// ----- payments are offline: pay the lawyer directly, then tell them here so they can confirm -----
+let payTarget = 0;
+function reportPay(id, balance) {
+  payTarget = id; $('payInfo').textContent = 'Balance due: ' + money(balance);
+  $('payAmt').value = balance; $('payAmt').max = balance; $('payMeth').value = 'UPI'; $('payRef').value = '';
+  bootstrap.Modal.getOrCreateInstance($('payM')).show();
+}
+$('payF').onsubmit = async e => {
+  e.preventDefault();
+  try {
+    await api(`/api/portal/payments/${payTarget}/report`, 'POST', { amount: parseFloat($('payAmt').value), method: $('payMeth').value, reference: $('payRef').value.trim() });
+    bootstrap.Modal.getOrCreateInstance($('payM')).hide(); toast('Your lawyer has been told. They will confirm once they have received it.'); loadPays();
+  } catch (err) { toast(err.message, 'danger'); }
+};
+
+// ----- document checklist: what the lawyer still needs from the client -----
+let ckTarget = 0;
+async function loadCk() {
+  const l = await api('/api/portal/checklist');
+  $('ckWrap').classList.toggle('d-none', !l.length);
+  const open = l.filter(r => r.required && ['Required', 'Rejected', 'Correction'].includes(r.status)).length;
+  const waiting = l.filter(r => r.required && ['Uploaded', 'Under Review'].includes(r.status)).length;
+  const need = l.filter(r => r.required).length, got = l.filter(r => r.required && ['Reviewed', 'Approved', 'Submitted'].includes(r.status)).length;     // only the lawyer's review counts as done
+  $('ckCount').textContent = need ? `${got} of ${need} reviewed` : ''; $('ckBar').style.width = (need ? Math.round(got / need * 100) : 0) + '%';
+  $('ckSummary').textContent = (open ? `${open} document${open === 1 ? ' is' : 's are'} still needed. Upload each one below.` : 'Nothing more is needed from you right now.')
+    + (waiting ? ` ${waiting} ${waiting === 1 ? 'is' : 'are'} waiting for your lawyer to review.` : '');
+  const B = { Required: 'danger', Uploaded: 'info', Submitted: 'info', 'Under Review': 'warning', Reviewed: 'success', Approved: 'success', Rejected: 'danger', Correction: 'warning' };
+  const L = { Required: 'Not uploaded yet', Uploaded: 'Waiting for your lawyer to review', 'Under Review': 'Your lawyer is reviewing it', Reviewed: 'Reviewed by your lawyer', Approved: 'Approved', Rejected: 'Rejected', Correction: 'Please correct and upload again', Submitted: 'Submitted' };
+  $('ckRows').innerHTML = l.map(r => `<tr>
+    <td>${esc(r.case_no)}</td>
+    <td><div class="fw-medium">${esc(r.name)}${r.required ? '' : ' <span class="badge text-bg-light border">Optional</span>'}</div>${r.note ? `<div class="small text-secondary">${esc(r.note)}</div>` : ''}</td>
+    <td><span class="badge text-bg-${B[r.status] || 'secondary'}">${esc(L[r.status] || r.status)}</span>${r.doc && r.doc.remarks ? `<div class="small text-danger mt-1">${esc(r.doc.remarks)}</div>` : ''}${r.doc && r.doc.reviewed_by ? `<div class="small text-secondary mt-1">Reviewed by ${esc(r.doc.reviewed_by)}${r.doc.reviewed_at ? ' on ' + esc(r.doc.reviewed_at) : ''}</div>` : ''}</td>
+    <td class="text-end">${r.status !== 'Approved' ? `<button class="btn btn-sm btn-navy" onclick="ckUpload(${r.id})"><i class="bi bi-upload me-1"></i>${r.doc ? 'Upload again' : 'Upload'}</button>` : ''}</td></tr>`).join('');
+}
+function ckUpload(id) { ckTarget = id; $('ckFile').value = ''; $('ckFile').click(); }
+$('ckFile').onchange = async () => {
+  const f = $('ckFile').files[0]; if (!f) return;
+  const fd = new FormData(); fd.append('file', f);
+  try {
+    const r = await fetch(`/api/portal/checklist/${ckTarget}/upload`, { method: 'POST', body: fd, headers: { Authorization: 'Bearer ' + me.access_token } });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(typeof d.detail === 'string' ? d.detail : 'Upload failed');
+    toast('Document uploaded. Your lawyer has been told.'); loadCk();
+  } catch (e) { toast(e.message, 'danger'); }
+};
+
+// ----- tasks assigned by the lawyer -----
+async function loadTasks() {
+  const l = await api('/api/portal/tasks');
+  $('taskWrap').classList.toggle('d-none', !l.length);
+  const B = { Pending: 'secondary', 'In Progress': 'warning', Overdue: 'danger', Completed: 'success' };
+  $('tasks').innerHTML = l.map(t => `<tr>
+    <td><div class="fw-medium">${esc(t.title)}</div><div class="small text-secondary">${esc(t.description)}</div></td>
+    <td>${esc(t.case_no)}</td><td>${esc(t.due)}</td>
+    <td><select class="form-select form-select-sm" style="min-width:130px" onchange="taskStatus(${t.id}, this.value)">
+      ${['Pending', 'In Progress', 'Completed'].map(o => `<option ${t.raw === o ? 'selected' : ''}>${o}</option>`).join('')}</select>
+      <span class="badge text-bg-${B[t.status]} mt-1">${t.status}</span></td></tr>`).join('');
+}
+async function taskStatus(id, status) {
+  try { await api(`/api/portal/tasks/${id}/status`, 'PATCH', { status }); toast('Task updated'); loadTasks(); }
+  catch (e) { toast(e.message, 'danger'); }
+}
+
+load();
+setInterval(() => { if (data && data.linked) Promise.allSettled([loadTT(TT && TT.start), loadReqs(), loadCk(), loadTasks(), loadAppts(), loadHearings(), loadPays()]); }, 60000);
+</script></body></html>

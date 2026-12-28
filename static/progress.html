@@ -1,0 +1,471 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Case Progress</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="/static/vendor/bootstrap.min.css" rel="stylesheet">
+<link href="/static/vendor/bootstrap-icons.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{font-family:Inter,sans-serif;color:#29272B}
+.btn-navy{background:#3E263F;color:#fff}.btn-navy:hover{background:#573A59;color:#fff}
+.tbl{border:1px solid #E6DFE6;border-radius:10px;overflow:hidden;background:#fff}
+.stat{border:1px solid #E6DFE6;border-radius:12px;padding:16px;background:#fff;height:100%}.stat small{color:#6E6272}.stat h5{font-weight:700;margin:6px 0 0}
+.tl{border-left:2px solid #d9dee7;margin-left:14px;padding-left:26px}
+.it{position:relative;margin-bottom:20px}
+.it .dot{position:absolute;left:-41px;top:0;background:#3E263F;color:#B49A65;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:14px}
+</style><style>
+.stepper{display:flex;overflow-x:auto;padding:6px 2px 10px}.st{flex:1 0 100px;text-align:center;position:relative;font-size:13px;padding:0 4px}
+.st:before{content:"";position:absolute;top:15px;left:-50%;width:100%;height:3px;background:#E3DAE3}.st:first-child:before{display:none}
+.st.completed:before,.st.current:before{background:#B49A65}
+.st .dot{width:32px;height:32px;border-radius:50%;margin:0 auto 6px;display:grid;place-items:center;background:#fff;border:3px solid #E3DAE3;color:#fff;position:relative;z-index:1}
+.st.completed .dot{background:#3E263F;border-color:#3E263F}.st.current .dot{border-color:#B49A65;box-shadow:0 0 0 5px rgba(180,154,101,.25)}
+.st.current .dot:after{content:"";width:10px;height:10px;border-radius:50%;background:#B49A65}.st b{display:block;font-weight:600;line-height:1.2}.st small{color:#6E6272}.st.upcoming{color:#8A7E8D}
+</style>
+</head><body>
+<main class="main" id="pg">
+  <a id="back" class="text-decoration-none small" href="#"><i class="bi bi-arrow-left"></i> Back</a>
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 my-2">
+    <div><h2 class="fw-bold m-0" id="ctitle"></h2><div class="text-secondary" id="cmeta"></div>
+      <div class="text-secondary small mt-1" id="cinfo"></div></div>
+    <div id="ctl"></div>
+  </div>
+  <div class="tbl p-3 my-3" id="record"></div>
+  <div class="tbl p-3 my-3 d-none" id="checkBox">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+      <div><h4 class="fw-bold m-0">Document checklist</h4><div class="small text-secondary" id="checkSum"></div></div>
+      <div class="d-flex flex-wrap gap-2" id="checkBtns"></div>
+    </div>
+    <div class="progress mb-3" style="height:8px"><div class="progress-bar" id="checkBar" style="background:#B49A65;width:0"></div></div>
+    <div style="overflow-x:auto"><table class="table table-sm align-middle mb-0">
+      <thead><tr><th>Document</th><th>Status</th><th>Uploaded file</th><th></th></tr></thead><tbody id="checkRows"></tbody></table></div>
+  </div>
+  <input type="file" id="ckFile" class="d-none" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+  <div class="row g-3 my-2" id="cards"></div>
+  <h4 class="fw-bold mt-4 mb-2">Upcoming &amp; Pending</h4>
+  <div class="tbl mb-4"><table class="table mb-0 align-middle"><tbody id="upc"></tbody></table></div>
+  <div id="stageBox" class="d-none"><h4 class="fw-bold mb-3">Case progress</h4><div class="stepper mb-2" id="stepper"></div><div class="small text-secondary mb-4" id="stageNote"></div></div>
+  <h4 class="fw-bold mb-3">Case Timeline</h4>
+  <div class="tl" id="tl"></div>
+  <div id="histBox" class="d-none">
+    <h4 class="fw-bold mt-4 mb-2">Change History</h4>
+    <div class="tbl" style="overflow-x:auto"><table class="table mb-0 align-middle">
+      <thead><tr><th>Version</th><th>When</th><th>Changed by</th><th>What changed</th></tr></thead>
+      <tbody id="hist"></tbody></table></div>
+  </div>
+</main>
+
+<!-- Add to timeline -->
+<div class="modal fade" id="m"><div class="modal-dialog"><form class="modal-content" id="f">
+  <div class="modal-header"><h5 class="modal-title">Add to Timeline</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body">
+    <label class="form-label" for="akind">Event type *</label>
+    <select id="akind" class="form-select mb-2"><option>Update</option><option>Hearing</option><option>Task</option></select>
+    <label class="form-label" for="atitle">Title *</label>
+    <input id="atitle" class="form-control mb-2" placeholder="e.g. Notice served on the opposite party" required minlength="3" maxlength="150">
+    <label class="form-label" for="adet">Details</label>
+    <textarea id="adet" class="form-control mb-2" rows="2" maxlength="500" placeholder="Optional"></textarea>
+    <label class="form-label" for="aat" id="alabel">Date and time (optional)</label>
+    <input id="aat" type="datetime-local" class="form-control mb-3">
+    <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="avis">
+      <label class="form-check-label" for="avis">Share with client</label></div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-navy">Add</button></div></form></div></div>
+
+<!-- Add checklist item -->
+<div class="modal fade" id="ckM"><div class="modal-dialog"><form class="modal-content" id="ckF">
+  <div class="modal-header"><h5 class="modal-title">Add required document</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body"><div class="row g-2">
+    <div class="col-12"><label class="form-label" for="ckName">Document name *</label><input id="ckName" class="form-control" required minlength="2" maxlength="120" placeholder="e.g. Sale deed"></div>
+    <div class="col-md-6"><label class="form-label" for="ckCat">Category *</label><select id="ckCat" class="form-select"><option>Identity Proof</option><option>Agreements</option><option>Evidence</option><option>Court Orders</option><option>Legal Notices</option><option>Other</option></select></div>
+    <div class="col-md-6 d-flex align-items-end"><div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="ckReq" checked><label class="form-check-label" for="ckReq">Required</label></div></div>
+    <div class="col-12"><label class="form-label" for="ckNote">Note for the client</label><input id="ckNote" class="form-control" maxlength="300" placeholder="Optional, e.g. a clear scan of every page"></div>
+  </div></div>
+  <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-navy">Add</button></div>
+</form></div></div>
+
+<!-- Reject document -->
+<div class="modal fade" id="rejM"><div class="modal-dialog"><form class="modal-content" id="rejF">
+  <div class="modal-header"><h5 class="modal-title">Reject document</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body"><label class="form-label" for="rejText">Reason *</label>
+    <textarea id="rejText" class="form-control" rows="3" required minlength="3" maxlength="300" placeholder="Tell the client what is wrong, e.g. the scan is unclear"></textarea>
+    <div class="small text-secondary mt-1">The client is notified and can upload a new file.</div></div>
+  <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-danger">Reject</button></div>
+</form></div></div>
+
+<!-- Delete case -->
+<div class="modal fade" id="delM"><div class="modal-dialog"><div class="modal-content">
+  <div class="modal-header"><h5 class="modal-title">Delete case</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body">
+    <p class="mb-2 fw-medium" id="delCase"></p>
+    <div class="alert alert-danger small d-none" id="delBlock"></div>
+    <div id="delOk" class="d-none">
+      <p class="small mb-1">Deleting permanently removes this case and:</p><ul class="small" id="delList"></ul>
+      <label class="form-label" for="delConfirm">Type the case number to confirm</label>
+      <input id="delConfirm" class="form-control" autocomplete="off">
+    </div>
+  </div>
+  <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+    <button type="button" class="btn btn-danger" id="delBtn" disabled>Delete permanently</button></div>
+</div></div></div>
+
+<!-- Close case -->
+<div class="modal fade" id="closeM"><div class="modal-dialog"><form class="modal-content" id="closeF">
+  <div class="modal-header"><h5 class="modal-title" id="closeT">Close case</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body"><div class="row g-2">
+    <div class="col-md-6"><label>Date the case ended *</label><input id="closedOn" type="date" class="form-control" required></div>
+    <div class="col-md-6"><label>Outcome</label><select id="closeOutcome" class="form-select">
+      <option value="">Not applicable</option><option value="won">Won</option><option value="lost">Lost</option></select></div>
+    <div class="col-12"><label>What happened (final result)</label>
+      <textarea id="closeResult" class="form-control" rows="4" maxlength="1000" placeholder="e.g. Judgment delivered in favour of the client. Compensation awarded."></textarea>
+      <div class="small text-secondary mt-1">The client can see this result on their portal.</div></div>
+  </div></div>
+  <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" id="closeCancel">Cancel</button>
+    <button class="btn btn-navy">Save</button></div>
+</form></div></div>
+
+<!-- Edit case -->
+<div class="modal fade" id="em"><div class="modal-dialog modal-lg modal-dialog-scrollable"><form class="modal-content" id="ef">
+  <div class="modal-header"><h5 class="modal-title">Edit Case</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body">
+    <div class="small fw-semibold text-uppercase text-secondary mb-2">Case</div>
+    <div class="row g-2 mb-3">
+      <div class="col-md-12"><label class="form-label">Case title *</label><input id="etitle" class="form-control" required minlength="3" maxlength="150"></div>
+      <div class="col-md-6"><label class="form-label">Case category *</label><select id="ecat" class="form-select"></select></div>
+      <div class="col-md-6"><label class="form-label">Case type</label><select id="etype" class="form-select"></select></div>
+      <div class="col-md-8"><label class="form-label" for="elegal">Legal Act / Section</label><input id="elegal" class="form-control" maxlength="200"></div>
+      <div class="col-md-4"><label class="form-label" for="econf">Confidentiality</label><select id="econf" class="form-select"><option>Public</option><option>Restricted</option><option>Confidential</option></select></div>
+      <div class="col-md-12"><label class="form-label">Case description</label><textarea id="edesc" class="form-control" rows="3" maxlength="5000"></textarea></div>
+    </div>
+    <div class="small fw-semibold text-uppercase text-secondary mb-2">Parties</div>
+    <div class="row g-2 mb-3">
+      <div class="col-md-12"><label class="form-label">Client *</label><select id="eclient" class="form-select"></select></div>
+      <div class="col-md-5"><label class="form-label">Opposite party name</label><input id="eopp" class="form-control" maxlength="150"></div>
+      <div class="col-md-7"><label class="form-label">Opposite party details</label><input id="eoppd" class="form-control" maxlength="300" placeholder="Their lawyer, address or contact number"></div>
+      <div class="col-md-6"><label class="form-label" for="epl">Plaintiff name</label><input id="epl" class="form-control" maxlength="150"></div>
+      <div class="col-md-6"><label class="form-label" for="edf">Defendant name</label><input id="edf" class="form-control" maxlength="150"></div>
+      <div class="col-md-4"><label class="form-label" for="eoph">Opposite party contact number</label><input id="eoph" class="form-control" maxlength="20"></div>
+      <div class="col-md-4"><label class="form-label" for="eoadv">Opposite party advocate</label><input id="eoadv" class="form-control" maxlength="150"></div>
+      <div class="col-md-4"><label class="form-label" for="eoadr">Opposite party address</label><input id="eoadr" class="form-control" maxlength="300"></div>
+    </div>
+    <div class="alert alert-warning py-2 small d-none" id="conflictBox" role="alert"></div>
+    <div class="small fw-semibold text-uppercase text-secondary mb-2">Court</div>
+    <div class="row g-2 mb-3">
+      <div class="col-md-6"><label class="form-label">Assigned court</label><select id="ecourt" class="form-select"></select></div>
+      <div class="col-md-6"><label class="form-label">Court's own case number</label><input id="eoff" class="form-control" maxlength="60"></div>
+      <div class="col-md-6"><label class="form-label">Judge</label><input id="ejudge" class="form-control" maxlength="100"></div>
+      <div class="col-md-6"><label class="form-label">Courtroom</label><input id="eroom" class="form-control" maxlength="40"></div>
+    </div>
+    <div class="small fw-semibold text-uppercase text-secondary mb-2">Dates</div>
+    <div class="row g-2 mb-3">
+      <div class="col-md-6"><label class="form-label">Date registered with you</label><input id="eopened" type="date" class="form-control"></div>
+      <div class="col-md-6"><label class="form-label">Date filed in court</label><input id="efile" type="date" class="form-control"><div class="form-text">Used as the case start date.</div></div>
+      <div class="col-md-6"><label class="form-label" for="erem">Remind me about this case</label><select id="erem" class="form-select"><option value="">Use my default (Profile)</option><option value="60">1 hour before</option><option value="180">3 hours before</option><option value="1440">1 day before</option><option value="2880">2 days before</option><option value="4320">3 days before</option><option value="10080">1 week before</option><option value="0">Do not remind me</option></select></div>
+      <div class="col-md-6 d-flex align-items-end"><div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="ercl"><label class="form-check-label" for="ercl">Also remind the client</label></div></div>
+    </div>
+    <label for="enotes" class="d-block small fw-semibold text-uppercase text-secondary mb-2">Private notes</label>
+    <div class="row g-2"><div class="col-12"><textarea id="enotes" class="form-control" rows="2" maxlength="5000" placeholder="Only you can see these notes. They are never shown to the client."></textarea></div></div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-navy">Save changes</button></div></form></div></div>
+
+<script src="/static/vendor/bootstrap.bundle.min.js"></script>
+<script src="/static/shell.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const isLawyer = me.role === 'lawyer', cid = new URLSearchParams(location.search).get('id');
+const base = isLawyer ? `/api/cases/${cid}` : `/api/portal/cases/${cid}`;
+$('back').href = isLawyer ? '/static/cases.html' : '/static/portal.html';
+shell('cases');
+const addM = new bootstrap.Modal($('m')), editM = new bootstrap.Modal($('em')), closeM = new bootstrap.Modal($('closeM')),
+      ckM = new bootstrap.Modal($('ckM')), rejM = new bootstrap.Modal($('rejM')), delM = new bootstrap.Modal($('delM'));
+const REMIND = { 0: 'Off for this case', 60: '1 hour before', 180: '3 hours before', 1440: '1 day before', 2880: '2 days before', 4320: '3 days before', 10080: '1 week before' };
+const remindText = c => (c.remind_minutes == null ? 'My default (Profile)' : (REMIND[c.remind_minutes] || c.remind_minutes + ' min before')) + (c.remind_minutes === 0 ? '' : c.remind_client ? ' · client too' : ' · you only');
+const fd = s => s ? new Date(s + 'T00:00:00').toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '-';
+const CASE_CATS = ['Civil', 'Criminal', 'Family', 'Commercial', 'Property', 'Labour', 'Consumer', 'Cybercrime', 'Corporate', 'Employment', 'Other'];
+const CASE_TYPES = ['Suit', 'Petition', 'Appeal', 'Complaint', 'Writ Petition', 'Revision', 'Execution Petition', 'Arbitration', 'Application', 'Other'];
+const STATES = ['Draft', 'Filed', 'New', 'Active', 'Pending', 'In Progress', 'Adjourned', 'On Hold', 'Closed', 'Disposed'];
+const ICON = { Registered: 'folder-plus', Update: 'chat-left-text', Hearing: 'bank', Task: 'check2-square', Status: 'flag', Document: 'file-earmark-text' };
+const fmt = iso => new Date(iso).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+let CUR = null;
+
+function controls(i) {
+  if (!isLawyer || !i.id) return '';
+  const share = i.type === 'Status' ? '' : `<span class="badge text-bg-${i.visible ? 'success' : 'secondary'} me-1">${i.visible ? 'Shared' : 'Private'}</span>`;
+  const tick = i.type === 'Task' ? `<button class="btn btn-sm ${i.done ? 'btn-success' : 'btn-outline-secondary'}" title="Toggle done" onclick="tog(${i.id})"><i class="bi bi-check-lg"></i></button> ` : '';
+  const del = (i.type === 'Update' || i.type === 'Task') ? `<button class="btn btn-sm btn-outline-danger" title="Delete" onclick="delAct(${i.id})"><i class="bi bi-trash"></i></button>` : '';
+  return share + tick + del;
+}
+
+async function load() {
+  let d; try { d = await api(base + '/timeline'); } catch (e) { return toast(e.message, 'danger'); }
+  const c = d.case, now = new Date(), items = d.items; CUR = c;
+  $('ctitle').textContent = c.title; $('cmeta').textContent = `${c.case_no} · ${c.category}` + (c.case_type ? ` · ${c.case_type}` : '') + (c.archived ? ' · Archived' : '');
+  document.title = c.case_no + ' | Case Progress';
+  const dirLink = c.court_address ? ` <a href="${mapsLink(c.court_name + ', ' + c.court_address)}" target="_blank" rel="noopener"><i class="bi bi-geo-alt"></i> Directions</a>` : '';
+  $('cinfo').innerHTML = isLawyer
+    ? [c.court_name && `<i class="bi bi-bank me-1"></i>${esc(c.court_name)}${c.court_address ? ', ' + esc(c.court_address) : ''}${dirLink}`,
+       c.court_room && 'Room ' + esc(c.court_room), c.judge && 'Judge ' + esc(c.judge)].filter(Boolean).join(' · ')
+      + ([c.official_no && 'Court case no. ' + esc(c.official_no), c.filing_date && 'Filed ' + c.filing_date, c.opposite_party && 'Against ' + esc(c.opposite_party), c.closing_date && 'Closed ' + c.closing_date].filter(Boolean).length
+          ? `<div class="mt-1">${[c.official_no && 'Court case no. ' + esc(c.official_no), c.filing_date && 'Filed ' + c.filing_date, c.opposite_party && 'Against ' + esc(c.opposite_party), c.closing_date && 'Closed ' + c.closing_date].filter(Boolean).join(' · ')}</div>` : '')
+      + (c.notes ? `<div class="fst-italic mt-1">Notes: ${esc(c.notes)}</div>` : '') : '';
+  $('ctl').innerHTML = isLawyer
+    ? `<label class="small text-secondary me-2" for="statusSel">Status</label><select id="statusSel" class="form-select d-inline-block w-auto me-2" onchange="setStatus(this.value)">${STATES.map(s => `<option ${s === c.status ? 'selected' : ''}>${s}</option>`).join('')}</select>
+       <a class="btn btn-outline-secondary me-2" href="/static/hearings.html?case=${c.id}"><i class="bi bi-calendar-event me-1"></i>Hearings</a>
+       <button class="btn btn-outline-secondary me-2" onclick="openEdit()"><i class="bi bi-pencil me-1"></i>Edit case</button>
+       ${['Closed', 'Disposed'].includes(c.status) ? (c.archived
+         ? `<button class="btn btn-outline-secondary me-2" onclick="archiveCase(false)"><i class="bi bi-box-arrow-up me-1"></i>Restore from archive</button>`
+         : `<button class="btn btn-outline-secondary me-2" onclick="archiveCase(true)"><i class="bi bi-archive me-1"></i>Archive</button>`) : ''}
+       <button class="btn btn-outline-danger me-2" onclick="openDelete()"><i class="bi bi-trash me-1"></i>Delete</button>
+       <button class="btn btn-navy" onclick="openAdd()"><i class="bi bi-plus-lg me-1"></i>Add update</button>`
+    : `<span class="badge text-bg-primary fs-6">${esc(c.status)}</span>`;
+
+  const col = (k, v) => `<div class="col-6 col-md-3"><div class="small text-secondary">${k}</div><div class="fw-medium">${v}</div></div>`;
+  const finished = !!c.closed || c.status === 'Closed' || c.status === 'Disposed';
+  const oc = c.outcome === 'won' ? '<span class="badge text-bg-success">Won</span>' : c.outcome === 'lost' ? '<span class="badge text-bg-danger">Lost</span>' : 'Not recorded';
+  $('record').innerHTML = `<div class="row g-3">
+    ${isLawyer && c.client_name ? col('Client', `<a class="text-decoration-none" href="/static/client.html?id=${c.client_id}">${esc(c.client_name)}</a>
+      <div class="small text-secondary fw-normal">${esc(c.client_code)}${c.client_phone ? ' · ' + esc(c.client_phone) : ''}${c.client_email ? ' · ' + esc(c.client_email) : ''}</div>`) : ''}
+    ${col('Assigned lawyer', `${esc(c.lawyer_name)}<div class="small text-secondary fw-normal">${esc([c.lawyer_bar_no, c.lawyer_phone].filter(Boolean).join(' · '))}</div>`)}
+    ${c.case_type ? col('Case category', esc(c.case_type)) : ''}
+    ${isLawyer && c.legal_act ? col('Act / Section', esc(c.legal_act)) : ''}
+    ${isLawyer ? col('Confidentiality', esc(c.confidentiality)) : ''}
+    ${isLawyer ? col('Reminders', remindText(c)) : ''}
+    ${isLawyer && (c.plaintiff || c.defendant) ? col('Plaintiff vs Defendant', `${esc(c.plaintiff) || '-'} <span class="text-secondary">vs</span> ${esc(c.defendant) || '-'}`) : ''}
+    ${isLawyer && (c.opp_phone || c.opp_advocate || c.opp_address) ? col('Opposite party contact', [c.opp_phone, c.opp_advocate, c.opp_address].filter(Boolean).map(esc).join('<br>')) : ''}
+    ${isLawyer ? col('Created / last updated', `${esc(c.created)}<div class="small text-secondary fw-normal">${esc(c.updated)}</div>`) : ''}
+    ${!isLawyer && c.court_name ? col('Court', `${esc(c.court_name)}<div class="small text-secondary fw-normal">${esc(c.court_type)}</div>`) : ''}
+    ${!isLawyer && c.official_no ? col('Court case no.', esc(c.official_no)) : ''}
+    ${!isLawyer && c.filing_date ? col('Filed on', fd(c.filing_date)) : ''}
+    ${c.opposite_party ? col('Opposite party', `${esc(c.opposite_party)}${isLawyer && c.opposite_details ? `<div class="small text-secondary fw-normal">${esc(c.opposite_details)}</div>` : ''}`) : ''}
+    ${col('Started', fd(c.started))}
+    ${col(finished ? 'Ended' : 'Status', finished ? fd(c.closed) : esc(c.status))}
+    ${col(finished ? 'Total time taken' : 'Running for', `${esc(c.duration)} <span class="small text-secondary fw-normal">(${Number(c.duration_days).toLocaleString('en-IN')} days)</span>`)}
+    ${finished ? col('Outcome', oc) : ''}
+  </div>${isLawyer && c.description ? `<div class="mt-3"><div class="small text-secondary">Case description</div><div style="white-space:pre-wrap">${esc(c.description)}</div></div>` : ''}${c.result ? `<div class="mt-3"><div class="small text-secondary">What happened</div><div style="white-space:pre-wrap">${esc(c.result)}</div></div>` : ''}`;
+
+  const hearings = items.filter(i => i.type === 'Hearing' && new Date(i.at) > now);
+  const pending = items.filter(i => i.type === 'Task' && !i.done);
+  const done = items.filter(i => i.type === 'Task' && i.done);
+  const next = [...hearings].sort((a, b) => a.at.localeCompare(b.at))[0];
+  $('cards').innerHTML = [['Status', c.status], ['Next hearing', next ? fmt(next.at) : 'None scheduled'],
+    ['Pending tasks', pending.length], ['Completed tasks', done.length]]
+    .map(([a, b]) => `<div class="col-6 col-lg-3"><div class="stat"><small>${a}</small><h5>${esc(b)}</h5></div></div>`).join('');
+
+  const up = [...hearings, ...pending].sort((a, b) => a.at.localeCompare(b.at));
+  $('upc').innerHTML = up.map(i => `<tr><td style="width:40px"><i class="bi bi-${ICON[i.type]}"></i></td>
+    <td><div class="fw-semibold">${esc(i.title)}</div><small class="text-secondary">${esc(i.details)}</small></td>
+    <td>${fmt(i.at)}</td><td class="text-end text-nowrap">${controls(i)}</td></tr>`).join('')
+    || '<tr><td class="text-center text-secondary py-3">Nothing upcoming</td></tr>';
+
+  $('tl').innerHTML = items.map(i => `<div class="it"><span class="dot"><i class="bi bi-${ICON[i.type]}"></i></span>
+    <div class="d-flex justify-content-between gap-2"><div>
+      <div class="fw-semibold ${i.type === 'Task' && i.done ? 'text-decoration-line-through text-secondary' : ''}">${esc(i.title)}</div>
+      <div class="text-secondary small">${esc(i.details)}</div><small class="text-muted">${i.type} · ${fmt(i.at)}</small></div>
+    <div class="text-nowrap">${controls(i)}</div></div></div>`).join('');
+}
+
+let pendingStatus = '';
+async function setStatus(v) {
+  if (v === 'Closed' || v === 'Disposed') {          // ask for the end date, outcome and what happened
+    pendingStatus = v; $('closeT').textContent = v === 'Closed' ? 'Close case' : 'Mark case as disposed';
+    $('closedOn').value = new Date().toLocaleDateString('en-CA'); $('closedOn').max = $('closedOn').value; $('closedOn').min = CUR.started || '';
+    $('closeOutcome').value = CUR.outcome || ''; $('closeResult').value = CUR.result || '';
+    closeM.show(); return;
+  }
+  try { await api(base + '/status', 'PATCH', { status: v }); toast('Status updated'); } catch (e) { toast(e.message, 'danger'); }
+  load();
+}
+$('closeCancel').onclick = () => load();                // put the status dropdown back
+$('closeM').addEventListener('hidden.bs.modal', () => { if (pendingStatus) { pendingStatus = ''; load(); } });
+$('closeF').onsubmit = async e => {
+  e.preventDefault();
+  const body = { status: pendingStatus, outcome: $('closeOutcome').value || null, result: $('closeResult').value.trim(), closed_on: $('closedOn').value };
+  try { await api(base + '/status', 'PATCH', body); pendingStatus = ''; closeM.hide(); toast('Case updated'); load(); }
+  catch (err) { toast(err.message, 'danger'); }
+};
+async function tog(id) { try { await api(`/api/activities/${id}/done`, 'PATCH'); load(); } catch (e) { toast(e.message, 'danger'); } }
+async function delAct(id) {
+  if (!confirm('Delete this item?')) return;
+  try { await api('/api/activities/' + id, 'DELETE'); toast('Deleted'); load(); } catch (e) { toast(e.message, 'danger'); }
+}
+
+// ----- add timeline item -----
+function onKind() {
+  const k = $('akind').value; $('aat').required = k === 'Hearing';
+  $('alabel').textContent = k === 'Hearing' ? 'Hearing date and time (required; past dates are logged as history)'
+    : k === 'Task' ? 'Due date and time (optional)' : 'Date and time (optional)';
+}
+$('akind').onchange = onKind;
+function openAdd() { $('f').reset(); onKind(); addM.show(); }
+$('f').onsubmit = async e => {
+  e.preventDefault();
+  try { await api(base + '/activities', 'POST', { kind: $('akind').value, title: $('atitle').value, details: $('adet').value,
+          event_at: $('aat').value || null, visible: $('avis').checked });
+    addM.hide(); toast('Added to timeline'); load();
+  } catch (x) { toast(x.message, 'danger'); }
+};
+
+// ----- edit case -----
+async function openEdit() {
+  const [cs, cts] = await Promise.all([api('/api/clients?archived=2'), api('/api/courts')]);
+  $('eclient').innerHTML = cs.map(x => `<option value="${x.id}" ${x.id === CUR.client_id ? 'selected' : ''}>${esc(x.name + ' · ' + (x.phone || x.email || 'no contact') + ' · ' + x.code)}</option>`).join('');
+  $('ecat').innerHTML = CASE_CATS.map(x => `<option ${x === CUR.category ? 'selected' : ''}>${x}</option>`).join('');
+  $('etype').innerHTML = '<option value="">Case type (optional)</option>' + CASE_TYPES.map(x => `<option ${x === CUR.case_type ? 'selected' : ''}>${x}</option>`).join('');
+  $('ecourt').innerHTML = '<option value="">No court selected</option>' +
+    cts.filter(c => c.active || c.id === CUR.court_id).map(c => `<option value="${c.id}" ${c.id === CUR.court_id ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
+  $('etitle').value = CUR.title; $('eopened').value = CUR.opened; $('ejudge').value = CUR.judge;
+  $('conflictBox').classList.add('d-none'); setTimeout(checkConflict, 50);
+  $('erem').value = CUR.remind_minutes == null ? '' : String(CUR.remind_minutes); $('ercl').checked = CUR.remind_client !== false;
+  $('eroom').value = CUR.court_room; $('eoff').value = CUR.official_no; $('efile').value = CUR.filing_date; $('eopp').value = CUR.opposite_party; $('epl').value = CUR.plaintiff || ''; $('edf').value = CUR.defendant || ''; $('eoph').value = CUR.opp_phone || ''; $('eoadv').value = CUR.opp_advocate || ''; $('eoadr').value = CUR.opp_address || ''; $('elegal').value = CUR.legal_act || ''; $('econf').value = CUR.confidentiality || 'Restricted'; $('eoppd').value = CUR.opposite_details; $('edesc').value = CUR.description; $('enotes').value = CUR.notes; editM.show();
+}
+let ctimer;
+function checkConflict() {                              // warns if the opposite party is your own client, or your client opposes another client
+  clearTimeout(ctimer);
+  ctimer = setTimeout(async () => {
+    try {
+      const r = await api(`/api/conflicts/check?party=${encodeURIComponent($('eopp').value.trim())}&client_id=${$('eclient').value || 0}&exclude_case=${cid}`);
+      $('conflictBox').classList.toggle('d-none', !r.conflicts.length);
+      $('conflictBox').innerHTML = r.conflicts.length ? '<b><i class="bi bi-exclamation-triangle me-1"></i>Possible conflict of interest</b><ul class="mb-0 mt-1">' + r.conflicts.map(c => `<li>${esc(c.message)}</li>`).join('') + '</ul>' : '';
+    } catch (e) { /* the check is advisory only */ }
+  }, 350);
+}
+$('eopp').addEventListener('input', checkConflict); $('eclient').addEventListener('change', checkConflict);
+$('ef').onsubmit = async e => {
+  e.preventDefault();
+  const body = { title: $('etitle').value, category: $('ecat').value, case_type: $('etype').value, client_id: +$('eclient').value,
+          opened_on: $('eopened').value || null, court_id: $('ecourt').value ? +$('ecourt').value : null, judge: $('ejudge').value,
+          court_room: $('eroom').value, description: $('edesc').value, notes: $('enotes').value, official_no: $('eoff').value,
+          filing_date: $('efile').value || null, opposite_party: $('eopp').value, opposite_details: $('eoppd').value, plaintiff: $('epl').value, defendant: $('edf').value,
+          opp_phone: $('eoph').value, opp_advocate: $('eoadv').value, opp_address: $('eoadr').value, legal_act: $('elegal').value, confidentiality: $('econf').value,
+          remind_minutes: $('erem').value === '' ? null : +$('erem').value, remind_client: $('ercl').checked };
+  try {
+    try { await api(base, 'PUT', body); }
+    catch (err) {                                      // conflict of interest: the lawyer decides, and the override is logged
+      if (!String(err.message).startsWith('Warning:') || !confirm(err.message.replace('Warning: ', ''))) throw err;
+      await api(base, 'PUT', { ...body, force: true });
+    }
+    editM.hide(); toast('Case updated'); load(); loadHistory();
+  } catch (x) { if (!String(x.message).startsWith('Warning:')) toast(x.message, 'danger'); }
+};
+async function loadHistory() {
+  if (!isLawyer) return;
+  let h; try { h = await api(`/api/cases/${cid}/history`); } catch (e) { return; }
+  $('histBox').classList.remove('d-none');
+  $('hist').innerHTML = h.map(v => `<tr>
+    <td><span class="badge text-bg-secondary">v${v.version}</span></td>
+    <td class="text-nowrap">${new Date(v.at).toLocaleString()}</td>
+    <td>${esc(v.by)}</td>
+    <td>${v.changes.map(c => c.old === '' && c.new === 'Created' ? `<div>${esc(c.field)} created</div>`
+      : `<div><b>${esc(c.field)}</b>: <span class="text-secondary text-decoration-line-through">${esc(c.old) || '(empty)'}</span> &rarr; ${esc(c.new) || '(empty)'}</div>`).join('')}</td></tr>`).join('')
+    || '<tr><td colspan="4" class="text-center text-secondary py-3">No edits recorded yet</td></tr>';
+}
+// ----- archive and delete -----
+async function archiveCase(on) {
+  try { await api(base + '/archive', 'PATCH', { archived: on }); toast(on ? 'Case archived. It is now hidden from the main list.' : 'Case restored'); load(); }
+  catch (e) { toast(e.message, 'danger'); }
+}
+let delInfo = null;
+async function openDelete() {
+  try { delInfo = await api(base + '/delete-check'); } catch (e) { return toast(e.message, 'danger'); }
+  const d = delInfo, blocked = d.blockers.length;
+  $('delCase').textContent = d.case_no + ' - ' + d.title;
+  $('delBlock').classList.toggle('d-none', !blocked); $('delOk').classList.toggle('d-none', !!blocked); $('delBtn').classList.toggle('d-none', !!blocked);
+  $('delBlock').innerHTML = blocked ? `<b>This case cannot be deleted.</b> It has records that must be kept:<ul class="mb-1 mt-1">${d.blockers.map(b => `<li>${esc(b)}</li>`).join('')}</ul>Archive it instead. Archived cases are hidden from the main list and nothing is lost.` : '';
+  const items = Object.entries(d.removes);
+  $('delList').innerHTML = items.length ? items.map(([k, v]) => `<li>${v} ${esc(k)}</li>`).join('') : '<li>nothing else; no other records are attached</li>';
+  $('delConfirm').value = ''; $('delBtn').disabled = true; delM.show();
+}
+$('delConfirm').oninput = () => { $('delBtn').disabled = $('delConfirm').value.trim() !== delInfo.case_no; };
+$('delBtn').onclick = async () => {
+  try { await api(base, 'DELETE'); location = '/static/cases.html'; } catch (e) { toast(e.message, 'danger'); }
+};
+
+// ----- document checklist -----
+const CK_BADGE = { Required: 'danger', Uploaded: 'info', Submitted: 'info', 'Under Review': 'warning', Reviewed: 'success', Approved: 'success', Rejected: 'danger', Correction: 'warning' };
+const CK_LABEL = { Required: 'Not uploaded yet', Uploaded: 'Waiting for review', 'Under Review': 'Under review', Reviewed: 'Reviewed', Approved: 'Approved', Rejected: 'Rejected', Correction: 'Needs correction', Submitted: 'Submitted' };
+let CK = [], ckTarget = 0, rejectDoc = 0, rejectMode = 'Rejected';
+async function loadChecklist() {
+  let rows;
+  try { rows = isLawyer ? (await api(base + '/checklist')).items : (await api('/api/portal/checklist')).filter(r => Number(r.case_id) === Number(cid)); }
+  catch (e) { return; }
+  CK = rows;
+  const req = rows.filter(r => r.required), got = req.filter(r => ['Reviewed', 'Approved', 'Submitted'].includes(r.status)), waiting = req.filter(r => ['Uploaded', 'Under Review'].includes(r.status));
+  $('checkBox').classList.toggle('d-none', !isLawyer && !rows.length);
+  $('checkSum').textContent = rows.length ? `${got.length} of ${req.length} required documents reviewed${waiting.length ? ' · ' + waiting.length + ' waiting for review' : ''}` : 'No required documents listed yet.';
+  $('checkBar').style.width = (req.length ? Math.round(100 * got.length / req.length) : 0) + '%';
+  $('checkBtns').innerHTML = isLawyer
+    ? `<button class="btn btn-sm btn-outline-secondary" onclick="ckDefaults()"><i class="bi bi-list-check me-1"></i>Add standard list</button>
+       <button class="btn btn-sm btn-outline-secondary" onclick="ckRemind()"><i class="bi bi-bell me-1"></i>Remind client</button>
+       <button class="btn btn-sm btn-navy" onclick="$('ckF').reset(); ckM.show()"><i class="bi bi-plus-lg me-1"></i>Add item</button>` : '';
+  $('checkRows').innerHTML = rows.map(r => `<tr>
+    <td><div class="fw-medium">${esc(r.name)}${r.required ? '' : ' <span class="badge text-bg-light border">Optional</span>'}</div>
+      <div class="small text-secondary">${esc(r.category)}${r.note ? ' · ' + esc(r.note) : ''}</div></td>
+    <td><span class="badge text-bg-${CK_BADGE[r.status] || 'secondary'}">${esc(CK_LABEL[r.status] || r.status)}</span>
+      ${r.doc && r.doc.reviewed_by ? `<div class="small text-secondary mt-1">Reviewed by ${esc(r.doc.reviewed_by)}${r.doc.reviewed_at ? ' on ' + esc(r.doc.reviewed_at) : ''}</div>` : ''}
+      ${r.doc && r.doc.remarks ? `<div class="small text-danger mt-1">${esc(r.doc.remarks)}</div>` : ''}</td>
+    <td class="small">${r.doc ? `${r.doc.name ? esc(r.doc.name) + '<div class="text-secondary">' : '<div class="text-secondary">'}${esc(r.doc.uploaded)}</div>` : '<span class="text-secondary">Nothing uploaded yet</span>'}</td>
+    <td class="text-end text-nowrap">
+      ${isLawyer && r.doc ? `<button class="btn btn-sm btn-outline-secondary" title="Download" onclick="getFile('/api/documents/${r.doc.id}/download', '${esc(r.doc.name).replace(/'/g, '')}')"><i class="bi bi-download"></i></button>
+        ${!['Reviewed', 'Approved'].includes(r.status) ? `<button class="btn btn-sm btn-outline-success" onclick="ckReview(${r.doc.id}, 'Reviewed')">Mark reviewed</button>` : ''}
+        ${r.status !== 'Approved' ? `<button class="btn btn-sm btn-success" onclick="ckApprove(${r.doc.id})">Approve</button>` : ''}
+        ${r.status !== 'Correction' ? `<button class="btn btn-sm btn-outline-warning" onclick="ckReject(${r.doc.id}, 'Correction')">Needs correction</button>` : ''}
+        ${r.status !== 'Rejected' ? `<button class="btn btn-sm btn-outline-danger" onclick="ckReject(${r.doc.id}, 'Rejected')">Reject</button>` : ''}` : ''}
+      ${r.status !== 'Approved' ? `<button class="btn btn-sm btn-outline-secondary" onclick="ckUpload(${r.id})"><i class="bi bi-upload me-1"></i>${r.doc ? 'Replace' : 'Upload'}</button>` : ''}
+      ${isLawyer ? `<button class="btn btn-sm btn-outline-secondary" title="Remove from the list" onclick="ckDelete(${r.id})"><i class="bi bi-trash"></i></button>` : ''}</td></tr>`).join('')
+    || `<tr><td colspan="4" class="text-center text-secondary py-3">${isLawyer ? 'Click "Add standard list" to start with the usual documents for this type of case.' : ''}</td></tr>`;
+}
+function ckUpload(id) { ckTarget = id; $('ckFile').value = ''; $('ckFile').click(); }
+$('ckFile').onchange = async () => {
+  const f = $('ckFile').files[0]; if (!f) return;
+  const fd = new FormData(); fd.append('file', f);
+  const url = isLawyer ? `/api/checklist/${ckTarget}/upload` : `/api/portal/checklist/${ckTarget}/upload`;
+  try {
+    const r = await fetch(url, { method: 'POST', body: fd, headers: { Authorization: 'Bearer ' + me.access_token } });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(typeof d.detail === 'string' ? d.detail : 'Upload failed');
+    toast('Document uploaded'); loadChecklist();
+  } catch (e) { toast(e.message, 'danger'); }
+};
+async function ckApprove(docId) {
+  try { await api(`/api/documents/${docId}/review`, 'POST', { status: 'Approved' }); toast('Document approved'); loadChecklist(); } catch (e) { toast(e.message, 'danger'); }
+}
+async function ckReview(docId, status) {
+  try { await api(`/api/documents/${docId}/review`, 'POST', { status }); toast('Document marked ' + status.toLowerCase() + '. The client was notified.'); loadChecklist(); } catch (e) { toast(e.message, 'danger'); }
+}
+function ckReject(docId, mode) {
+  rejectDoc = docId; rejectMode = mode || 'Rejected'; $('rejText').value = '';
+  const fix = rejectMode === 'Correction';
+  $('rejM').querySelector('.modal-title').textContent = fix ? 'Ask for a correction' : 'Reject document';
+  $('rejM').querySelector('.btn-danger').textContent = fix ? 'Send' : 'Reject';
+  $('rejText').placeholder = fix ? 'Tell the client what to correct, e.g. the name is cut off' : 'Tell the client what is wrong, e.g. the scan is unclear';
+  rejM.show();
+}
+$('rejF').onsubmit = async e => {
+  e.preventDefault();
+  try { await api(`/api/documents/${rejectDoc}/review`, 'POST', { status: rejectMode, remarks: $('rejText').value.trim() }); rejM.hide(); toast(rejectMode === 'Correction' ? 'Correction requested. The client was notified.' : 'Document rejected. The client was notified.'); loadChecklist(); }
+  catch (err) { toast(err.message, 'danger'); }
+};
+async function ckDelete(id) {
+  if (!confirm('Remove this item from the checklist? Any uploaded file stays in Documents.')) return;
+  try { await api('/api/checklist/' + id, 'DELETE'); toast('Item removed'); loadChecklist(); } catch (e) { toast(e.message, 'danger'); }
+}
+async function ckDefaults() {
+  try { const r = await api(base + '/checklist/defaults', 'POST'); toast(r.added ? `Added ${r.added} item(s)` : 'The standard list is already there'); loadChecklist(); }
+  catch (e) { toast(e.message, 'danger'); }
+}
+async function ckRemind() {
+  try { const r = await api(base + '/checklist/remind', 'POST'); toast(`Reminder sent for ${r.count} missing document(s)`); } catch (e) { toast(e.message, 'danger'); }
+}
+$('ckF').onsubmit = async e => {
+  e.preventDefault();
+  try { await api(base + '/checklist', 'POST', { name: $('ckName').value.trim(), category: $('ckCat').value, required: $('ckReq').checked, note: $('ckNote').value.trim() });
+        ckM.hide(); toast('Item added'); loadChecklist(); } catch (err) { toast(err.message, 'danger'); }
+};
+load();
+loadHistory();
+loadChecklist();
+
+if (!isLawyer) api(`/api/portal/cases/${cid}/progress`).then(p => {
+  $('stageBox').classList.remove('d-none');
+  $('stepper').innerHTML = p.stages.map(s => `<div class="st ${s.state}"><div class="dot">${s.state === 'completed' ? '<i class="bi bi-check-lg"></i>' : ''}</div><b>${esc(s.name)}</b><small>${s.state === 'completed' ? dateFmt(s.date) : s.state === 'current' ? 'Current' : 'Upcoming'}</small></div>`).join('');
+  const last = p.updates[0];
+  $('stageNote').textContent = last ? `Latest update ${dateFmt(last.update_date)}: ${last.description}` + (p.next_action ? ` Next: ${p.next_action}${p.next_action_date ? ' by ' + dateFmt(p.next_action_date) : ''}.` : '') + (p.outcome ? ` Final outcome: ${p.outcome}.` : '') : 'Your lawyer has not posted a progress update yet.';
+}).catch(() => {});
+</script></body></html>

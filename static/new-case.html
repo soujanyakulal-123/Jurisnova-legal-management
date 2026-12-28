@@ -1,0 +1,248 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Create New Case</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="/static/vendor/bootstrap.min.css" rel="stylesheet">
+<link href="/static/vendor/bootstrap-icons.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+.sec{background:#fff;border:1px solid #E6DFE6;border-radius:12px;padding:18px;margin-bottom:16px}
+.sec h2{font-size:18px;font-weight:600;color:#3E263F;margin:0 0 12px;display:flex;align-items:center;gap:8px}.sec h2 i{color:#B49A65}
+.auto{background:#F7F5F0;border-radius:8px;padding:10px 12px;font-size:14px;color:#29272B;min-height:42px}
+.auto b{color:#3E263F}[data-bs-theme=dark] .sec{background:#2E1E30;border-color:#43304A}[data-bs-theme=dark] .auto{background:#241526;color:#EDE7EC}
+.bar{position:sticky;bottom:0;background:#F7F5F0;border-top:1px solid #E6DFE6;padding:12px 0;margin-top:8px;z-index:5}
+[data-bs-theme=dark] .bar{background:#1A101B;border-color:#43304A}
+</style></head><body>
+<main class="main">
+  <nav class="small text-secondary mb-1"><a href="/static/cases.html" class="text-decoration-none">Case Management</a> / Create New Case</nav>
+  <h1 class="fw-bold mb-1">Create New Case</h1>
+  <p class="text-secondary small mb-3">The Case ID is generated automatically. Fields marked * are required to save a case. A draft only needs a title and a client.</p>
+  <div class="alert alert-warning d-none" id="issues" role="alert"></div>
+
+  <form id="f" novalidate>
+  <div class="sec"><h2><i class="bi bi-briefcase"></i>Basic case details</h2><div class="row g-2">
+    <div class="col-md-8"><label class="form-label" for="title">Case title *</label><input id="title" class="form-control" maxlength="150" placeholder="e.g. Property Dispute - Sy. No. 45, Yelahanka"></div>
+    <div class="col-md-4"><label class="form-label">Case ID</label><div class="auto">Generated when you save</div></div>
+    <div class="col-md-4"><label class="form-label" for="official_no">Case number (court's own)</label><input id="official_no" class="form-control" maxlength="60" placeholder="e.g. O.S. 1234/2024"></div>
+    <div class="col-md-4"><label class="form-label" for="category">Case type *</label><select id="category" class="form-select"></select></div>
+    <div class="col-md-4"><label class="form-label" for="case_type">Case category</label><select id="case_type" class="form-select"></select></div>
+    <div class="col-md-6"><label class="form-label" for="legal_act">Legal Act / Section</label><input id="legal_act" class="form-control" maxlength="200" placeholder="e.g. Section 138, Negotiable Instruments Act"></div>
+    <div class="col-md-2"><label class="form-label" for="filing_date">Filing date *</label><input id="filing_date" type="date" class="form-control"></div>
+    <div class="col-md-2"><label class="form-label" for="status">Case status</label>
+      <select id="status" class="form-select"><option>Draft</option><option selected>Filed</option><option>Pending</option><option>In Progress</option><option>Adjourned</option><option>Disposed</option><option>Closed</option></select></div>
+    <div class="col-md-2"><label class="form-label" for="confidentiality">Confidentiality</label>
+      <select id="confidentiality" class="form-select"><option>Public</option><option selected>Restricted</option><option>Confidential</option></select></div>
+    <div class="col-12"><label class="form-label" for="description">Case description</label><textarea id="description" class="form-control" rows="3" maxlength="5000"></textarea></div>
+  </div></div>
+
+  <div class="sec"><h2><i class="bi bi-people"></i>Client and parties</h2><div class="row g-2">
+    <div class="col-md-6"><label class="form-label" for="client_id">Client *</label><select id="client_id" class="form-select"></select>
+      <div class="small mt-1"><a href="/static/clients.html" class="text-decoration-none">Client not listed? Add a new client</a></div></div>
+    <div class="col-md-3"><label class="form-label">Client ID</label><div class="auto" id="cCode">-</div></div>
+    <div class="col-md-3"><label class="form-label">Assigned lawyer</label><div class="auto" id="lawyer">-</div></div>
+    <div class="col-12"><div class="auto" id="cInfo">Select a client to see their details.</div></div>
+    <div class="col-12"><label class="form-label d-block">Our client is the</label>
+      <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="role" id="rP" value="plaintiff" checked><label class="form-check-label" for="rP">Plaintiff / Petitioner</label></div>
+      <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="role" id="rD" value="defendant"><label class="form-check-label" for="rD">Defendant / Respondent</label></div></div>
+    <div class="col-md-6"><label class="form-label" for="plaintiff">Plaintiff name</label><input id="plaintiff" class="form-control" maxlength="150"></div>
+    <div class="col-md-6"><label class="form-label" for="defendant">Defendant name</label><input id="defendant" class="form-control" maxlength="150"></div>
+    <div class="col-md-4"><label class="form-label" for="opp_phone">Opposite party contact number</label><input id="opp_phone" class="form-control" maxlength="20"></div>
+    <div class="col-md-4"><label class="form-label" for="opp_advocate">Opposite party advocate</label><input id="opp_advocate" class="form-control" maxlength="150"></div>
+    <div class="col-md-4"><label class="form-label" for="opp_address">Opposite party address</label><input id="opp_address" class="form-control" maxlength="300"></div>
+    <div class="col-12"><div class="alert alert-warning py-2 small d-none mb-0" id="conflictBox" role="alert"></div></div>
+  </div></div>
+
+  <div class="sec"><h2><i class="bi bi-bank"></i>Court details</h2><div class="row g-2">
+    <div class="col-md-6"><label class="form-label" for="court_id">Court name *</label><select id="court_id" class="form-select"></select></div>
+    <div class="col-md-2"><label class="form-label">Court ID</label><div class="auto" id="kCode">-</div></div>
+    <div class="col-md-4"><label class="form-label">Court type</label><div class="auto" id="kType">-</div></div>
+    <div class="col-md-4"><label class="form-label">State</label><div class="auto" id="kState">-</div></div>
+    <div class="col-md-4"><label class="form-label">District</label><div class="auto" id="kDist">-</div></div>
+    <div class="col-md-4"><label class="form-label">City</label><div class="auto" id="kCity">-</div></div>
+    <div class="col-12"><label class="form-label">Complete address</label><div class="auto" id="kAddr">-</div></div>
+    <div class="col-md-6"><label class="form-label" for="judge">Judge name</label><input id="judge" class="form-control" maxlength="100"></div>
+    <div class="col-md-6"><label class="form-label" for="court_room">Courtroom number</label><input id="court_room" class="form-control" maxlength="40"></div>
+  </div></div>
+
+  <div class="sec"><h2><i class="bi bi-calendar-event"></i>Hearing and schedule</h2><div class="row g-2">
+    <div class="col-md-3"><label class="form-label" for="h1">First hearing date</label><input id="h1" type="date" class="form-control"></div>
+    <div class="col-md-3"><label class="form-label" for="h2">Next hearing date</label><input id="h2" type="date" class="form-control"></div>
+    <div class="col-md-2"><label class="form-label" for="ht">Hearing time</label><input id="ht" type="time" class="form-control" value="10:30"></div>
+    <div class="col-md-4"><label class="form-label" for="hp">Hearing purpose</label>
+      <select id="hp" class="form-select"><option>Initial Hearing</option><option>Evidence</option><option>Arguments</option><option>Cross Examination</option><option>Judgment</option><option>Other</option></select></div>
+    <div class="col-md-3"><label class="form-label" for="dl">Case deadline</label><input id="dl" type="date" class="form-control"></div>
+    <div class="col-md-5"><label class="form-label" for="dlt">Deadline description</label><input id="dlt" class="form-control" maxlength="150" placeholder="e.g. File the written statement"></div>
+    <div class="col-md-4"><label class="form-label" for="rmind">Remind me about this case</label><select id="rmind" class="form-select"><option value="">Use my default (Profile)</option><option value="60">1 hour before</option><option value="180">3 hours before</option><option value="1440">1 day before</option><option value="2880">2 days before</option><option value="4320">3 days before</option><option value="10080">1 week before</option><option value="0">Do not remind me</option></select>
+      <div class="form-check mt-2"><input class="form-check-input" type="checkbox" id="rmcl" checked><label class="form-check-label" for="rmcl">Also remind the client</label></div></div>
+    <div class="col-12 small text-secondary">Hearings appear in the calendar and on the Hearings page. A date in the past is saved as a completed hearing. The reminder setting applies to this case's hearings and deadlines; your usual times are in Profile.</div>
+  </div></div>
+
+  <div class="sec"><h2><i class="bi bi-cash-coin"></i>Financial details</h2><div class="row g-2">
+    <div class="col-md-3"><label class="form-label" for="fee">Total lawyer fee (&#8377;)</label><input id="fee" type="number" min="0" step="0.01" class="form-control"></div>
+    <div class="col-md-3"><label class="form-label" for="cfee">Court fee (&#8377;)</label><input id="cfee" type="number" min="0" step="0.01" class="form-control"></div>
+    <div class="col-md-2"><label class="form-label" for="paid">Amount paid (&#8377;)</label><input id="paid" type="number" min="0" step="0.01" class="form-control"></div>
+    <div class="col-md-2"><label class="form-label">Remaining amount</label><div class="auto" id="remain">&#8377;0.00</div></div>
+    <div class="col-md-2"><label class="form-label">Payment status</label><div class="auto" id="pstat">Unpaid</div></div>
+    <div class="col-12 small text-secondary">The lawyer fee is added to Payments (with the amount paid recorded), and the court fee is added to Expenses.</div>
+  </div></div>
+
+  <div class="sec"><h2><i class="bi bi-folder2-open"></i>Documents and notes</h2><div class="row g-2">
+    <div class="col-md-4"><label class="form-label" for="petition">Petition document (PDF, DOC, DOCX)</label><input id="petition" type="file" class="form-control" accept=".pdf,.doc,.docx"></div>
+    <div class="col-md-4"><label class="form-label" for="evidence">Evidence documents</label><input id="evidence" type="file" class="form-control" multiple accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"></div>
+    <div class="col-md-4"><label class="form-label" for="support">Supporting documents</label><input id="support" type="file" class="form-control" multiple accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"></div>
+    <div class="col-12 small text-secondary">Up to 10 MB each. Files are stored securely and linked to the case.</div>
+    <div class="col-12"><label class="form-label" for="notes">Notes (private)</label><textarea id="notes" class="form-control" rows="2" maxlength="5000" placeholder="Only you can see these notes."></textarea></div>
+    <div class="col-md-6"><label class="form-label">Created date</label><div class="auto">Set automatically when the case is saved</div></div>
+    <div class="col-md-6"><label class="form-label">Last updated</label><div class="auto">Set automatically on every change</div></div>
+  </div></div>
+
+  <div class="bar"><div class="d-flex flex-wrap gap-2">
+    <button type="button" class="btn btn-outline-secondary" id="bDraft"><i class="bi bi-file-earmark me-1"></i>Save as Draft</button>
+    <button type="submit" class="btn btn-navy" id="bSave"><i class="bi bi-check2-circle me-1"></i>Save Case</button>
+    <button type="button" class="btn btn-outline-secondary" id="bReset"><i class="bi bi-arrow-counterclockwise me-1"></i>Reset</button>
+    <a href="/static/cases.html" class="btn btn-outline-secondary">Cancel</a>
+  </div></div>
+  </form>
+</main>
+
+<script src="/static/vendor/bootstrap.bundle.min.js"></script>
+<script src="/static/shell.js"></script>
+<script>
+shell('new-case');
+const $ = id => document.getElementById(id);
+const AREAS = ['Civil', 'Criminal', 'Family', 'Commercial', 'Property', 'Labour', 'Consumer', 'Other'];
+const KINDS = ['Suit', 'Petition', 'Appeal', 'Complaint', 'Writ Petition', 'Revision', 'Execution Petition', 'Arbitration', 'Application', 'Other'];
+let CLIENTS = [], COURTS = [], busy = false;
+$('category').innerHTML = AREAS.map(a => `<option>${a}</option>`).join('');
+$('case_type').innerHTML = '<option value="">Select (optional)</option>' + KINDS.map(a => `<option>${a}</option>`).join('');
+$('lawyer').textContent = (me && me.name) || 'You';
+
+// ----- client and court details are fetched when selected -----
+function showClient() {
+  const c = CLIENTS.find(x => String(x.id) === $('client_id').value);
+  $('cCode').textContent = c ? c.code : '-';
+  $('cInfo').innerHTML = c ? `<b>${esc(c.name)}</b> &middot; ${esc(c.phone || 'no phone')} &middot; ${esc(c.email || 'no email')}` : 'Select a client to see their details.';
+  if (c) fillParty();
+  checkConflict();
+}
+function fillParty() {                                // the client's name goes into the plaintiff or defendant box, whichever side they are on
+  const c = CLIENTS.find(x => String(x.id) === $('client_id').value); if (!c) return;
+  const mine = document.querySelector('[name=role]:checked').value === 'plaintiff' ? 'plaintiff' : 'defendant';
+  const other = mine === 'plaintiff' ? 'defendant' : 'plaintiff';
+  $(mine).value = c.name; if ($(other).value === c.name) $(other).value = '';
+}
+function showCourt() {
+  const c = COURTS.find(x => String(x.id) === $('court_id').value);
+  const set = (id, v) => $(id).textContent = v || '-';
+  set('kCode', c && c.code); set('kType', c && c.court_type); set('kState', c && c.state); set('kDist', c && c.district); set('kCity', c && c.city); set('kAddr', c && c.address);
+  if (c) { if (!$('judge').value) $('judge').value = c.judge || ''; if (!$('court_room').value) $('court_room').value = c.room || ''; }
+}
+$('client_id').onchange = showClient; $('court_id').onchange = showCourt;
+document.querySelectorAll('[name=role]').forEach(r => r.onchange = fillParty);
+
+// ----- conflict of interest (advisory) -----
+let ct;
+function checkConflict() {
+  clearTimeout(ct);
+  ct = setTimeout(async () => {
+    const party = (document.querySelector('[name=role]:checked').value === 'plaintiff' ? $('defendant') : $('plaintiff')).value.trim();
+    try {
+      const r = await api(`/api/conflicts/check?party=${encodeURIComponent(party)}&client_id=${$('client_id').value || 0}`);
+      $('conflictBox').classList.toggle('d-none', !r.conflicts.length);
+      $('conflictBox').innerHTML = r.conflicts.length ? '<b><i class="bi bi-exclamation-triangle me-1"></i>Possible conflict of interest</b><ul class="mb-0 mt-1">' + r.conflicts.map(c => `<li>${esc(c.message)}</li>`).join('') + '</ul>' : '';
+    } catch (e) { /* advisory only */ }
+  }, 350);
+}
+['plaintiff', 'defendant'].forEach(id => $(id).addEventListener('input', checkConflict));
+
+// ----- fees -----
+function money2() {
+  const fee = +$('fee').value || 0, paid = +$('paid').value || 0;
+  $('remain').textContent = money(Math.max(fee - paid, 0));
+  $('pstat').textContent = !paid ? 'Unpaid' : (fee > 0 && paid >= fee) ? 'Paid' : 'Partially Paid';
+}
+['fee', 'paid'].forEach(id => $(id).addEventListener('input', money2));
+
+// ----- saving -----
+function payload(status) {
+  return { title: $('title').value.trim(), category: $('category').value, case_type: $('case_type').value, description: $('description').value.trim(),
+    legal_act: $('legal_act').value.trim(), official_no: $('official_no').value.trim(), filing_date: $('filing_date').value || null, status,
+    confidentiality: $('confidentiality').value, client_id: +$('client_id').value, plaintiff: $('plaintiff').value.trim(), defendant: $('defendant').value.trim(),
+    opp_phone: $('opp_phone').value.trim(), opp_address: $('opp_address').value.trim(), opp_advocate: $('opp_advocate').value.trim(),
+    court_id: $('court_id').value ? +$('court_id').value : null, judge: $('judge').value.trim(), court_room: $('court_room').value.trim(), notes: $('notes').value.trim(),
+    remind_minutes: $('rmind').value === '' ? null : +$('rmind').value, remind_client: $('rmcl').checked };
+}
+function problems(draft) {
+  const p = [];
+  if ($('title').value.trim().length < 3) p.push('Enter the case title (at least 3 characters).');
+  if (!$('client_id').value) p.push('Select the client.');
+  if (!draft) {
+    if (!$('court_id').value) p.push('Select the court.');
+    if (!$('filing_date').value) p.push('Enter the filing date.');
+    if ((+$('paid').value || 0) > (+$('fee').value || 0)) p.push('The amount paid cannot be more than the total lawyer fee.');
+    for (const id of ['petition', 'evidence', 'support']) for (const f of $(id).files) if (f.size > 10 * 1024 * 1024) p.push(`${f.name} is larger than 10 MB.`);
+  }
+  return p;
+}
+async function post(url, body) { return api(url, 'POST', body); }
+async function upload(caseId, file, category) {
+  const fd = new FormData(); fd.append('case_id', caseId); fd.append('category', category); fd.append('file', file);
+  const r = await fetch('/api/documents', { method: 'POST', body: fd, headers: { Authorization: 'Bearer ' + me.access_token } });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(typeof d.detail === 'string' ? d.detail : 'upload failed');
+}
+async function save(draft) {
+  if (busy) return;
+  const p = problems(draft), box = $('issues');
+  if (p.length) { box.className = 'alert alert-danger'; box.innerHTML = '<b>Please fix:</b><ul class="mb-0">' + p.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>'; box.scrollIntoView({ behavior: 'smooth' }); return; }
+  box.className = 'alert alert-warning d-none';
+  busy = true; $('bSave').disabled = $('bDraft').disabled = true;
+  const body = payload(draft ? 'Draft' : $('status').value);
+  try {
+    let r;
+    try { r = await post('/api/cases', body); }
+    catch (err) {                                          // possible conflict of interest: the lawyer decides
+      if (!String(err.message).startsWith('Warning:') || !confirm(err.message.replace('Warning: ', ''))) throw err;
+      r = await post('/api/cases', { ...body, force: true });
+    }
+    const left = [];                                       // anything that could not be added after the case was created
+    if (!draft) {
+      const at = d => `${d}T${$('ht').value || '10:30'}`;
+      const hearing = async (d, past) => {
+        const b = { case_id: r.id, hearing_at: at(d), purpose: $('hp').value, status: past ? 'Completed' : 'Scheduled' };
+        try { await post('/api/hearings', b); }
+        catch (e) { if (String(e.message).startsWith('Warning:') && confirm(e.message.replace('Warning: ', '') + '\n\nAdd this hearing anyway?')) await post('/api/hearings', { ...b, force: true }); else throw e; }
+      };
+      const steps = [];
+      const now = new Date();
+      if ($('h1').value) steps.push(['First hearing', () => hearing($('h1').value, new Date(at($('h1').value)) < now)]);
+      if ($('h2').value && $('h2').value !== $('h1').value) steps.push(['Next hearing', () => hearing($('h2').value, new Date(at($('h2').value)) < now)]);
+      if ($('dl').value) steps.push(['Deadline', () => post('/api/deadlines', { case_id: r.id, title: $('dlt').value.trim() || 'Case deadline', due_date: $('dl').value })]);
+      if ((+$('fee').value || 0) > 0) steps.push(['Lawyer fee', async () => {
+        const pay = await post('/api/payments', { case_id: r.id, kind: 'Case fee', amount: +$('fee').value, description: 'Lawyer fee' });
+        if ((+$('paid').value || 0) > 0) await post(`/api/payments/${pay.id}/paid`, { amount: +$('paid').value });
+      }]);
+      if ((+$('cfee').value || 0) > 0) steps.push(['Court fee', () => post('/api/expenses', { case_id: r.id, category: 'Court fees', description: 'Court fee', amount: +$('cfee').value, expense_date: new Date().toLocaleDateString('en-CA'), status: 'Paid' })]);
+      for (const [id, cat] of [['petition', 'Petition'], ['evidence', 'Evidence'], ['support', 'Supporting Documents']])
+        for (const f of $(id).files) steps.push([f.name, () => upload(r.id, f, cat)]);
+      for (const [name, run] of steps) { try { await run(); } catch (e) { left.push(`${name}: ${e.message}`); } }
+    }
+    if (!left.length) { toast(`${draft ? 'Draft saved' : 'Case saved'}: ${r.case_no}`); setTimeout(() => location = '/static/workspace.html?id=' + r.id, 700); return; }
+    box.className = 'alert alert-warning';
+    box.innerHTML = `<b>Case ${esc(r.case_no)} was saved, but some items could not be added:</b><ul class="mb-2">${left.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+      <a class="btn btn-navy btn-sm" href="/static/workspace.html?id=${r.id}">Open the case</a> You can add these from the case page.`;
+    box.scrollIntoView({ behavior: 'smooth' });
+  } catch (err) {
+    if (!String(err.message).startsWith('Warning:')) toast(err.message, 'danger');
+  } finally { busy = false; $('bSave').disabled = $('bDraft').disabled = false; }
+}
+$('f').onsubmit = e => { e.preventDefault(); save($('status').value === 'Draft'); };
+$('bDraft').onclick = () => save(true);
+$('bReset').onclick = () => { if (confirm('Clear everything you have entered?')) { $('f').reset(); money2(); showClient(); showCourt(); $('issues').className = 'alert alert-warning d-none'; } };
+
+(async () => {
+  [CLIENTS, COURTS] = await Promise.all([api('/api/clients').catch(() => []), api('/api/courts').catch(() => [])]);
+  COURTS = COURTS.filter(c => c.active);
+  $('client_id').innerHTML = '<option value="">Select a client</option>' + CLIENTS.map(c => `<option value="${c.id}">${esc(c.name)} · ${esc(c.phone || c.email || 'no contact')} · ${esc(c.code)}</option>`).join('');
+  $('court_id').innerHTML = '<option value="">Select a court</option>' + COURTS.map(c => `<option value="${c.id}">${esc(c.name)} (${esc(c.court_type)})</option>`).join('');
+  const pre = new URLSearchParams(location.search).get('client'); if (pre) { $('client_id').value = pre; showClient(); }
+})();
+</script></body></html>

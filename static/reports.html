@@ -1,0 +1,165 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Reports</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="/static/vendor/bootstrap.min.css" rel="stylesheet">
+<link href="/static/vendor/bootstrap-icons.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="/static/vendor/chart.umd.min.js"></script>
+<style>
+.stat{border:1px solid #E6DFE6;border-radius:12px;padding:16px;background:#fff;height:100%}.stat small{color:#6E6272}.stat h3{font-weight:700;margin:4px 0 0}
+.cbox{border:1px solid #E6DFE6;border-radius:12px;background:#fff;padding:16px;height:100%}.cbox h6{font-weight:600}.cwrap{height:270px;position:relative}
+@media print{.side,.bell,.gs,.noprint{display:none!important}.main{margin:0!important;padding:0!important}.cbox,.stat{break-inside:avoid}}
+</style></head><body>
+<main class="main">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div><h1 class="fw-bold m-0">Reports &amp; Analytics</h1><div class="text-secondary" id="stamp"></div></div>
+    <div class="noprint">
+      <div class="btn-group me-2">
+        <button class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown"><i class="bi bi-download me-1"></i>Download</button>
+        <ul class="dropdown-menu">
+          <li><h6 class="dropdown-header">Excel</h6></li>
+          <li><a class="dropdown-item" href="#" data-rep="clients" data-fmt="xlsx">Clients</a></li>
+          <li><a class="dropdown-item" href="#" data-rep="cases" data-fmt="xlsx">Cases</a></li>
+          <li><a class="dropdown-item" href="#" data-rep="appointments" data-fmt="xlsx">Appointments</a></li>
+          <li><a class="dropdown-item" href="#" data-rep="payments" data-fmt="xlsx">Payments</a></li>
+          <li><a class="dropdown-item" href="#" data-rep="courts" data-fmt="xlsx">Courts</a></li>
+          <li><a class="dropdown-item" href="#" data-rep="workload" data-fmt="xlsx">Workload</a></li>
+          <li><a class="dropdown-item" href="#" data-rep="durations" data-fmt="xlsx">Case duration</a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li><h6 class="dropdown-header">CSV</h6></li>
+          <li><a class="dropdown-item" href="#" data-rep="clients">Clients</a></li>
+          <li><a class="dropdown-item" href="#" data-rep="cases">Cases</a></li>
+          <li><a class="dropdown-item" href="#" data-rep="appointments">Appointments</a></li>
+          <li><a class="dropdown-item" href="#" data-rep="payments">Payments</a></li>
+          <li><a class="dropdown-item" href="#" data-rep="courts">Courts</a></li>
+          <li><a class="dropdown-item" href="#" data-rep="workload">Workload</a></li>
+          <li><a class="dropdown-item" href="#" data-rep="durations">Case duration</a></li>
+        </ul></div>
+      <button class="btn btn-navy" onclick="window.print()"><i class="bi bi-printer me-1"></i>Print / Save PDF</button>
+    </div>
+  </div>
+  <div class="row g-3 mb-4" id="cards"></div>
+  <div class="row g-3">
+    <div class="col-lg-4"><div class="cbox"><h6>Cases by status</h6><div class="cwrap"><canvas id="c1"></canvas></div></div></div>
+    <div class="col-lg-4"><div class="cbox"><h6>Cases by category</h6><div class="cwrap"><canvas id="c2"></canvas></div></div></div>
+    <div class="col-lg-4"><div class="cbox"><h6>Tasks: completed vs pending</h6><div class="cwrap"><canvas id="c3"></canvas></div></div></div>
+    <div class="col-lg-6"><div class="cbox"><h6>Monthly appointments</h6><div class="cwrap"><canvas id="c4"></canvas></div></div></div>
+    <div class="col-lg-6"><div class="cbox"><h6>Monthly fee collection</h6><div class="cwrap"><canvas id="c5"></canvas></div></div></div>
+    <div class="col-lg-6"><div class="cbox"><h6>Cases by court</h6><div class="cwrap" id="c6wrap"><canvas id="c6"></canvas></div></div></div>
+    <div class="col-lg-6"><div class="cbox"><h6>Courts: cases and upcoming hearings</h6><div id="ctab" style="max-height:310px;overflow:auto"></div></div></div>
+  </div>
+  <h2 class="mt-4 mb-3">Workload</h2>
+  <div class="row g-3 mb-3" id="wcards"></div>
+  <div class="row g-3">
+    <div class="col-lg-8"><div class="cbox"><h6>Next 4 weeks: hearings, tasks and meetings</h6><div class="cwrap"><canvas id="c7"></canvas></div></div></div>
+    <div class="col-lg-4"><div class="cbox"><h6>Open cases by client</h6><div id="wclients" style="max-height:310px;overflow:auto"></div></div></div>
+  </div>
+  <h2 class="mt-4 mb-1">Case duration</h2>
+  <p class="text-secondary small mb-3">How long your cases take from the day they start (date filed in court) to the day they end. Only finished cases (Closed or Disposed) are counted in the averages.</p>
+  <div class="row g-3 mb-3" id="dcards"></div>
+  <div class="row g-3" id="dcharts">
+    <div class="col-lg-6"><div class="cbox"><h6>Average time to finish, by case category (years)</h6><div class="cwrap"><canvas id="c8"></canvas></div></div></div>
+    <div class="col-lg-6"><div class="cbox"><h6>Average time to finish, by type of court (years)</h6><div class="cwrap"><canvas id="c9"></canvas></div></div></div>
+    <div class="col-lg-4"><div class="cbox"><h6>Outcomes of finished cases</h6><div class="cwrap"><canvas id="c10"></canvas></div></div></div>
+    <div class="col-lg-8"><div class="cbox"><h6>Longest-running open cases</h6><div id="dlong" style="max-height:310px;overflow:auto"></div></div></div>
+  </div>
+</main>
+<script src="/static/vendor/bootstrap.bundle.min.js"></script>
+<script src="/static/shell.js"></script>
+<script>
+shell('reports');
+const $ = id => document.getElementById(id);
+const NAVY = '#3E263F', GOLD = '#B49A65', PAL = ['#3E263F', '#B49A65', '#88758A', '#A895AB', '#2a9d8f', '#e76f51', '#7A5C80', '#adb5bd'];
+const charts = {};
+function mk(id, cfg) {
+  if (charts[id]) charts[id].destroy();
+  cfg.options = Object.assign({ responsive: true, maintainAspectRatio: false }, cfg.options || {});
+  charts[id] = new Chart($(id), cfg);
+}
+
+async function load() {
+  let d; try { d = await api('/api/reports'); } catch (e) { return toast(e.message, 'danger'); }
+  const t = d.totals, m = d.money;
+  $('stamp').textContent = 'Generated ' + new Date().toLocaleString();
+  $('cards').innerHTML = [['Total clients', t.clients], ['Active cases', t.active], ['Closed cases', t.closed],
+    ['Upcoming hearings', `${t.hearings_7} in 7 days · ${t.hearings_30} in 30 days`],
+    ['Collected (all time)', money(m.collected)], ['Outstanding', money(m.outstanding)],
+    ['Overdue', money(m.overdue)], ['Win rate', t.win_rate + '%']]
+    .map(([a, b], i) => `<div class="col-6 col-lg-3"><div class="stat"><small>${a}</small>
+      <h3 class="${i === 6 && m.overdue ? 'text-danger' : ''}" style="${String(b).length > 14 ? 'font-size:1.05rem' : ''}">${esc(b)}</h3></div></div>`).join('');
+
+  const st = Object.keys(d.by_status);
+  mk('c1', { type: 'doughnut', data: { labels: st.length ? st : ['No cases'], datasets: [{ data: st.length ? st.map(k => d.by_status[k]) : [1], backgroundColor: st.length ? PAL : ['#E6DFE6'] }] },
+    options: { plugins: { legend: { position: 'bottom' } } } });
+  const ct = Object.keys(d.by_category);
+  mk('c2', { type: 'bar', data: { labels: ct, datasets: [{ label: 'Cases', data: ct.map(k => d.by_category[k]), backgroundColor: NAVY }] },
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } } });
+  const noTasks = d.tasks.done + d.tasks.pending === 0;
+  mk('c3', { type: 'doughnut', data: { labels: noTasks ? ['No tasks yet'] : ['Completed', 'Pending'],
+      datasets: [{ data: noTasks ? [1] : [d.tasks.done, d.tasks.pending], backgroundColor: noTasks ? ['#E6DFE6'] : ['#2a9d8f', GOLD] }] },
+    options: { plugins: { legend: { position: 'bottom' } } } });
+  const A = d.appointments;
+  mk('c4', { type: 'bar', data: { labels: d.labels, datasets: [
+      { label: 'Meetings', data: A.meeting, backgroundColor: NAVY }, { label: 'Hearings', data: A.hearing, backgroundColor: GOLD },
+      { label: 'Deadlines', data: A.deadline, backgroundColor: '#88758A' }] },
+    options: { scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } } }, plugins: { legend: { position: 'bottom' } } } });
+  mk('c5', { type: 'bar', data: { labels: d.labels, datasets: [{ label: 'Collected', data: d.fees, backgroundColor: GOLD }] },
+    options: { plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => money(c.parsed.y) } } },
+               scales: { y: { beginAtZero: true, ticks: { callback: v => '₹' + Number(v).toLocaleString('en-IN') } } } } });
+
+  const bc = d.by_court;
+  $('c6wrap').style.height = Math.max(270, bc.length * 34 + 60) + 'px';
+  mk('c6', { type: 'bar', data: { labels: bc.length ? bc.map(x => x.name) : ['No courts yet'],
+      datasets: [{ label: 'Cases', data: bc.length ? bc.map(x => x.cases) : [0], backgroundColor: NAVY }] },
+    options: { indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { precision: 0 } } } } });
+  $('ctab').innerHTML = bc.length
+    ? `<table class="table table-sm mb-0"><thead><tr><th>Court</th><th>City</th><th class="text-end">Cases</th><th class="text-end">Hearings</th></tr></thead><tbody>
+       ${bc.map(x => `<tr><td>${esc(x.name)}</td><td>${esc(x.city) || '-'}</td><td class="text-end">${x.cases}</td><td class="text-end">${x.hearings}</td></tr>`).join('')}</tbody></table>`
+      + (d.no_court ? `<div class="small text-secondary mt-2">${d.no_court} case(s) have no court selected.</div>` : '')
+    : '<div class="text-secondary">Add courts on the Courts page and assign them to your cases.</div>';
+}
+document.querySelectorAll('[data-rep]').forEach(a => a.onclick = e => {
+  e.preventDefault(); const f = a.dataset.fmt || 'csv';
+  getFile(`/api/reports/export?report=${a.dataset.rep}&fmt=${f}`, `${a.dataset.rep}-report.${f}`);
+});
+
+async function loadWorkload() {
+  let w; try { w = await api('/api/reports/workload'); } catch (e) { return toast(e.message, 'danger'); }
+  const lv = { Light: 'text-success', Moderate: 'text-warning', Heavy: 'text-danger' }[w.level];
+  $('wcards').innerHTML = [['Open cases', w.open_cases, ''], ['Open tasks', w.open_tasks, ''],
+    ['Overdue tasks', w.overdue_tasks, w.overdue_tasks ? 'text-danger' : ''],
+    ['Next 7 days', `${w.next7} items`, ''], ['Workload level', w.level, lv]]
+    .map(([a, b, c]) => `<div class="col-6 col-lg"><div class="stat"><small>${a}</small><h3 class="${c}">${esc(b)}</h3></div></div>`).join('');
+  mk('c7', { type: 'bar', data: { labels: w.weeks, datasets: [
+      { label: 'Hearings', data: w.hearings, backgroundColor: '#3E263F' },
+      { label: 'Tasks due', data: w.tasks, backgroundColor: '#B49A65' },
+      { label: 'Meetings', data: w.meetings, backgroundColor: '#88758A' }] },
+    options: { scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } } }, plugins: { legend: { position: 'bottom' } } } });
+  $('wclients').innerHTML = w.clients.length
+    ? `<table class="table table-sm mb-0"><tbody>${w.clients.map(c => `<tr><td>${esc(c.name)}</td><td class="text-end fw-semibold">${c.cases}</td></tr>`).join('')}</tbody></table>`
+    : '<div class="text-secondary">No open cases.</div>';
+}
+async function loadDurations() {
+  let d; try { d = await api('/api/reports/durations'); } catch (e) { return toast(e.message, 'danger'); }
+  const card = (a, b, sub) => `<div class="col-6 col-lg-2"><div class="stat"><small>${a}</small><h3>${esc(b)}</h3>${sub ? `<div class="small text-secondary">${esc(sub)}</div>` : ''}</div></div>`;
+  $('dcards').innerHTML = d.closed
+    ? card('Finished cases', d.closed, d.open + ' still open') + card('Average time', d.avg_text) + card('Typical (median)', d.median_text)
+      + card('Shortest', d.shortest.text, d.shortest.case_no) + card('Longest', d.longest.text, d.longest.case_no)
+      + card('Win rate', d.win_rate === null ? '-' : d.win_rate + '%', `${d.won} won, ${d.lost} lost`)
+    : '<div class="col-12"><div class="text-secondary">No finished cases yet. Close a case with its end date to see how long cases take.</div></div>';
+  const years = a => a.map(g => +(g.avg_days / 365).toFixed(2));
+  const bar = (id, list) => mk(id, { type: 'bar', data: { labels: list.map(g => g.name), datasets: [{ label: 'Years', data: years(list), backgroundColor: '#3E263F' }] },
+    options: { indexAxis: 'y', plugins: { legend: { display: false }, tooltip: { callbacks: {
+      label: c => ` ${list[c.dataIndex].avg_text} (${list[c.dataIndex].count} case${list[c.dataIndex].count === 1 ? '' : 's'})` } } },
+      scales: { x: { beginAtZero: true, title: { display: true, text: 'Years' } } } } });
+  bar('c8', d.by_category); bar('c9', d.by_court_type);
+  mk('c10', { type: 'doughnut', data: { labels: ['Won', 'Lost', 'Not recorded'], datasets: [{ data: [d.won, d.lost, d.unrecorded], backgroundColor: ['#2A9D8F', '#E76F51', '#88758A'] }] },
+    options: { plugins: { legend: { position: 'bottom' } } } });
+  $('dlong').innerHTML = d.longest_running.length
+    ? `<table class="table table-sm mb-0"><thead><tr><th>Case</th><th>Status</th><th>Running for</th></tr></thead><tbody>${d.longest_running.map(c =>
+        `<tr><td><div class="fw-medium">${esc(c.case_no)}</div><div class="small text-secondary">${esc(c.title)}</div></td><td>${esc(c.status)}</td><td>${esc(c.text)}</td></tr>`).join('')}</tbody></table>`
+    : '<div class="text-secondary">No open cases.</div>';
+}
+load();
+loadWorkload();
+loadDurations();
+</script></body></html>

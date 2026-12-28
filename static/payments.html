@@ -1,0 +1,305 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Payments & Expenses</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="/static/vendor/bootstrap.min.css" rel="stylesheet">
+<link href="/static/vendor/bootstrap-icons.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="/static/vendor/chart.umd.min.js"></script>
+<style>
+.stat{border:1px solid #E6DFE6;border-radius:12px;padding:12px 14px;background:#fff;height:100%}
+.stat small{color:#6E6272}.stat h4{font-weight:700;margin:4px 0 0;color:#3E263F;font-size:1.25rem}
+.cbox{background:#fff;border:1px solid #E6DFE6;border-radius:12px;padding:14px}
+.cbox h6{font-size:16px;font-weight:600;color:#3E263F;margin-bottom:8px}
+.cwrap{position:relative;height:240px}
+.claim{background:#FFF4D6;color:#5b4300}
+.tabs-pill .nav-link{color:#3E263F;border-radius:20px;padding:6px 16px}
+.tabs-pill .nav-link.active{background:#3E263F;color:#fff}
+.tabs-pill .badge{font-weight:500}
+[data-bs-theme=dark] .stat,[data-bs-theme=dark] .cbox{background:#2E1E30;border-color:#43304A}
+[data-bs-theme=dark] .stat h4,[data-bs-theme=dark] .cbox h6{color:#fff}
+[data-bs-theme=dark] .tabs-pill .nav-link{color:#fff}
+[data-bs-theme=dark] .tabs-pill .nav-link.active{background:#C9A24B;color:#1b1b1b}
+[data-bs-theme=dark] .claim{background:#4b3d12;color:#fbe7a3}
+</style>
+</head><body>
+<main class="main">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="fw-bold m-0">Payments &amp; Expenses</h1>
+    <div class="d-flex flex-wrap gap-2">
+      <div class="btn-group">
+        <button class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown"><i class="bi bi-download me-1"></i>Download expenses</button>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li><a class="dropdown-item" href="#" data-fmt="xlsx">Excel (.xlsx)</a></li>
+          <li><a class="dropdown-item" href="#" data-fmt="csv">CSV</a></li>
+        </ul>
+      </div>
+      <button class="btn btn-outline-secondary" id="addExpBtn"><i class="bi bi-receipt me-2"></i>Add Expense</button>
+      <button class="btn btn-navy" id="addFeeBtn"><i class="bi bi-plus-lg me-2"></i>Add Fee</button>
+    </div>
+  </div>
+
+  <div class="row g-2 mb-3" id="cards"></div>
+
+  <ul class="nav nav-pills tabs-pill gap-1 mb-3" id="tabs">
+    <li class="nav-item"><a class="nav-link active" href="#" data-tab="all">All <span class="badge text-bg-light ms-1" id="nAll">0</span></a></li>
+    <li class="nav-item"><a class="nav-link" href="#" data-tab="fees">Fees received <span class="badge text-bg-light ms-1" id="nFees">0</span></a></li>
+    <li class="nav-item"><a class="nav-link" href="#" data-tab="expenses">Expenses <span class="badge text-bg-light ms-1" id="nExp">0</span></a></li>
+  </ul>
+
+  <div class="row g-2 mb-2">
+    <div class="col-md-4"><label class="form-label" for="q">Search</label><input id="q" class="form-control" placeholder="Case number, client, description"></div>
+    <div class="col-md-4"><label class="form-label" for="fcase">Case</label><select id="fcase" class="form-select"><option value="0">All cases</option></select></div>
+    <div class="col-md-4"><label class="form-label" for="fst">Status</label>
+      <select id="fst" class="form-select"><option value="">Any status</option><option value="paid">Paid</option><option value="pending">Pending</option><option value="partial">Partly paid</option><option value="overdue">Overdue</option></select></div>
+  </div>
+  <div class="row g-2 mb-3">
+    <div class="col-md-3"><label class="small text-secondary" for="ffrom">From</label><input id="ffrom" type="date" class="form-control"></div>
+    <div class="col-md-3"><label class="small text-secondary" for="fto">To</label><input id="fto" type="date" class="form-control"></div>
+    <div class="col-md-3"><label class="small text-secondary" for="fsize">Per page</label><select id="fsize" class="form-select"><option>10</option><option selected>20</option><option>50</option></select></div>
+    <div class="col-md-3 d-flex align-items-end"><button class="btn btn-outline-secondary w-100" id="clear" type="button">Clear filters</button></div>
+  </div>
+
+  <div class="tbl" style="overflow-x:auto"><table class="table table-hover mb-0 align-middle">
+    <thead><tr><th>Date</th><th>Type</th><th>Case / Client</th><th>Details</th><th class="text-end">Amount</th><th>Status</th><th></th></tr></thead>
+    <tbody id="rows"></tbody></table></div>
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2">
+    <span class="small text-secondary" id="info"></span>
+    <span class="small fw-semibold" id="sums"></span>
+    <div class="btn-group btn-group-sm"><button class="btn btn-outline-secondary" id="prev" type="button">Previous</button><button class="btn btn-outline-secondary" id="next" type="button">Next</button></div>
+  </div>
+
+  <div class="row g-3 mt-2" id="breakdown">
+    <div class="col-lg-6"><div class="cbox"><h6>Spending by category</h6><div class="cwrap"><canvas id="cCat"></canvas></div></div></div>
+    <div class="col-lg-6"><div class="cbox"><h6>Cases with the highest expenses</h6><div id="topCases"></div></div></div>
+  </div>
+</main>
+
+<!-- Add fee -->
+<div class="modal fade" id="m"><div class="modal-dialog"><form class="modal-content" id="f">
+  <div class="modal-header"><h5 class="modal-title">Add Fee</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body">
+    <label class="small text-secondary" for="pcase">Case</label><select id="pcase" class="form-select mb-2" required></select>
+    <label class="small text-secondary" for="pkind">Type</label>
+    <select id="pkind" class="form-select mb-2"><option>Consultation fee</option><option selected>Case fee</option><option>Other</option></select>
+    <label class="form-label" for="pdesc">Description</label><input id="pdesc" class="form-control mb-2" placeholder="Description (optional)" maxlength="200">
+    <label class="form-label" for="pamt">Amount (&#8377;) *</label><input id="pamt" type="number" min="1" step="0.01" class="form-control mb-2" placeholder="Amount" required>
+    <label class="small text-secondary" for="pdue">Due date (optional)</label><input id="pdue" type="date" class="form-control">
+  </div>
+  <div class="modal-footer"><button class="btn btn-navy">Add fee</button></div></form></div></div>
+
+<!-- Record a payment received (offline) -->
+<div class="modal fade" id="rm"><div class="modal-dialog"><form class="modal-content" id="rf">
+  <div class="modal-header"><h5 class="modal-title">Record a payment received</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body">
+    <div class="small text-secondary mb-3" id="rinfo"></div>
+    <label class="form-label" for="ramt">Amount received (&#8377;) *</label><input id="ramt" type="number" min="1" step="0.01" class="form-control" required>
+    <div class="form-text mb-3">Enter less than the balance for an installment.</div>
+    <label class="form-label" for="rmeth">How was it paid? *</label><select id="rmeth" class="form-select mb-3"><option>Cash</option><option>UPI</option><option>Bank transfer</option><option>Cheque</option><option>Demand draft</option><option>Other</option></select>
+    <label class="form-label" for="rref">Reference (optional)</label><input id="rref" class="form-control" maxlength="60" placeholder="UPI ref, cheque no., transaction id">
+  </div>
+  <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-success">Record payment</button></div></form></div></div>
+
+<!-- Add / edit expense -->
+<div class="modal fade" id="em"><div class="modal-dialog"><form class="modal-content" id="ef">
+  <div class="modal-header"><h5 class="modal-title" id="emt">Add Expense</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body"><div class="row g-2">
+    <div class="col-12"><label class="form-label" for="ecase">Case *</label><select id="ecase" class="form-select" required></select></div>
+    <div class="col-md-6"><label class="form-label" for="ecat">Category *</label><select id="ecat" class="form-select" required></select></div>
+    <div class="col-md-6"><label class="form-label" for="edate">Date *</label><input id="edate" type="date" class="form-control" required></div>
+    <div class="col-12"><label class="form-label" for="edesc">Description *</label><input id="edesc" class="form-control" required minlength="2" maxlength="200" placeholder="e.g. Court fee for filing the petition"></div>
+    <div class="col-md-6"><label class="form-label" for="eamt">Amount (&#8377;) *</label><input id="eamt" type="number" min="0.01" step="0.01" class="form-control" required></div>
+    <div class="col-md-6"><label class="form-label" for="estatus">Payment status</label><select id="estatus" class="form-select"><option>Pending</option><option>Paid</option></select></div>
+  </div></div>
+  <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-navy">Save</button></div>
+</form></div></div>
+
+<script src="/static/vendor/bootstrap.bundle.min.js"></script>
+<script src="/static/shell.js"></script>
+<script>
+shell('payments');
+const $ = id => document.getElementById(id);
+const feeModal = new bootstrap.Modal($('m')), recModal = new bootstrap.Modal($('rm')), expModal = new bootstrap.Modal($('em'));
+const CATS = ['Court fees', 'Stamp duty', 'Filing / registry', 'Travel', 'Printing & copying', 'Courier', 'Expert / witness fees', 'Other'];
+const fd = s => s ? new Date(s + 'T00:00:00').toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '-';
+const LABEL = { paid: 'Paid', pending: 'Pending', partial: 'Partly paid', overdue: 'Overdue' };
+const COLOR = { paid: 'success', pending: 'warning', partial: 'info', overdue: 'danger' };
+const WHEN = { paid: 'paid', due: 'due', added: 'added' };
+let FEES = [], EXPS = [], ESUM = { by_category: {}, by_case: [] }, TAB = 'all', PAGE = 1, SIZE = 20, VIEW = [], EDIT = 0, RECID = 0, chart = null;
+
+// ---- one list for fees and expenses ----
+function allRows() {
+  const fees = FEES.map(p => ({ type: 'fee', id: p.id, case_id: p.case_id, case_no: p.case_no, who: p.client, when: p.when || '', note: WHEN[p.when_kind] || '',
+    head: p.kind, text: p.description, amount: p.amount, state: p.overdue ? 'overdue' : p.status, raw: p }));
+  const exps = EXPS.map(x => ({ type: 'expense', id: x.id, case_id: x.case_id, case_no: x.case_no, who: x.case, when: x.date, note: '',
+    head: x.category, text: x.description, amount: x.amount, state: x.status === 'Paid' ? 'paid' : 'pending', raw: x }));
+  return fees.concat(exps);
+}
+function filtered() {
+  const q = $('q').value.trim().toLowerCase(), cs = +$('fcase').value || 0, st = $('fst').value, a = $('ffrom').value, b = $('fto').value;
+  return allRows().filter(r =>
+    (TAB === 'all' || (TAB === 'fees') === (r.type === 'fee')) && (!cs || r.case_id === cs) && (!st || r.state === st)
+    && (!q || [r.case_no, r.who, r.head, r.text, r.raw.notes || ''].join(' ').toLowerCase().includes(q))
+    && (!a || (r.when && r.when >= a)) && (!b || (r.when && r.when <= b)))
+    .sort((x, y) => (y.when || '').localeCompare(x.when || '') || y.id - x.id);
+}
+
+// ---- screen ----
+async function load() {
+  try {
+    const [p, e] = await Promise.all([api('/api/payments'), api('/api/expenses')]);
+    FEES = p.items; EXPS = e.items; ESUM = e.summary;
+    const fs = p.summary, net = fs.paid - e.summary.paid;
+    $('cards').innerHTML = [['Fees collected', money(fs.paid), ''], ['Fees pending', money(fs.pending), ''], ['Fees overdue', money(fs.overdue), fs.overdue ? 'text-danger' : ''],
+      ['Expenses', money(e.summary.total), ''], ['Expenses pending', money(e.summary.pending), ''], ['Net received', money(net), net < 0 ? 'text-danger' : 'text-success']]
+      .map(([a, b, c]) => `<div class="col-6 col-md-4 col-xl-2"><div class="stat"><small>${a}</small><h4 class="${c}">${esc(b)}</h4></div></div>`).join('');
+    $('cards').children[5].querySelector('.stat').insertAdjacentHTML('beforeend', '<div class="small text-secondary">fees collected minus expenses paid</div>');
+    $('nAll').textContent = FEES.length + EXPS.length; $('nFees').textContent = FEES.length; $('nExp').textContent = EXPS.length;
+    drawChart(); PAGE = 1; draw();
+  } catch (err) { toast(err.message, 'danger'); }
+}
+function drawChart() {
+  const cats = Object.entries(ESUM.by_category).sort((a, b) => b[1] - a[1]);
+  if (chart) chart.destroy();
+  chart = new Chart($('cCat'), { type: 'bar',
+    data: { labels: cats.map(c => c[0]), datasets: [{ label: 'Amount', data: cats.map(c => c[1]), backgroundColor: '#3E263F' }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true, ticks: { callback: v => '\u20b9' + Number(v).toLocaleString('en-IN') } } } } });
+  $('topCases').innerHTML = ESUM.by_case.length
+    ? `<table class="table table-sm mb-0"><tbody>${ESUM.by_case.map(c => `<tr><td><div class="fw-medium">${esc(c.case_no)}</div><div class="small text-secondary">${esc(c.case)}</div></td>
+        <td class="text-end fw-semibold">${esc(money(c.total))}</td></tr>`).join('')}</tbody></table>`
+    : '<div class="text-secondary">No expenses recorded yet.</div>';
+}
+function rowHtml(r) {
+  const p = r.raw, isFee = r.type === 'fee';
+  const details = isFee
+    ? `<div>${esc(p.kind)}</div>${p.description ? `<div class="small text-secondary">${esc(p.description)}</div>` : ''}
+       ${p.method && p.amount_paid > 0 ? `<div class="small text-secondary">Last: ${esc(p.method)}${p.reference ? ' · ' + esc(p.reference) : ''}</div>` : ''}
+       ${p.claim ? `<div class="small mt-1 p-1 px-2 rounded claim">Client says they paid <b>${esc(money(p.claim.amount))}</b> by ${esc(p.claim.method)}${p.claim.ref ? ' (' + esc(p.claim.ref) + ')' : ''} on ${esc(p.claim.at)}. Please confirm.</div>` : ''}`
+    : `<div>${esc(p.category)}</div><div class="small text-secondary">${esc(p.description)}</div>${p.notes ? `<div class="small text-secondary">${esc(p.notes)}</div>` : ''}`;
+  const amount = isFee
+    ? `<span class="text-success fw-semibold">+${esc(money(p.amount))}</span>${p.amount_paid > 0 && p.status !== 'paid' ? `<div class="small text-secondary">${esc(money(p.amount_paid))} received</div>` : ''}`
+    : `<span class="text-danger fw-semibold">&minus;${esc(money(p.amount))}</span>`;
+  const actions = isFee
+    ? `${p.amount_paid > 0 ? `<button class="btn btn-sm btn-outline-secondary" title="Receipt" data-a="receipt" data-id="${p.id}" data-r="${esc(p.receipt)}"><i class="bi bi-receipt"></i></button> ` : ''}
+       ${p.claim ? `<button class="btn btn-sm btn-success" data-a="confirm" data-id="${p.id}">Confirm ${esc(money(p.claim.amount))}</button> <button class="btn btn-sm btn-outline-danger" data-a="notrec" data-id="${p.id}">Not received</button> ` : ''}
+       ${p.status === 'paid' ? '' : `<button class="btn btn-sm ${p.claim ? 'btn-outline-secondary' : 'btn-success'}" data-a="record" data-id="${p.id}" data-bal="${p.balance}">Record payment</button> `}
+       ${p.amount_paid > 0 ? '' : `<button class="btn btn-sm btn-outline-danger" title="Delete" data-a="delfee" data-id="${p.id}"><i class="bi bi-trash"></i></button>`}`
+    : `<button class="btn btn-sm btn-outline-secondary" title="Edit" data-a="editexp" data-id="${p.id}"><i class="bi bi-pencil"></i></button>
+       <button class="btn btn-sm btn-outline-secondary" title="Delete" data-a="delexp" data-id="${p.id}"><i class="bi bi-trash"></i></button>`;
+  return `<tr>
+    <td class="text-nowrap">${fd(r.when)}${r.note ? `<div class="small text-secondary">${r.note}</div>` : ''}</td>
+    <td><span class="badge ${isFee ? 'text-bg-success' : 'text-bg-danger'}">${isFee ? 'Fee' : 'Expense'}</span></td>
+    <td><div class="fw-semibold">${esc(r.who)}</div><div class="small text-secondary">${esc(r.case_no)}</div></td>
+    <td>${details}</td>
+    <td class="text-end text-nowrap">${amount}</td>
+    <td><span class="badge text-bg-${COLOR[r.state]}">${LABEL[r.state]}</span></td>
+    <td class="text-end text-nowrap">${actions}</td></tr>`;
+}
+function draw() {
+  VIEW = filtered();
+  const pages = Math.max(1, Math.ceil(VIEW.length / SIZE)); PAGE = Math.min(PAGE, pages);
+  $('rows').innerHTML = VIEW.slice((PAGE - 1) * SIZE, PAGE * SIZE).map(rowHtml).join('')
+    || `<tr><td colspan="7" class="text-center text-secondary py-4">Nothing found</td></tr>`;
+  const from = VIEW.length ? (PAGE - 1) * SIZE + 1 : 0;
+  $('info').textContent = `Showing ${from}-${Math.min(PAGE * SIZE, VIEW.length)} of ${VIEW.length}`;
+  const fee = VIEW.filter(r => r.type === 'fee').reduce((s, r) => s + r.amount, 0), exp = VIEW.filter(r => r.type === 'expense').reduce((s, r) => s + r.amount, 0);
+  $('sums').innerHTML = (TAB !== 'expenses' ? `Fees billed <span class="text-success">+${esc(money(fee))}</span>` : '') + (TAB === 'all' ? ' &nbsp;·&nbsp; ' : '')
+    + (TAB !== 'fees' ? `Expenses <span class="text-danger">&minus;${esc(money(exp))}</span>` : '');
+  $('prev').disabled = PAGE <= 1; $('next').disabled = PAGE >= pages;
+  $('breakdown').hidden = TAB === 'fees';
+}
+function setTab(t) {
+  TAB = ['fees', 'expenses'].includes(t) ? t : 'all';
+  document.querySelectorAll('#tabs .nav-link').forEach(a => a.classList.toggle('active', a.dataset.tab === TAB));
+  PAGE = 1; draw();
+}
+document.querySelectorAll('#tabs .nav-link').forEach(a => a.onclick = ev => {
+  ev.preventDefault(); history.replaceState(null, '', a.dataset.tab === 'all' ? location.pathname : '#' + a.dataset.tab); setTab(a.dataset.tab);
+});
+window.addEventListener('hashchange', () => setTab(location.hash.slice(1)));
+
+// ---- row buttons ----
+$('rows').onclick = async ev => {
+  const b = ev.target.closest('[data-a]'); if (!b) return;
+  const id = +b.dataset.id, a = b.dataset.a;
+  try {
+    if (a === 'receipt') getFile(`/api/payments/${id}/receipt`, b.dataset.r + '.pdf');
+    else if (a === 'record') openRecord(id, +b.dataset.bal);
+    else if (a === 'confirm') { const r = await api(`/api/payments/${id}/claim/confirm`, 'POST', {}); toast('Payment confirmed. Receipt ' + r.receipt); load(); }
+    else if (a === 'notrec') {
+      const reason = (prompt('Why was the payment not received? The client will see this.') || '').trim();
+      if (reason.length < 3) return toast('A reason is needed', 'warning');
+      await api(`/api/payments/${id}/claim/reject`, 'POST', { reason }); toast('The client was told the payment was not received'); load();
+    }
+    else if (a === 'delfee') { if (confirm('Delete this pending fee?')) { await api('/api/payments/' + id, 'DELETE'); toast('Fee deleted'); load(); } }
+    else if (a === 'editexp') openExpense(EXPS.find(x => x.id === id));
+    else if (a === 'delexp') { if (confirm('Delete this expense?')) { await api('/api/expenses/' + id, 'DELETE'); toast('Expense deleted'); load(); } }
+  } catch (err) { toast(err.message, 'danger'); }
+};
+
+// ---- fees ----
+function openRecord(id, balance) {
+  RECID = id; $('rinfo').textContent = 'Balance due: ' + money(balance) + '. Payments are made offline, directly to you.';
+  $('ramt').value = balance; $('ramt').max = balance; $('rmeth').value = 'Cash'; $('rref').value = ''; recModal.show();
+}
+$('rf').onsubmit = async e => {
+  e.preventDefault();
+  try {
+    const r = await api(`/api/payments/${RECID}/paid`, 'POST', { amount: parseFloat($('ramt').value), method: $('rmeth').value, reference: $('rref').value.trim() });
+    recModal.hide(); toast(r.status === 'paid' ? 'Paid in full. Receipt ' + r.receipt : 'Partial payment recorded. Balance ' + money(r.balance)); load();
+  } catch (x) { toast(x.message, 'danger'); }
+};
+$('addFeeBtn').onclick = () => {
+  if (!CASES.length) return toast('Create a case first', 'warning');
+  $('f').reset(); feeModal.show();
+};
+$('f').onsubmit = async e => {
+  e.preventDefault();
+  try { await api('/api/payments', 'POST', { case_id: +$('pcase').value, kind: $('pkind').value, description: $('pdesc').value, amount: +$('pamt').value, due_date: $('pdue').value || null });
+    feeModal.hide(); toast('Fee added'); load();
+  } catch (x) { toast(x.message, 'danger'); }
+};
+
+// ---- expenses ----
+let OLDNOTES = '';                                       // the Notes box was removed; notes already saved on an expense are kept as they are
+function openExpense(x) {
+  if (!x && !CASES.length) return toast('Create a case first', 'warning');
+  EDIT = x ? x.id : 0; OLDNOTES = x ? (x.notes || '') : ''; $('emt').textContent = x ? 'Edit Expense' : 'Add Expense'; $('ef').reset();
+  $('edate').value = x ? x.date : new Date().toLocaleDateString('en-CA');
+  if (x) { $('ecase').value = x.case_id; $('ecat').value = x.category; $('edesc').value = x.description; $('eamt').value = x.amount; $('estatus').value = x.status; }
+  expModal.show();
+}
+$('addExpBtn').onclick = () => openExpense(null);
+$('ef').onsubmit = async ev => {
+  ev.preventDefault();
+  const dv = $('edate').value;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dv) || isNaN(new Date(dv))) return toast('Please choose a valid expense date', 'danger');
+  if (!(parseFloat($('eamt').value) > 0)) return toast('Please enter an amount greater than zero', 'danger');
+  const body = { case_id: +$('ecase').value, category: $('ecat').value, description: $('edesc').value.trim(), amount: parseFloat($('eamt').value),
+                 expense_date: dv, status: $('estatus').value, notes: OLDNOTES };
+  try { await api(EDIT ? '/api/expenses/' + EDIT : '/api/expenses', EDIT ? 'PUT' : 'POST', body); expModal.hide(); toast(EDIT ? 'Expense updated' : 'Expense added'); load(); }
+  catch (err) { toast(err.message, 'danger'); }
+};
+document.querySelectorAll('[data-fmt]').forEach(a => a.onclick = ev => {
+  ev.preventDefault(); const f = a.dataset.fmt, p = new URLSearchParams({ q: $('q').value.trim(), case_id: $('fcase').value || 0, category: '', status: { paid: 'Paid', pending: 'Pending' }[$('fst').value] || '' });
+  if ($('ffrom').value) p.set('frm', $('ffrom').value); if ($('fto').value) p.set('to', $('fto').value);
+  getFile(`/api/expenses/export?${p}&fmt=${f}`, `expenses.${f}`);
+});
+
+// ---- filters ----
+let t; $('q').oninput = () => { clearTimeout(t); t = setTimeout(() => { PAGE = 1; draw(); }, 250); };
+['fcase', 'fst', 'ffrom', 'fto'].forEach(id => $(id).onchange = () => { PAGE = 1; draw(); });
+$('fsize').onchange = () => { SIZE = +$('fsize').value; PAGE = 1; draw(); };
+$('prev').onclick = () => { PAGE--; draw(); }; $('next').onclick = () => { PAGE++; draw(); };
+$('clear').onclick = () => { ['q', 'fst', 'ffrom', 'fto'].forEach(id => $(id).value = ''); $('fcase').value = '0'; PAGE = 1; draw(); };
+
+let CASES = [];
+(async () => {
+  $('ecat').innerHTML = CATS.map(c => `<option>${c}</option>`).join('');
+  try { const r = await api('/api/cases'); CASES = Array.isArray(r) ? r : (r.items || []); } catch (e) { CASES = []; }
+  const opts = CASES.map(c => `<option value="${c.id}">${esc(c.case_no)} - ${esc(c.title)}</option>`).join('');
+  $('fcase').insertAdjacentHTML('beforeend', opts); $('pcase').innerHTML = opts; $('ecase').innerHTML = opts;
+  TAB = ['fees', 'expenses'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'all';
+  document.querySelectorAll('#tabs .nav-link').forEach(a => a.classList.toggle('active', a.dataset.tab === TAB));
+  load();
+})();
+</script></body></html>

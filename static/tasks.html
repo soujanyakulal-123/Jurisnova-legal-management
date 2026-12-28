@@ -1,0 +1,114 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Tasks &amp; Deadlines</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="/static/vendor/bootstrap.min.css" rel="stylesheet">
+<link href="/static/vendor/bootstrap-icons.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+.stat{border-radius:12px;padding:12px;background:#fff;text-align:center;cursor:pointer;border:1px solid #E6DFE6}
+.stat small{color:#6E6272}.stat h4{margin:2px 0 0;font-weight:700;color:#3E263F}
+.stat.on{border-color:#B49A65;box-shadow:0 0 0 2px rgba(180,154,101,.35)}
+[data-bs-theme=dark] .stat{background:#2E1E30;border-color:#43304A}[data-bs-theme=dark] .stat h4{color:#fff}
+</style>
+</head><body>
+<main class="main">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="fw-bold m-0">Tasks &amp; Deadlines</h1>
+    <button class="btn btn-navy" id="addBtn"><i class="bi bi-plus-lg me-2"></i>Add Task</button>
+  </div>
+  <div class="row g-2 mb-3" id="stats"></div>
+  <div class="row g-2 mb-3">
+    <div class="col-md-4"><label class="form-label" for="q">Search</label><input id="q" class="form-control" placeholder="Search task, case or client"></div>
+    <div class="col-md-4"><label class="form-label" for="fcase">Case</label><select id="fcase" class="form-select"><option value="0">All cases</option></select></div>
+    <div class="col-md-4"><label class="form-label" for="fscope">Due date</label><select id="fscope" class="form-select"><option value="">Any date</option>
+      <option value="today">Due today</option><option value="week">Next 7 days</option></select></div>
+  </div>
+  <div class="tbl" style="overflow-x:auto"><table class="table table-hover mb-0 align-middle">
+    <thead><tr><th>Task</th><th>Case</th><th>Assigned</th><th>Due</th><th>Status</th><th style="width:110px"></th></tr></thead>
+    <tbody id="rows"></tbody></table></div>
+  <div class="small text-secondary mt-2" id="info"></div>
+</main>
+
+<div class="modal fade" id="tm"><div class="modal-dialog"><form class="modal-content" id="f">
+  <div class="modal-header"><h5 class="modal-title" id="mt">Add Task</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body"><div class="row g-2">
+    <div class="col-12"><label>Case *</label><select id="case_id" class="form-select" required></select></div>
+    <div class="col-12"><label>Title *</label><input id="title" class="form-control" required minlength="3" maxlength="150"></div>
+    <div class="col-12"><label>Description</label><textarea id="description" class="form-control" rows="2" maxlength="500"></textarea></div>
+    <div class="col-12"><label>Due date *</label><input id="due_date" type="date" class="form-control" required></div>
+    <div class="col-12"><label>Assigned to</label><select id="assigned_to" class="form-select">
+      <option value="lawyer">Me (lawyer)</option><option value="client">Client</option></select></div>
+  </div></div>
+  <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+    <button class="btn btn-navy">Save</button></div>
+</form></div></div>
+
+<script src="/static/vendor/bootstrap.bundle.min.js"></script>
+<script src="/static/shell.js"></script>
+<script>
+shell('tasks');
+const $ = id => document.getElementById(id), tm = new bootstrap.Modal($('tm'));
+const STATES = ['Pending', 'In Progress', 'Overdue', 'Completed'];
+const BADGE = { Pending: 'secondary', 'In Progress': 'warning', Overdue: 'danger', Completed: 'success' };
+let all = [], editing = 0, sel = '';
+
+async function load() {
+  const p = new URLSearchParams({ q: $('q').value.trim(), scope: $('fscope').value, case_id: $('fcase').value });
+  try { all = await api('/api/deadlines?' + p); } catch (e) { return toast(e.message, 'danger'); }
+  draw();
+}
+function draw() {
+  $('stats').innerHTML = STATES.map(s => `<div class="col-6 col-md-3"><div class="stat ${sel === s ? 'on' : ''}" data-s="${s}">
+    <small>${s}</small><h4>${all.filter(r => r.status === s).length}</h4></div></div>`).join('');
+  const rows = sel ? all.filter(r => r.status === sel) : all;
+  $('rows').innerHTML = rows.map(r => `<tr>
+    <td><div class="fw-medium">${esc(r.title)}</div><div class="small text-secondary">${esc(r.description)}</div></td>
+    <td><div>${esc(r.case_no)}</div><div class="small text-secondary">${esc(r.client)}</div></td>
+    <td><span class="badge ${r.assigned_to === 'client' ? 'text-bg-info' : 'text-bg-light border'}">${r.assigned_to === 'client' ? 'Client' : 'Me'}</span></td>
+    <td>${esc(r.due)}<div class="small ${r.status === 'Overdue' ? 'text-danger' : 'text-secondary'}">${r.done ? '' : r.days < 0 ? -r.days + ' days late' : r.days === 0 ? 'Today' : r.days + ' days left'}</div></td>
+    <td><select class="form-select form-select-sm st" data-id="${r.id}" style="min-width:130px">
+      ${['Pending', 'In Progress', 'Completed'].map(o => `<option ${(r.status === o || (r.status === 'Overdue' && o === 'Pending')) ? 'selected' : ''}>${o}</option>`).join('')}</select>
+      <span class="badge text-bg-${BADGE[r.status]} mt-1">${r.status}</span></td>
+    <td class="text-end"><button class="btn btn-sm btn-outline-secondary ed" data-id="${r.id}" title="Edit"><i class="bi bi-pencil"></i></button>
+      <button class="btn btn-sm btn-outline-secondary dl" data-id="${r.id}" title="Delete"><i class="bi bi-trash"></i></button></td></tr>`).join('')
+    || '<tr><td colspan="6" class="text-center text-secondary py-4">No tasks found</td></tr>';
+  $('info').textContent = `${rows.length} task(s)`;
+}
+function openForm(r) {
+  editing = r ? r.id : 0; $('mt').textContent = r ? 'Edit Task' : 'Add Task'; $('f').reset();
+  if (r) {
+    $('case_id').value = r.case_id; $('title').value = r.title; $('description').value = r.description;
+    $('due_date').value = r.due; $('assigned_to').value = r.assigned_to || 'lawyer';
+  }
+  $('case_id').disabled = !!r; tm.show();
+}
+$('f').onsubmit = async e => {
+  e.preventDefault();
+  const body = { case_id: +$('case_id').value, title: $('title').value.trim(), description: $('description').value.trim(),
+                 due_date: $('due_date').value, assigned_to: $('assigned_to').value };
+  try {
+    await api(editing ? '/api/deadlines/' + editing : '/api/deadlines', editing ? 'PUT' : 'POST', body);
+    tm.hide(); toast(editing ? 'Task updated' : 'Task added'); load();
+  } catch (err) { toast(err.message, 'danger'); }
+};
+$('addBtn').onclick = () => openForm(null);
+$('stats').onclick = e => { const c = e.target.closest('.stat'); if (!c) return; sel = sel === c.dataset.s ? '' : c.dataset.s; draw(); };
+$('rows').onclick = async e => {
+  const ed = e.target.closest('.ed'), dl = e.target.closest('.dl');
+  if (ed) openForm(all.find(r => r.id == ed.dataset.id));
+  if (dl && confirm('Delete this task?')) {
+    try { await api('/api/deadlines/' + dl.dataset.id, 'DELETE'); toast('Task deleted'); load(); } catch (err) { toast(err.message, 'danger'); }
+  }
+};
+$('rows').onchange = async e => {
+  const s = e.target.closest('.st'); if (!s) return;
+  try { await api(`/api/deadlines/${s.dataset.id}/status`, 'PATCH', { status: s.value }); toast('Status updated'); load(); }
+  catch (err) { toast(err.message, 'danger'); }
+};
+['q', 'fcase', 'fscope'].forEach(id => $(id).addEventListener(id === 'q' ? 'input' : 'change', () => { clearTimeout(window.t); window.t = setTimeout(load, 250); }));
+(async () => {
+  const cs = await api('/api/cases').catch(() => []);
+  const opts = cs.map(c => `<option value="${c.id}">${esc(c.case_no)} - ${esc(c.title)}</option>`).join('');
+  $('fcase').insertAdjacentHTML('beforeend', opts); $('case_id').innerHTML = opts;
+  load();
+})();
+</script></body></html>

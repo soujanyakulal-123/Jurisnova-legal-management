@@ -1,0 +1,182 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Documents</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="/static/vendor/bootstrap.min.css" rel="stylesheet">
+<link href="/static/vendor/bootstrap-icons.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>details.cg{border:1px solid #E6DFE6;border-radius:10px;background:#fff;margin-bottom:12px;overflow:hidden}
+details.cg>summary{padding:12px 16px;cursor:pointer;list-style:none;background:#F7F5F0}details.cg>summary::-webkit-details-marker{display:none}</style>
+</head><body>
+<main class="main">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <h1 class="fw-bold m-0">Documents</h1>
+    <div><button class="btn btn-outline-secondary me-2" id="reqBtn"><i class="bi bi-envelope-paper me-2"></i>Request document</button>
+      <button class="btn btn-navy" id="openBtn"><i class="bi bi-upload me-2"></i>Upload Document</button></div>
+  </div>
+  <div id="missing"></div>
+
+  <h5 class="fw-semibold">Requested documents</h5>
+  <div class="tbl mb-4" style="overflow-x:auto"><table class="table mb-0 align-middle">
+    <thead><tr><th>Client / Case</th><th>Requested</th><th>Due</th><th>Status</th><th></th></tr></thead><tbody id="reqs"></tbody></table></div>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+    <h5 class="fw-semibold m-0">All documents</h5>
+    <div class="btn-group btn-group-sm"><button class="btn btn-navy" id="vC">By client</button><button class="btn btn-outline-secondary" id="vF">Flat list</button></div>
+  </div>
+  <div class="row g-2 mb-3">
+    <div class="col-md-3"><label class="form-label" for="q">Search</label><input id="q" class="form-control" placeholder="Search document name"></div>
+    <div class="col-md-3"><label class="form-label" for="fcl">Client</label><select id="fcl" class="form-select"><option value="">All clients</option></select></div>
+    <div class="col-md-3"><label class="form-label" for="fc">Category</label><select id="fc" class="form-select"><option value="">All categories</option></select></div>
+    <div class="col-md-3"><label class="form-label" for="fs">Status</label><select id="fs" class="form-select"><option value="">All statuses</option></select></div>
+  </div>
+  <div id="grouped"></div>
+  <div class="tbl d-none" id="flat" style="overflow-x:auto"><table class="table mb-0 align-middle" id="dtab">
+    <thead><tr><th data-k="client">Client</th><th data-k="name">Document</th><th data-k="case_no">Case</th><th data-k="category">Category</th><th data-k="status">Status</th><th data-k="id">Uploaded</th><th></th></tr></thead>
+    <tbody id="rows"></tbody></table></div>
+</main>
+
+<div class="modal fade" id="m"><div class="modal-dialog"><form class="modal-content" id="f">
+  <div class="modal-header"><h5 class="modal-title">Upload Document</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body">
+    <label class="small text-secondary">Case (client)</label><select id="case" class="form-select mb-2" required></select>
+    <label class="small text-secondary">Category</label><select id="cat" class="form-select mb-2"></select>
+    <label class="small text-secondary">File (PDF, DOC, DOCX, JPG, PNG, max 10 MB)</label>
+    <input type="file" id="file" class="form-control" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" required></div>
+  <div class="modal-footer"><button class="btn btn-navy" id="up">Upload</button></div></form></div></div>
+
+<div class="modal fade" id="rm"><div class="modal-dialog"><form class="modal-content" id="rf">
+  <div class="modal-header"><h5 class="modal-title">Request a Document</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body">
+    <label class="small text-secondary">Case</label><select id="rcase" class="form-select mb-2" required></select>
+    <label class="small text-secondary">Document needed</label><select id="rcat" class="form-select mb-2"></select>
+    <label class="small text-secondary">Due date</label><input id="rdue" type="date" class="form-control mb-2" required>
+    <textarea aria-label="Note for the client" id="rnote" class="form-control" rows="2" maxlength="300" placeholder="Instructions for the client (optional)"></textarea></div>
+  <div class="modal-footer"><button class="btn btn-navy">Send request</button></div></form></div></div>
+
+<script src="/static/vendor/bootstrap.bundle.min.js"></script>
+<script src="/static/shell.js"></script>
+<script>
+shell('documents');
+const $ = id => document.getElementById(id);
+const CATS = ['Identity Proof', 'Agreements', 'Evidence', 'Court Orders', 'Legal Notices', 'Other'];
+const STATUSES = ['Uploaded', 'Under Review', 'Reviewed', 'Approved', 'Rejected', 'Correction', 'Submitted'];
+const SLABEL = { Uploaded: 'Awaiting review', 'Under Review': 'Under review', Reviewed: 'Reviewed', Approved: 'Approved', Rejected: 'Rejected', Correction: 'Requires correction', Submitted: 'Submitted' };
+const modal = new bootstrap.Modal($('m')), rmodal = new bootstrap.Modal($('rm'));
+const opts = a => a.map(x => `<option>${x}</option>`).join('');
+$('fc').insertAdjacentHTML('beforeend', opts(CATS)); $('fs').insertAdjacentHTML('beforeend', STATUSES.map(x => `<option value="${x}">${SLABEL[x]}</option>`).join(''));
+$('cat').innerHTML = opts(CATS); $('rcat').innerHTML = opts(CATS);
+const fmt = b => b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+const icon = n => /\.(jpe?g|png)$/i.test(n) ? 'file-earmark-image' : /\.pdf$/i.test(n) ? 'file-earmark-pdf' : 'file-earmark-word';
+const safe = s => esc(s).replace(/'/g, '');
+const localDay = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+let DOCS = [], CLIENTS = [], MISS = [], view = 'client'; const OPEN = new Map();
+const S = sortable($('dtab'), () => draw());
+
+function row(d, withClient) {
+  return `<tr>${withClient ? `<td><a class="text-decoration-none" href="/static/client.html?id=${d.client_id}">${esc(d.client)}</a></td>` : ''}
+  <td><i class="bi bi-${icon(d.name)} me-2 text-secondary"></i><span class="fw-semibold">${esc(d.name)}</span> <small class="text-secondary">${fmt(d.size)}</small></td>
+  <td>${esc(d.case_no)}</td><td>${esc(d.category)}</td>
+  <td><select class="form-select form-select-sm" style="width:150px" onchange="setStatus(${d.id},this.value,this)">${STATUSES.map(s => `<option value="${s}" ${s === d.status ? 'selected' : ''}>${SLABEL[s]}</option>`).join('')}</select></td>
+  <td>${d.uploaded}</td><td class="text-end text-nowrap">
+    <button class="btn btn-sm btn-outline-secondary" title="Preview" onclick="previewFile('/api/documents/${d.id}/preview','${safe(d.name)}')"><i class="bi bi-zoom-in"></i></button>
+    <button class="btn btn-sm ${d.shared ? 'btn-success' : 'btn-outline-secondary'}" title="${d.shared ? 'Shared with client' : 'Share with client'}" onclick="share(${d.id})"><i class="bi bi-eye${d.shared ? '' : '-slash'}"></i></button>
+    <button class="btn btn-sm btn-outline-secondary" title="Download" onclick="getFile('/api/documents/${d.id}/download','${safe(d.name)}')"><i class="bi bi-download"></i></button>
+    <button class="btn btn-sm btn-outline-danger" title="Delete" onclick="del(${d.id})"><i class="bi bi-trash"></i></button></td></tr>`;
+}
+function draw() {
+  $('grouped').classList.toggle('d-none', view !== 'client'); $('flat').classList.toggle('d-none', view !== 'flat');
+  const filtered = !!($('q').value || $('fc').value || $('fs').value || $('fcl').value);
+  if (view === 'flat') {
+    const l = S.apply(DOCS);
+    $('rows').innerHTML = l.map(d => row(d, true)).join('') || '<tr><td colspan="7" class="text-center text-secondary py-4">No documents found</td></tr>';
+    return;
+  }
+  const list = CLIENTS.filter(c => !$('fcl').value || c.id === +$('fcl').value).map(c => ({ c, docs: DOCS.filter(d => d.client_id === c.id) }))
+    .filter(g => !filtered || g.docs.length);
+  $('grouped').innerHTML = list.map(({ c, docs }) => {
+    const miss = MISS.filter(m => m.client_id === c.id);
+    const open = OPEN.has(c.id) ? OPEN.get(c.id) : (filtered || CLIENTS.length <= 5);
+    return `<details class="cg" ${open ? 'open' : ''} ontoggle="OPEN.set(${c.id}, this.open)"><summary>
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2"><div>
+        <a class="fw-semibold fs-5 text-decoration-none" href="/static/client.html?id=${c.id}">${esc(c.name)}</a>
+        <div class="small text-secondary">ID ${c.id}${c.phone ? ' · ' + esc(c.phone) : ''}${c.email ? ' · ' + esc(c.email) : ''}</div></div>
+        <div><span class="badge text-bg-secondary">${docs.length} document${docs.length === 1 ? '' : 's'}</span>
+          ${miss.length ? `<span class="badge text-bg-warning">Missing: ${[...new Set(miss.flatMap(m => m.missing))].map(esc).join(', ')}</span>` : ''}</div></div></summary>
+      ${docs.length ? `<div style="overflow-x:auto"><table class="table mb-0 align-middle"><thead><tr><th>Document</th><th>Case</th><th>Category</th><th>Status</th><th>Uploaded</th><th></th></tr></thead>
+        <tbody>${docs.map(d => row(d, false)).join('')}</tbody></table></div>` : '<div class="p-3 text-secondary">No documents yet for this client.</div>'}</details>`;
+  }).join('') || '<div class="text-secondary p-3">No clients or documents match.</div>';
+}
+async function load() {
+  const p = new URLSearchParams({ q: $('q').value, category: $('fc').value, status: $('fs').value, client_id: $('fcl').value || 0 });
+  DOCS = await api('/api/documents?' + p); draw();
+}
+async function loadAll() {
+  [CLIENTS, MISS] = await Promise.all([api('/api/clients?archived=2'), api('/api/documents/missing')]);
+  const cur = $('fcl').value;
+  $('fcl').innerHTML = '<option value="">All clients</option>' + CLIENTS.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join(''); $('fcl').value = cur;
+  $('missing').innerHTML = MISS.length ? `<div class="alert alert-warning"><b><i class="bi bi-exclamation-triangle me-2"></i>Missing documents</b><ul class="mb-0 mt-1">
+    ${MISS.map(c => `<li>${esc(c.case_no)} - ${esc(c.title)}: <b>${c.missing.map(esc).join(', ')}</b></li>`).join('')}</ul></div>` : '';
+  await load();
+}
+async function loadReqs() {
+  const l = await api('/api/doc-requests'), B = { open: 'warning', overdue: 'danger', fulfilled: 'success' };
+  $('reqs').innerHTML = l.map(r => `<tr><td>${esc(r.client)}<div class="small text-secondary">${esc(r.case_no)}</div></td>
+    <td>${esc(r.category)}<div class="small text-secondary">${esc(r.note)}</div></td><td>${r.due}</td><td><span class="badge text-bg-${B[r.state]}">${r.state}</span></td>
+    <td class="text-end">${r.state !== 'fulfilled' ? `<button class="btn btn-sm btn-outline-danger" title="Withdraw" onclick="delReq(${r.id})"><i class="bi bi-x-lg"></i></button>` : ''}</td></tr>`).join('')
+    || '<tr><td colspan="5" class="text-center text-secondary py-3">No requests yet</td></tr>';
+}
+const act = async (fn, ok) => { try { await fn(); if (ok) toast(ok); } catch (e) { toast(e.message, 'danger'); } };
+const setStatus = async (d, status, el) => {
+  try {
+    if (status === 'Uploaded') await api('/api/documents/' + d, 'PATCH', { status });
+    else {
+      let remarks = '';
+      if (status === 'Rejected' || status === 'Correction') {
+        remarks = (prompt(status === 'Rejected' ? 'Why is this document rejected? The client will see this.' : 'What must the client correct? The client will see this.') || '').trim();
+        if (remarks.length < 3) { toast('A remark is needed for this status', 'warning'); loadAll(); return; }
+      }
+      await api(`/api/documents/${d}/review`, 'POST', { status, remarks });
+    }
+    toast('Status updated' + (status === 'Uploaded' || status === 'Under Review' || status === 'Submitted' ? '' : ' and the client was notified'));
+    if (typeof refreshDocs === 'function') refreshDocs(); else if (typeof loadAll === 'function') loadAll();
+  } catch (e) { toast(e.message, 'danger'); }
+};
+const share = id => act(async () => { const r = await api(`/api/documents/${id}/share`, 'PATCH'); toast(r.shared ? 'Shared with client' : 'Hidden from client'); await load(); });
+const del = id => confirm('Delete this document permanently?') && act(async () => { await api('/api/documents/' + id, 'DELETE'); toast('Document deleted'); await loadAll(); loadReqs(); });
+const delReq = id => confirm('Withdraw this request?') && act(async () => { await api('/api/doc-requests/' + id, 'DELETE'); toast('Request withdrawn'); loadReqs(); });
+
+async function caseOptions(sel) {
+  const cs = await api('/api/cases');
+  if (!cs.length) { toast('Create a case first', 'warning'); return false; }
+  sel.innerHTML = cs.map(c => `<option value="${c.id}">${esc(c.client)}: ${esc(c.case_no)} - ${esc(c.title)}</option>`).join(''); return true;
+}
+$('openBtn').onclick = async () => { if (await caseOptions($('case'))) { $('f').reset(); modal.show(); } };
+$('reqBtn').onclick = async () => { if (await caseOptions($('rcase'))) { $('rf').reset(); $('rdue').min = localDay(); rmodal.show(); } };
+$('f').onsubmit = async e => {
+  e.preventDefault(); const file = $('file').files[0];
+  if (!file) return;
+  if (file.size > 10 * 1024 * 1024) return toast('File exceeds 10 MB', 'danger');
+  const fd = new FormData(); fd.append('case_id', $('case').value); fd.append('category', $('cat').value); fd.append('file', file);
+  $('up').disabled = true;
+  try {
+    const r = await fetch('/api/documents', { method: 'POST', body: fd, headers: { Authorization: 'Bearer ' + me.access_token } });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(typeof d.detail === 'string' ? d.detail : 'Upload failed');
+    modal.hide(); toast('Document uploaded'); loadAll(); loadReqs();
+  } catch (err) { toast(err.message, 'danger'); } finally { $('up').disabled = false; }
+};
+$('rf').onsubmit = async e => {
+  e.preventDefault();
+  try { await api(`/api/cases/${$('rcase').value}/doc-requests`, 'POST', { category: $('rcat').value, due_date: $('rdue').value, note: $('rnote').value });
+    rmodal.hide(); toast('Request sent'); loadReqs();
+  } catch (x) { toast(x.message, 'danger'); }
+};
+function setView(v) {
+  view = v; $('vC').className = 'btn ' + (v === 'client' ? 'btn-navy' : 'btn-outline-secondary');
+  $('vF').className = 'btn ' + (v === 'flat' ? 'btn-navy' : 'btn-outline-secondary'); draw();
+}
+$('vC').onclick = () => setView('client'); $('vF').onclick = () => setView('flat');
+let t; $('q').oninput = () => { clearTimeout(t); t = setTimeout(load, 300); };
+$('fc').onchange = $('fs').onchange = $('fcl').onchange = load;
+$('q').value = new URLSearchParams(location.search).get('q') || '';
+loadAll(); loadReqs();
+</script></body></html>

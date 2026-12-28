@@ -1,0 +1,204 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Profile &amp; Settings</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="/static/vendor/bootstrap.min.css" rel="stylesheet">
+<link href="/static/vendor/bootstrap-icons.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>body{font-family:Inter,sans-serif;color:#29272B}.btn-navy{background:#3E263F;color:#fff}.btn-navy:hover{background:#573A59;color:#fff}
+.card-s{border:1px solid #E6DFE6;border-radius:12px;padding:22px;background:#fff;max-width:640px;margin-bottom:22px}.card-s h5{font-weight:600;margin-bottom:16px}
+.codes{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-family:monospace;font-size:15px}
+.codes span{background:#eef2f9;border-radius:8px;padding:8px 10px;text-align:center;letter-spacing:1px;color:#3E263F}
+[data-bs-theme=dark] .codes span{background:#2E1E30;color:#EDE7EC}</style></head><body>
+<main class="main" id="pg">
+  <h1 class="fw-bold mb-4">Profile &amp; Settings</h1>
+
+  <div class="card-s d-flex align-items-center gap-4" id="photoCard">
+    <div id="bigAv"></div>
+    <div><h5 class="mb-1"><i class="bi bi-camera me-2"></i>Profile photo</h5>
+      <div class="small text-secondary mb-2">JPG, PNG or WebP. It is cropped to a square.</div>
+      <input type="file" id="pf" class="d-none" accept="image/jpeg,image/png,image/webp">
+      <button class="btn btn-navy btn-sm" id="pup">Upload photo</button>
+      <button class="btn btn-outline-secondary btn-sm" id="prm">Remove</button></div>
+  </div>
+
+  <form class="card-s" id="fp">
+    <h5><i class="bi bi-person me-2"></i>Profile <span class="badge text-bg-secondary ms-2" id="role"></span></h5>
+    <label class="small text-secondary">Full name</label><input id="name" class="form-control mb-3" required minlength="2" maxlength="100">
+    <label class="small text-secondary">Email (cannot be changed)</label><input id="email" class="form-control mb-3" disabled>
+    <label class="small text-secondary">Phone</label><input id="phone" class="form-control mb-3" maxlength="20" pattern="[0-9+\-\s]{0,20}">
+    <div class="d-flex justify-content-between align-items-center"><small class="text-secondary" id="joined"></small><button class="btn btn-navy">Save profile</button></div>
+  </form>
+
+  <form class="card-s d-none" id="fpro">
+    <h5><i class="bi bi-briefcase me-2"></i>Professional details</h5>
+    <label class="small text-secondary">Bar Council enrollment number</label>
+    <input id="barno" class="form-control mb-1" maxlength="40" placeholder="e.g. KAR/1234/2015">
+    <div class="small text-secondary mb-3" id="barHint"></div>
+    <label class="small text-secondary">Firm / chambers</label><input id="firm" class="form-control mb-3" maxlength="120">
+    <div class="row g-2 mb-3"><div class="col"><label class="small text-secondary">City</label><input id="city" class="form-control" maxlength="80"></div>
+      <div class="col"><label class="small text-secondary">Years of experience</label><input id="yrs" type="number" min="0" max="70" class="form-control"></div></div>
+    <label class="small text-secondary">Practice areas</label>
+    <div class="d-flex flex-wrap gap-3 mb-3" id="areas"></div>
+    <label class="small text-secondary">Office address</label><input id="office" class="form-control mb-3" maxlength="200">
+    <div class="row g-2 mb-3">
+      <div class="col-md-8"><label class="small text-secondary">Qualifications</label>
+        <input id="qual" class="form-control" maxlength="300" placeholder="e.g. LL.B., LL.M. (Criminal Law)"></div>
+      <div class="col-md-4"><label class="small text-secondary">Consultation fee (&#8377;)</label>
+        <input id="fee" type="number" min="0" step="0.01" class="form-control" placeholder="0.00"></div>
+    </div>
+    <button class="btn btn-navy">Save professional details</button>
+  </form>
+
+  <form class="card-s" id="fw">
+    <h5><i class="bi bi-shield-lock me-2"></i>Change password</h5>
+    <label class="form-label" for="cur">Current password</label><input id="cur" type="password" class="form-control mb-2" placeholder="Current password" required autocomplete="current-password">
+    <label class="form-label" for="n1">New password</label><input id="n1" type="password" class="form-control mb-2" placeholder="New password (min 8 characters)" minlength="8" maxlength="72" required autocomplete="new-password">
+    <label class="form-label" for="n2">Confirm new password</label><input id="n2" type="password" class="form-control mb-3" placeholder="Confirm new password" maxlength="72" required autocomplete="new-password">
+    <button class="btn btn-navy">Update password</button>
+  </form>
+
+  <form class="card-s" id="fsec">
+    <h5><i class="bi bi-patch-question me-2"></i>Security question</h5>
+    <div class="small text-secondary mb-3" id="secState"></div>
+    <label class="form-label" for="secQ">Security question</label><select id="secQ" class="form-select mb-2"></select>
+    <label class="form-label" for="secA">Your answer</label><input id="secA" class="form-control mb-2" placeholder="Answer" maxlength="100" autocomplete="off">
+    <label class="form-label" for="secPw">Current password</label><input id="secPw" type="password" class="form-control mb-3" placeholder="Current password" autocomplete="current-password">
+    <button class="btn btn-navy">Save security question</button>
+  </form>
+
+  <div class="card-s" id="rcCard">
+    <h5><i class="bi bi-life-preserver me-2"></i>Recovery codes</h5>
+    <div class="small text-secondary mb-3">One-time codes that let you reset your password without email. <b id="rcLeft"></b></div>
+    <div id="rcOut" class="mb-3"></div>
+    <div class="d-flex gap-2"><input aria-label="Current password" id="rcPw" type="password" class="form-control" placeholder="Current password" autocomplete="current-password">
+      <button class="btn btn-navy text-nowrap" id="rcGen">Generate new codes</button></div>
+    <div class="small text-secondary mt-2">Generating new codes cancels any older unused ones.</div>
+  </div>
+
+  <form class="card-s" id="fr">
+    <h5><i class="bi bi-bell me-2"></i>Reminders</h5>
+    <label class="small text-secondary">Remind me before events</label>
+    <select id="lead" class="form-select mb-3"><option value="15">15 minutes</option><option value="30">30 minutes</option>
+      <option value="60">1 hour</option><option value="120">2 hours</option><option value="1440">1 day</option></select>
+    <div class="form-check mb-3"><input class="form-check-input" type="checkbox" id="mail"><label class="form-check-label" for="mail">Also send email reminders</label></div>
+    <button class="btn btn-navy">Save reminder settings</button>
+  </form>
+</main>
+<script src="/static/vendor/bootstrap.bundle.min.js"></script>
+<script src="/static/shell.js"></script>
+<script>
+const $ = id => document.getElementById(id), isLawyer = me.role === 'lawyer';
+shell('profile');
+async function load() {
+  const [p, r] = await Promise.all([api('/api/me'), api('/api/reminder-settings')]);
+  $('name').value = p.name; $('email').value = p.email; $('phone').value = p.phone;
+  $('role').textContent = p.role; $('joined').textContent = 'Member since ' + p.joined;
+  $('lead').value = r.lead_minutes; $('mail').checked = r.email_on;
+  fillPro(p); fillSec(p);
+  me.id = p.id; localStorage.setItem('jn', JSON.stringify(me));          // older sessions get their user id here
+  $('bigAv').innerHTML = avt(me.id, me.name, 96);
+  loadRc();
+}
+$('fp').onsubmit = async e => {
+  e.preventDefault();
+  try { const r = await api('/api/me', 'PUT', { name: $('name').value, phone: $('phone').value });
+    me.name = r.name; localStorage.setItem('jn', JSON.stringify(me)); toast('Profile saved');
+  } catch (x) { toast(x.message, 'danger'); }
+};
+$('fw').onsubmit = async e => {
+  e.preventDefault();
+  if ($('n1').value !== $('n2').value) return toast('New passwords do not match', 'danger');
+  try { await api('/api/me/password', 'POST', { current: $('cur').value, new: $('n1').value });
+    $('fw').reset(); toast('Password updated');
+  } catch (x) { toast(x.message, 'danger'); }
+};
+$('fr').onsubmit = async e => {
+  e.preventDefault();
+  try { await api('/api/reminder-settings', 'PUT', { lead_minutes: +$('lead').value, email_on: $('mail').checked }); toast('Reminder settings saved'); }
+  catch (x) { toast(x.message, 'danger'); }
+};
+
+// ----- professional details (lawyers) -----
+const AREAS = ['Civil', 'Criminal', 'Property', 'Family', 'Consumer', 'Cybercrime', 'Corporate', 'Employment'];
+function fillPro(p) {
+  if (p.role !== 'lawyer') return;
+  $('fpro').classList.remove('d-none');
+  $('barno').value = p.bar_no; $('barno').readOnly = !!p.bar_no;
+  $('barHint').textContent = p.bar_no ? 'The enrollment number is locked. Ask the administrator if it needs to change.' : 'Add your enrollment number. It can be set once.';
+  $('firm').value = p.firm; $('city').value = p.city; $('yrs').value = p.years_exp ?? ''; $('office').value = p.office_address;
+  $('qual').value = p.qualifications || ''; $('fee').value = p.consultation_fee ?? '';
+  const mine = (p.practice_areas || '').split(',').map(x => x.trim());
+  $('areas').innerHTML = AREAS.map(a => `<label class="form-check-label"><input type="checkbox" class="form-check-input me-1" value="${a}" ${mine.includes(a) ? 'checked' : ''}>${a}</label>`).join('');
+}
+$('fpro').onsubmit = async e => {
+  e.preventDefault();
+  const body = { name: $('name').value, phone: $('phone').value, firm: $('firm').value, city: $('city').value,
+    years_exp: $('yrs').value === '' ? null : +$('yrs').value, office_address: $('office').value,
+    qualifications: $('qual').value, consultation_fee: $('fee').value === '' ? null : +$('fee').value,
+    practice_areas: [...document.querySelectorAll('#areas input:checked')].map(x => x.value).join(', ') };
+  if (!$('barno').readOnly && $('barno').value.trim()) body.bar_no = $('barno').value.trim();
+  try { await api('/api/me', 'PUT', body); toast('Professional details saved'); load(); } catch (x) { toast(x.message, 'danger'); }
+};
+
+// ----- security question -----
+let QS = [];
+async function fillSec(p) {
+  if (!QS.length) { try { QS = await (await fetch('/api/auth/security-questions')).json(); } catch (e) {} }
+  $('secQ').innerHTML = QS.map(q => `<option ${q === p.sec_q ? 'selected' : ''}>${q}</option>`).join('');
+  $('secState').textContent = p.has_security
+    ? 'A security question is set. With your registered phone number, it lets you reset your password without email.'
+    : 'Not set yet. Set one so you can reset your password without email. Also make sure your phone number above is filled in.';
+}
+$('fsec').onsubmit = async e => {
+  e.preventDefault();
+  if ($('secA').value.trim().length < 3) return toast('Answer must be at least 3 characters', 'warning');
+  try { await api('/api/me/security', 'PUT', { password: $('secPw').value, question: $('secQ').value, answer: $('secA').value });
+    $('secA').value = ''; $('secPw').value = ''; toast('Security question saved'); load();
+  } catch (x) { toast(x.message, 'danger'); }
+};
+
+// ----- recovery codes -----
+let RC = [];
+async function loadRc() {
+  try { const r = await api('/api/me/recovery-codes'); $('rcLeft').textContent = r.remaining + ' unused code(s) left.'; } catch (e) {}
+}
+$('rcGen').onclick = async () => {
+  if (!$('rcPw').value) return toast('Enter your current password', 'warning');
+  try {
+    const r = await api('/api/me/recovery-codes', 'POST', { password: $('rcPw').value });
+    $('rcPw').value = ''; RC = r.codes;
+    $('rcOut').innerHTML = `<div class="codes">${RC.map(c => `<span>${c}</span>`).join('')}</div>
+      <div class="small text-danger my-2">Save these now. They will not be shown again.</div>
+      <button class="btn btn-outline-secondary btn-sm" id="rcCp"><i class="bi bi-clipboard me-1"></i>Copy</button>
+      <button class="btn btn-outline-secondary btn-sm" id="rcDl"><i class="bi bi-download me-1"></i>Download</button>`;
+    $('rcCp').onclick = async () => { try { await navigator.clipboard.writeText(RC.join('\n')); toast('Codes copied'); } catch (e) { toast('Could not copy. Use Download.', 'warning'); } };
+    $('rcDl').onclick = () => {
+      const b = new Blob([`JurisNova recovery codes for ${me.email}\nEach code works once.\n\n${RC.join('\n')}\n`], { type: 'text/plain' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'jurisnova-recovery-codes.txt'; a.click();
+    };
+    loadRc();
+  } catch (e) { toast(e.message, 'danger'); }
+};
+
+// ----- profile photo -----
+$('pup').onclick = () => $('pf').click();
+$('pf').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  if (!/^image\/(jpeg|png|webp)$/.test(f.type)) return toast('Use a JPG, PNG or WebP photo', 'danger');
+  const img = new Image(); img.src = URL.createObjectURL(f);
+  try { await img.decode(); } catch (x) { return toast('That image could not be read', 'danger'); }
+  const S = 400, side = Math.min(img.width, img.height), c = document.createElement('canvas'); c.width = c.height = S;
+  c.getContext('2d').drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, S, S);
+  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9));
+  const fd = new FormData(); fd.append('file', blob, 'photo.jpg');
+  const r = await fetch('/api/me/avatar', { method: 'POST', body: fd, headers: { Authorization: 'Bearer ' + me.access_token } });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) return toast(typeof d.detail === 'string' ? d.detail : 'Upload failed', 'danger');
+  toast('Photo updated'); refreshAvatar(me.id);
+};
+$('prm').onclick = async () => {
+  if (!confirm('Remove your profile photo?')) return;
+  try { await api('/api/me/avatar', 'DELETE'); toast('Photo removed'); refreshAvatar(me.id); } catch (e) { toast(e.message, 'danger'); }
+};
+load();
+</script></body></html>

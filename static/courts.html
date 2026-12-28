@@ -1,0 +1,143 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Court Management</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="/static/vendor/bootstrap.min.css" rel="stylesheet">
+<link href="/static/vendor/bootstrap-icons.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>.stat{border-radius:12px;padding:12px;background:#fff;text-align:center}.stat small{color:#6E6272}.stat h4{margin:2px 0 0;font-weight:700;color:#3E263F}
+[data-bs-theme=dark] .stat{background:#2E1E30}[data-bs-theme=dark] .stat h4{color:#fff}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}</style>
+</head><body>
+<main class="main">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="fw-bold m-0">Court Management</h1>
+    <button class="btn btn-navy" id="addBtn"><i class="bi bi-plus-lg me-2"></i>Add Court</button>
+  </div>
+  <div class="row g-2 mb-3">
+    <div class="col-md-3"><label class="form-label" for="q">Search</label><input id="q" class="form-control" placeholder="Search name, type, location or judge"></div>
+    <div class="col-md-2"><label class="form-label" for="ftype">Court type</label><select id="ftype" class="form-select"></select></div>
+    <div class="col-md-2"><label class="form-label" for="fstate">State</label><select id="fstate" class="form-select"><option value="">All states</option></select></div>
+    <div class="col-md-2"><label class="form-label" for="fdist">District</label><select id="fdist" class="form-select"><option value="">All districts</option></select></div>
+    <div class="col-md-2"><label class="form-label" for="fcity">City</label><select id="fcity" class="form-select"><option value="">All cities</option></select></div>
+    <div class="col-md-1"><label class="form-label" for="fstat">Status</label><select id="fstat" class="form-select"><option value="">Any</option><option value="active">Active</option><option value="inactive">Inactive</option></select></div>
+  </div>
+  <div class="tbl" style="overflow-x:auto"><table class="table table-hover mb-0 align-middle" id="ctab">
+    <thead><tr><th data-k="name">Court</th><th data-k="type">Type</th><th data-k="city">Location</th><th data-k="judge">Judge / room</th><th>Hours</th><th>Cases</th><th data-k="status">Status</th><th></th></tr></thead>
+    <tbody id="rows"></tbody></table></div>
+  <div class="d-flex justify-content-between align-items-center mt-2"><span class="small text-secondary" id="info"></span>
+    <div class="btn-group btn-group-sm"><button class="btn btn-outline-secondary" id="prev">Previous</button><button class="btn btn-outline-secondary" id="next">Next</button></div></div>
+</main>
+
+<!-- add / edit -->
+<div class="modal fade" id="cm"><div class="modal-dialog modal-lg"><form class="modal-content" id="f">
+  <div class="modal-header"><h5 class="modal-title" id="mt">Add Court</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body"><div class="row g-2">
+    <div class="col-md-8"><label class="small text-secondary">Court name *</label><input id="name" class="form-control" required minlength="2" maxlength="120"></div>
+    <div class="col-md-4"><label class="small text-secondary">Court type</label><select id="type" class="form-select"></select></div>
+    <div class="col-md-4"><label class="small text-secondary">State</label><input id="state" class="form-control" maxlength="80"></div>
+    <div class="col-md-4"><label class="small text-secondary">District</label><input id="district" class="form-control" maxlength="80"></div>
+    <div class="col-md-4"><label class="small text-secondary">City</label><input id="city" class="form-control" maxlength="80"></div>
+    <div class="col-12"><label class="small text-secondary">Complete address</label><input id="address" class="form-control" maxlength="200"></div>
+    <div class="col-md-4"><label class="small text-secondary">Court room no.</label><input id="room" class="form-control" maxlength="40"></div>
+    <div class="col-md-8"><label class="small text-secondary">Judge name</label><input id="judge" class="form-control" maxlength="100"></div>
+    <div class="col-md-5"><label class="small text-secondary">Contact number</label><input id="phone" class="form-control" maxlength="20" pattern="[0-9+\-\s()]{0,20}"></div>
+    <div class="col-md-7"><label class="small text-secondary">Official email</label><input id="email" type="email" class="form-control" maxlength="120"></div>
+    <div class="col-md-6"><label class="small text-secondary">Working days</label><input id="days" class="form-control" maxlength="60" placeholder="e.g. Mon-Fri or Mon-Sat"></div>
+    <div class="col-md-3"><label class="small text-secondary">Opens</label><input id="opens" type="time" class="form-control" value="10:00"></div>
+    <div class="col-md-3"><label class="small text-secondary">Closes</label><input id="closes" type="time" class="form-control" value="17:00"></div>
+    <div class="col-12"><label class="small text-secondary">Notes</label><textarea id="notes" class="form-control" rows="2" maxlength="500" placeholder="Filing counter hours, entry gate, parking..."></textarea></div>
+    <div class="col-12"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="active" checked><label class="form-check-label" for="active">Court is active</label></div></div>
+  </div></div>
+  <div class="modal-footer"><button class="btn btn-navy">Save court</button></div></form></div></div>
+
+<!-- details -->
+<div class="modal fade" id="dm"><div class="modal-dialog modal-lg"><div class="modal-content">
+  <div class="modal-header"><div><h5 class="modal-title" id="dName"></h5><div id="dBadges"></div></div><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body" id="dBody"></div>
+  <div class="modal-footer" id="dFoot"></div></div></div></div>
+
+<script src="/static/vendor/bootstrap.bundle.min.js"></script>
+<script src="/static/shell.js"></script>
+<script>
+shell('courts');
+const $ = id => document.getElementById(id), cm = new bootstrap.Modal($('cm')), dm = new bootstrap.Modal($('dm'));
+const TYPES = ['Supreme Court', 'High Court', 'District Court', 'Sessions Court', 'Magistrate Court', 'Family Court', 'Civil Court', 'Criminal Court', 'Consumer Court', 'Consumer Forum', 'Tribunal', 'Other'];
+$('type').innerHTML = TYPES.map(t => `<option>${t}</option>`).join('');
+$('ftype').innerHTML = '<option value="">All types</option>' + TYPES.map(t => `<option>${t}</option>`).join('');
+let page = 1, sort = 'name', dir = 'asc', LIST = [], editId = null, total = 0, size = 12;
+
+function fill(sel, label, vals) {
+  const cur = sel.value; sel.innerHTML = `<option value="">${label}</option>` + vals.map(v => `<option>${esc(v)}</option>`).join(''); sel.value = vals.includes(cur) ? cur : '';
+}
+async function load() {
+  const p = new URLSearchParams({ q: $('q').value, type: $('ftype').value, state: $('fstate').value, district: $('fdist').value,
+    city: $('fcity').value, status: $('fstat').value, sort, dir, page, size });
+  const d = await api('/api/courts/search?' + p); LIST = d.items; total = d.total;
+  fill($('fstate'), 'All states', d.options.states); fill($('fdist'), 'All districts', d.options.districts); fill($('fcity'), 'All cities', d.options.cities);
+  $('rows').innerHTML = LIST.map(c => {
+    const loc = [c.city, c.district, c.state].filter(Boolean).join(', '), map = mapsLink([c.name, c.address, c.city].filter(Boolean).join(', '));
+    return `<tr class="${c.active ? '' : 'opacity-50'}"><td><div class="fw-semibold"><span class="dot" style="background:${courtColor(c.id)}"></span>${esc(c.name)}</div>
+      <div class="small text-secondary"><span class="badge text-bg-light border me-1">${esc(c.code)}</span>${esc(c.address)}</div></td><td>${esc(c.court_type)}</td>
+      <td>${esc(loc) || '-'} ${map ? `<a href="${map}" target="_blank" rel="noopener" title="Open map"><i class="bi bi-geo-alt"></i></a>` : ''}</td>
+      <td>${esc(c.judge) || '-'}<div class="small text-secondary">${c.room ? 'Room ' + esc(c.room) : ''}</div></td>
+      <td class="small">${esc(c.opens)}-${esc(c.closes)}<div class="text-secondary">${esc(c.working_days)}</div></td>
+      <td>${c.cases} <span class="small text-secondary">(${c.open_cases} open)</span></td>
+      <td>${c.active ? '<span class="badge text-bg-success">Active</span>' : '<span class="badge text-bg-secondary">Inactive</span>'}</td>
+      <td class="text-end text-nowrap"><button class="btn btn-sm btn-outline-secondary" title="View details" onclick="view(${c.id})"><i class="bi bi-eye"></i></button>
+        <button class="btn btn-sm btn-outline-secondary" title="Edit" onclick="edit(${c.id})"><i class="bi bi-pencil"></i></button>
+        <button class="btn btn-sm btn-outline-secondary" title="${c.active ? 'Deactivate' : 'Activate'}" onclick="toggle(${c.id}, ${!c.active})"><i class="bi bi-${c.active ? 'pause-circle' : 'play-circle'}"></i></button>
+        <button class="btn btn-sm btn-outline-danger" title="Delete" onclick="del(${c.id})"><i class="bi bi-trash"></i></button></td></tr>`;
+  }).join('') || '<tr><td colspan="8" class="text-center text-secondary py-4">No courts match. Add the courts you appear in.</td></tr>';
+  const from = total ? (page - 1) * size + 1 : 0;
+  $('info').textContent = `Showing ${from}-${Math.min(page * size, total)} of ${total}`;
+  $('prev').disabled = page <= 1; $('next').disabled = page * size >= total;
+}
+document.querySelectorAll('#ctab th[data-k]').forEach(th => { th.style.cursor = 'pointer'; th.onclick = () => {
+  dir = sort === th.dataset.k && dir === 'asc' ? 'desc' : 'asc'; sort = th.dataset.k; page = 1; load(); }; });
+let t; $('q').oninput = () => { clearTimeout(t); t = setTimeout(() => { page = 1; load(); }, 300); };
+[$('ftype'), $('fstate'), $('fdist'), $('fcity'), $('fstat')].forEach(e => e.onchange = () => { page = 1; load(); });
+$('prev').onclick = () => { page--; load(); }; $('next').onclick = () => { page++; load(); };
+
+$('addBtn').onclick = () => { editId = null; $('mt').textContent = 'Add Court'; $('f').reset(); $('days').value = 'Mon-Fri'; $('active').checked = true; cm.show(); };
+function edit(id) {
+  const c = LIST.find(x => x.id === id); editId = id; $('mt').textContent = 'Edit Court';
+  $('name').value = c.name; $('type').value = c.court_type; $('state').value = c.state; $('district').value = c.district; $('city').value = c.city;
+  $('address').value = c.address; $('room').value = c.room; $('judge').value = c.judge; $('phone').value = c.phone; $('email').value = c.email;
+  $('days').value = c.working_days; $('opens').value = c.opens; $('closes').value = c.closes; $('notes').value = c.notes; $('active').checked = c.active; cm.show();
+}
+$('f').onsubmit = async e => {
+  e.preventDefault();
+  const body = { name: $('name').value, court_type: $('type').value, state: $('state').value, district: $('district').value, city: $('city').value,
+    address: $('address').value, room: $('room').value, judge: $('judge').value, phone: $('phone').value, email: $('email').value,
+    working_days: $('days').value, opens: $('opens').value, closes: $('closes').value, notes: $('notes').value, is_active: $('active').checked };
+  try { await api(editId ? '/api/courts/' + editId : '/api/courts', editId ? 'PUT' : 'POST', body);
+    cm.hide(); toast(editId ? 'Court updated' : 'Court added'); load();
+  } catch (x) { toast(x.message, 'danger'); }
+};
+async function toggle(id, active) {
+  if (!active && !confirm('Deactivate this court? It stays on existing cases but will not be offered for new ones.')) return;
+  try { await api(`/api/courts/${id}/active`, 'PATCH', { active }); toast(active ? 'Court activated' : 'Court deactivated'); load(); } catch (e) { toast(e.message, 'danger'); }
+}
+async function del(id) {
+  if (!confirm('Delete this court? This only works when no open cases are linked to it.')) return;
+  try { await api('/api/courts/' + id, 'DELETE'); toast('Court deleted'); load(); } catch (e) { toast(e.message, 'danger'); }
+}
+async function view(id) {
+  let d; try { d = await api('/api/courts/' + id); } catch (e) { return toast(e.message, 'danger'); }
+  const c = d.court, st = d.stats, map = mapsLink([c.name, c.address, c.city].filter(Boolean).join(', '));
+  $('dName').innerHTML = `<span class="dot" style="background:${courtColor(c.id)}"></span>${esc(c.name)}`;
+  $('dBadges').innerHTML = `<span class="badge text-bg-light border">${esc(c.code)}</span> <span class="badge text-bg-primary">${esc(c.court_type)}</span> ` + (c.active ? '<span class="badge text-bg-success">Active</span>' : '<span class="badge text-bg-secondary">Inactive</span>');
+  const rows = [['Court ID', c.code], ['Location', [c.address, c.city, c.district, c.state].filter(Boolean).join(', ') || '-'], ['Judge', c.judge || '-'], ['Court room', c.room || '-'],
+    ['Contact', [c.phone, c.email].filter(Boolean).join(' · ') || '-'], ['Working days', `${c.working_days}, ${c.opens}-${c.closes}`], ['Notes', c.notes || '-']];
+  $('dBody').innerHTML = `<div class="row g-2 mb-3">${[['Total cases', st.total], ['Active', st.active], ['Pending', st.pending], ['Closed', st.closed], ['Disposed', st.disposed], ["Today's hearings", st.today], ['Upcoming', st.upcoming]]
+      .map(([a, b]) => `<div class="col-4 col-md-2"><div class="stat"><small>${a}</small><h4>${b}</h4></div></div>`).join('')}</div>
+    <dl class="row small mb-3">${rows.map(([k, v]) => `<dt class="col-sm-3 text-secondary fw-normal">${k}</dt><dd class="col-sm-9">${esc(v)}</dd>`).join('')}</dl>
+    ${map ? `<a class="btn btn-sm btn-outline-secondary mb-3" href="${map}" target="_blank" rel="noopener"><i class="bi bi-geo-alt me-1"></i>Open in maps</a>` : ''}
+    <h6>Cases in this court</h6>${d.cases.length ? `<div class="tbl mb-3" style="max-height:200px;overflow:auto"><table class="table table-sm mb-0"><tbody>${d.cases.map(x =>
+      `<tr><td><a href="/static/workspace.html?id=${x.id}" class="text-decoration-none">${esc(x.case_no)}</a></td><td>${esc(x.title)}</td><td>${esc(x.client)}</td><td>${esc(x.status)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="text-secondary small mb-3">No cases yet.</div>'}
+    <h6>Upcoming hearings</h6>${d.hearings.length ? d.hearings.map(h => `<div class="d-flex justify-content-between border-bottom py-1 small"><span><b>${esc(h.case_no)}</b> ${esc(h.title)}</span><span class="text-nowrap">${dtFmt(h.at)}</span></div>`).join('') : '<div class="text-secondary small">No upcoming hearings.</div>'}`;
+  $('dFoot').innerHTML = `<a class="btn btn-outline-secondary" href="/static/my-courts.html#court=${c.id}">Cases in this court</a>
+    <a class="btn btn-outline-secondary" href="/static/hearings.html?court=${c.id}&view=calendar">Hearing calendar</a>
+    <button class="btn btn-navy" onclick="dm.hide();edit(${c.id})">Edit</button>`;
+  dm.show();
+}
+load();
+</script></body></html>

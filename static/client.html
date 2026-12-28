@@ -1,0 +1,480 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Client</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="/static/vendor/bootstrap.min.css" rel="stylesheet">
+<link href="/static/vendor/bootstrap-icons.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+.pcard,.sc,.stat{background:#fff;border:1px solid #E6DFE6;border-radius:14px}
+.pcard{overflow:hidden}.pc-band{height:64px;background:#3E263F;position:relative}.pc-band:after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:#B49A65}
+.pc-body{display:flex;flex-wrap:wrap;gap:16px;padding:0 20px 18px;align-items:flex-start}
+.pc-av{margin-top:-42px;flex:none}.pc-av img,.ini{width:84px;height:84px;border-radius:50%;border:4px solid #fff;object-fit:cover}
+.ini{background:#B49A65;color:#fff;font-size:28px;font-weight:600;display:flex;align-items:center;justify-content:center}
+.pc-info{flex:1;min-width:240px;padding-top:12px}.pc-info h2{font-size:24px}
+.idchip{background:#EDE7EC;color:#3E263F;border-radius:6px;padding:2px 10px;font-size:13px;font-weight:600}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;border-radius:14px;padding:3px 10px}
+.chip-green{background:#E3F3EA;color:#1E7A4B}.chip-gold{background:#F3ECDD;color:#7A6232}.chip-grey{background:#EEE9EE;color:#6E6272}
+.pc-meta{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:10px;font-size:14px;color:#3D3640}.pc-meta i{color:#B49A65;margin-right:6px}
+.pc-actions{display:flex;flex-wrap:wrap;gap:8px;padding-top:12px}
+.stat{padding:14px 16px;height:100%;display:flex;align-items:center;gap:12px}.stat .ic{width:40px;height:40px;border-radius:10px;background:#EDE7EC;color:#3E263F;display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+.stat small{color:#6E6272}.stat h4{font-size:20px;font-weight:700;margin:0;color:#3E263F}
+.sc{margin-bottom:16px;overflow:hidden}.sc-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px;border-bottom:1px solid #EEE9EE}
+.sc-h h4{margin:0;font-size:18px;display:flex;align-items:center;gap:8px}.sc-h h4 i{color:#B49A65}
+.cnt{background:#EDE7EC;color:#3E263F;border-radius:10px;font-size:12px;padding:1px 8px;font-weight:600}
+.sc th{background:#F7F5F0;color:#3D3640;font-size:13px;font-weight:600;border:0}.sc td{font-size:14px}
+.li{display:flex;gap:12px;padding:12px 16px;border-bottom:1px solid #F1ECF1}.li:last-child{border:0}.li-b{min-width:0}
+.dt{flex:none;width:48px;text-align:center;background:#3E263F;color:#fff;border-radius:8px;padding:5px 0;height:fit-content}.dt b{display:block;font-size:18px;line-height:1.1}.dt span{font-size:11px;text-transform:uppercase;color:#B49A65}
+.ai{flex:none;width:36px;height:36px;border-radius:50%;background:#EDE7EC;color:#3E263F;display:flex;align-items:center;justify-content:center}
+.empty{padding:22px;text-align:center;color:#88758A;font-size:14px}.empty i{display:block;font-size:24px;margin-bottom:4px}
+.sc.notes{background:#F7F5F0}
+[data-bs-theme=dark] .pcard,[data-bs-theme=dark] .sc,[data-bs-theme=dark] .stat{background:#2E1E30;border-color:#43304A}
+[data-bs-theme=dark] .sc.notes{background:#241526}[data-bs-theme=dark] .pc-meta,[data-bs-theme=dark] .sc th{color:#EDE7EC;background:#241526}
+[data-bs-theme=dark] .pc-av img,[data-bs-theme=dark] .ini{border-color:#2E1E30}[data-bs-theme=dark] .stat h4,[data-bs-theme=dark] .cnt,[data-bs-theme=dark] .idchip{color:#fff;background:#43304A}
+.ptabs{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid #E6DFE6;margin:6px 0 16px}.ptabs button{border:0;background:none;padding:10px 14px;font-size:14px;font-weight:500;color:#6E6272;white-space:nowrap;border-bottom:3px solid transparent;margin-bottom:-1px}
+.ptabs button:hover{color:#3E263F}.ptabs button.on{color:#3E263F;border-bottom-color:#B49A65;font-weight:600}.bub{max-width:78%;padding:8px 12px;border-radius:12px;font-size:14px;background:#F3EEF3}.bub.mine{background:#3E263F;color:#fff;margin-left:auto}
+.ae{display:flex;gap:12px;border-bottom:1px solid #EEE9EE;padding:9px 0}.ae i{color:#B49A65;margin-top:3px}
+[data-bs-theme=dark] .ptabs button.on{color:#fff}[data-bs-theme=dark] .bub{background:#3A2A3C}
+</style>
+</head><body>
+<main class="main">
+  <a href="/static/clients.html" class="text-decoration-none small"><i class="bi bi-arrow-left"></i> Clients</a>
+  <div class="pcard my-2"><div class="pc-band"></div><div class="pc-body">
+    <div class="pc-av" id="avBox"></div>
+    <div class="pc-info">
+      <div class="d-flex flex-wrap align-items-center gap-2"><h2 class="fw-bold m-0" id="nm"></h2><span class="idchip" id="idChip"></span></div>
+      <div class="d-flex flex-wrap gap-2 mt-2" id="chips"></div>
+      <div class="pc-meta" id="meta"></div>
+    </div>
+    <div class="pc-actions">
+      <a id="msg" class="btn btn-navy" href="#"><i class="bi bi-chat-dots me-1"></i>Message</a>
+      <button class="btn btn-outline-secondary" id="editBtn"><i class="bi bi-pencil me-1"></i>Edit</button>
+      <button class="btn btn-outline-secondary" id="exBtn"><i class="bi bi-download me-1"></i>Download file</button>
+      <button class="btn btn-outline-secondary" id="arBtn"><i class="bi bi-archive me-1"></i>Archive</button>
+      <button class="btn btn-outline-danger" id="delBtn"><i class="bi bi-trash me-1"></i>Delete</button></div>
+  </div></div>
+  <div class="row g-3 mb-3" id="cards"></div>
+  <div id="gaps"></div>
+  <div class="ptabs" id="ptabs"></div>
+  <div class="ppane" data-p="overview"><div class="row g-3"><div class="col-lg-7">
+      <div class="sc"><div class="sc-h"><h4><i class="bi bi-briefcase"></i>Cases <span class="cnt" id="cntCases"></span></h4>
+        <a class="btn btn-navy btn-sm" id="newCase" href="/static/new-case.html"><i class="bi bi-plus-lg me-1"></i>New case</a></div>
+        <div style="overflow-x:auto"><table class="table mb-0 align-middle"><thead><tr><th>Case No.</th><th>Title</th><th>Category</th><th>Status</th><th>Started</th><th>Ended</th><th>Time taken</th><th>What happened</th></tr></thead><tbody id="cases"></tbody></table></div></div>
+
+    </div><div class="col-lg-5">
+      <div class="sc"><div class="sc-h"><h4><i class="bi bi-calendar-event"></i>Upcoming hearings <span class="cnt" id="cntH"></span></h4></div><div id="hlist"></div></div>
+      <div class="sc notes d-none" id="notesBox"><div class="sc-h"><h4><i class="bi bi-lock"></i>Private notes</h4></div>
+        <div class="p-3"><div class="small text-secondary mb-2">Only you can see these. They are never shown to the client.</div><div id="noteText" style="white-space:pre-wrap"></div></div></div>
+
+    </div></div></div>
+  <div class="ppane d-none" data-p="cases">
+      <div class="sc"><div class="sc-h"><h4><i class="bi bi-briefcase"></i>Cases <span class="cnt" id="cntCases2"></span></h4>
+        <a class="btn btn-navy btn-sm" id="newCase2" href="/static/new-case.html"><i class="bi bi-plus-lg me-1"></i>New case</a></div>
+        <div style="overflow-x:auto"><table class="table mb-0 align-middle"><thead><tr><th>Case No.</th><th>Title</th><th>Category</th><th>Status</th><th>Started</th><th>Ended</th><th>Time taken</th><th>What happened</th></tr></thead><tbody id="cases2"></tbody></table></div></div>
+
+  </div>
+  <div class="ppane d-none" data-p="documents">
+      <div class="alert alert-light border small mb-3"><b>How documents work.</b>
+        <b>Required documents</b> come from the case type. The <b>client uploads</b> them from their portal and you review them.
+        <b>Requested documents</b> are extra papers you ask the client for. <b>Case documents</b> (petition, court orders, judgment) are uploaded by you, and the client only sees them if you share them.</div>
+      <div class="sc"><div class="sc-h"><h4><i class="bi bi-list-check"></i>Required documents <small class="text-secondary fw-normal ms-1">(the client uploads these)</small></h4><div id="remindBtns"></div></div>
+        <div style="overflow-x:auto"><table class="table mb-0 align-middle"><thead><tr><th>Case</th><th>Document</th><th>Who uploads</th><th>Status</th><th></th></tr></thead><tbody id="chk"></tbody></table></div>
+        <input type="file" id="chkFile" class="d-none" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"></div>
+      <div class="sc"><div class="sc-h"><h4><i class="bi bi-envelope-paper"></i>Requested documents</h4>
+        <button class="btn btn-outline-secondary btn-sm" id="reqBtn"><i class="bi bi-envelope-paper me-1"></i>Request document</button></div>
+        <div style="overflow-x:auto"><table class="table mb-0 align-middle">
+    <thead><tr><th>Document</th><th>Case</th><th>Due</th><th>Status</th><th></th></tr></thead><tbody id="reqs"></tbody></table></div></div>
+      <div class="sc"><div class="sc-h"><h4><i class="bi bi-folder2-open"></i>Documents</h4>
+        <button class="btn btn-navy btn-sm" id="upBtn"><i class="bi bi-upload me-1"></i>Upload for this client</button></div>
+        <div style="overflow-x:auto"><table class="table mb-0 align-middle">
+    <thead><tr><th>Document</th><th>Case</th><th>Category</th><th>Uploaded by</th><th>Status</th><th>Uploaded</th><th></th></tr></thead><tbody id="docs"></tbody></table></div></div>
+
+  </div>
+  <div class="ppane d-none" data-p="messages"><div class="sc"><div class="sc-h"><h4><i class="bi bi-chat-dots"></i>Messages</h4><a class="btn btn-outline-secondary btn-sm" id="msgFull" href="#">Open full inbox</a></div>
+    <div class="p-3"><div class="small text-secondary mb-2">One private conversation with this client. It covers all of their cases.</div>
+    <div id="thread" class="d-flex flex-column gap-2 mb-3" style="max-height:420px;overflow:auto"></div>
+    <form id="msgForm" class="d-flex gap-2 align-items-center"><label class="btn btn-outline-secondary m-0" for="msgFile" title="Attach a file"><i class="bi bi-paperclip"></i></label>
+      <input type="file" id="msgFile" class="d-none" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+      <input id="msgText" class="form-control" maxlength="2000" placeholder="Write a message..." aria-label="Message"><button class="btn btn-navy">Send</button></form>
+    <div class="small text-secondary mt-1 d-none" id="msgFileName"></div></div></div></div>
+  <div class="ppane d-none" data-p="money"><div class="row g-3 mb-3" id="moneyTiles"></div>
+    <div class="sc"><div class="sc-h"><h4><i class="bi bi-cash-coin"></i>Fees and payments (all cases)</h4><button class="btn btn-navy btn-sm" onclick="openPay()"><i class="bi bi-plus-lg me-1"></i>Add fee</button></div><div style="overflow-x:auto"><table class="table mb-0 align-middle"><thead><tr><th>Case</th><th>Item</th><th>Amount</th><th>Paid</th><th>Due</th><th>Status</th><th style="width:150px"></th></tr></thead><tbody id="payRows"></tbody></table></div></div>
+    <div class="sc"><div class="sc-h"><h4><i class="bi bi-receipt"></i>Case expenses</h4><button class="btn btn-navy btn-sm" onclick="openExp()"><i class="bi bi-plus-lg me-1"></i>Add expense</button></div><div style="overflow-x:auto"><table class="table mb-0 align-middle"><thead><tr><th>Date</th><th>Case</th><th>Expense</th><th>Amount</th><th>Status</th></tr></thead><tbody id="expRows"></tbody></table></div></div></div>
+  <div class="ppane d-none" data-p="meetings">
+    <div class="sc"><div class="sc-h"><h4><i class="bi bi-calendar-event"></i>Appointments with this client</h4><button class="btn btn-navy btn-sm" onclick="openAppt()"><i class="bi bi-plus-lg me-1"></i>Add appointment</button></div>
+      <div id="apptList" class="p-3"></div></div>
+      <div class="sc"><div class="sc-h"><h4><i class="bi bi-clock-history"></i>Appointment history <span class="cnt" id="cntA"></span></h4></div><div id="alist"></div></div>
+
+  </div>
+  <div class="ppane d-none" data-p="updates"><div class="sc"><div class="sc-h"><h4><i class="bi bi-signpost-split"></i>Case updates the client sees</h4><button class="btn btn-navy btn-sm" onclick="openUpd()"><i class="bi bi-plus-lg me-1"></i>Post case update</button></div>
+    <div class="px-3 pt-3 small text-secondary">Each update is shown to the client on their case page (stage tracker and latest update) and they get a notification.</div><div id="updList" class="p-3"></div></div></div>
+  <div class="ppane d-none" data-p="tasks"><div class="sc"><div class="sc-h"><h4><i class="bi bi-check2-square"></i>Tasks</h4><button class="btn btn-navy btn-sm" onclick="openTask()"><i class="bi bi-plus-lg me-1"></i>Add task</button></div>
+    <div style="overflow-x:auto"><table class="table mb-0 align-middle"><thead><tr><th></th><th>Task</th><th>Case</th><th>Due</th><th>For</th></tr></thead><tbody id="taskRows"></tbody></table></div></div></div>
+  <div class="ppane d-none" data-p="activity"><div class="sc"><div class="sc-h"><h4><i class="bi bi-clock-history"></i>Everything that happened for this client</h4></div><div id="actList" class="p-3"></div></div></div>
+</main>
+
+<div class="modal fade" id="m"><div class="modal-dialog"><form class="modal-content" id="f">
+  <div class="modal-header"><h5 class="modal-title">Edit Client</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body">
+    <label class="form-label" for="en">Name</label><input id="en" class="form-control mb-2" placeholder="Full name" required minlength="2" maxlength="100">
+    <label class="form-label" for="ep">Phone</label><input id="ep" class="form-control mb-2" placeholder="Phone" maxlength="20" pattern="[0-9+\-\s]{0,20}">
+    <label class="form-label" for="ee">Email</label><input id="ee" type="email" class="form-control mb-2" placeholder="Email" maxlength="120">
+    <label class="form-label" for="ead">Address</label><input id="ead" class="form-control mb-2" maxlength="300">
+    <label class="form-label" for="eno">Private notes</label><textarea id="eno" class="form-control" rows="2" maxlength="1000"></textarea></div>
+  <div class="modal-footer"><button class="btn btn-navy">Save changes</button></div></form></div></div>
+
+<div class="modal fade" id="um"><div class="modal-dialog"><form class="modal-content" id="uf">
+  <div class="modal-header"><h5 class="modal-title">Upload Document</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body">
+    <label class="small text-secondary">Case</label><select id="ucase" class="form-select mb-2" required></select>
+    <label class="small text-secondary">Category</label><select id="ucat" class="form-select mb-2"></select>
+    <input type="file" id="ufile" class="form-control" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" required></div>
+  <div class="modal-footer"><button class="btn btn-navy" id="ubtn">Upload</button></div></form></div></div>
+
+<div class="modal fade" id="rm"><div class="modal-dialog"><form class="modal-content" id="rf">
+  <div class="modal-header"><h5 class="modal-title">Request a Document</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body">
+    <label class="small text-secondary">Case</label><select id="rcase" class="form-select mb-2" required></select>
+    <label class="small text-secondary">Document needed</label><select id="rcat" class="form-select mb-2"></select>
+    <label class="small text-secondary">Due date</label><input id="rdue" type="date" class="form-control mb-2" required>
+    <textarea aria-label="Note for the client" id="rnote" class="form-control" rows="2" maxlength="300" placeholder="Instructions for the client (optional)"></textarea></div>
+  <div class="modal-footer"><button class="btn btn-navy">Send request</button></div></form></div></div>
+
+
+<div class="modal fade" id="mdl"><div class="modal-dialog"><form class="modal-content" id="mf">
+  <div class="modal-header"><h5 class="modal-title" id="mT"></h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body row g-3" id="mB"></div>
+  <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-navy" id="mOk">Save</button></div>
+</form></div></div>
+<script src="/static/vendor/bootstrap.bundle.min.js"></script>
+<script src="/static/shell.js"></script>
+<script>
+shell('clients');
+const $ = id => document.getElementById(id);
+const id = new URLSearchParams(location.search).get('id');
+const modal = new bootstrap.Modal($('m')), um = new bootstrap.Modal($('um')), rm = new bootstrap.Modal($('rm'));
+const CATS = ['Identity Proof', 'Agreements', 'Evidence', 'Court Orders', 'Legal Notices', 'Other'];
+const STATUSES = ['Uploaded', 'Under Review', 'Reviewed', 'Approved', 'Rejected', 'Correction', 'Submitted'];
+const SLABEL = { Uploaded: 'Awaiting review', 'Under Review': 'Under review', Reviewed: 'Reviewed', Approved: 'Approved', Rejected: 'Rejected', Correction: 'Requires correction', Submitted: 'Submitted', Required: 'Not uploaded yet' };
+const SBADGE = { Required: 'danger', Uploaded: 'warning', 'Under Review': 'warning', Reviewed: 'success', Approved: 'success', Rejected: 'danger', Correction: 'warning', Submitted: 'info' };
+const WHO = { client: '<span class="badge text-bg-warning">Client</span>', lawyer: '<span class="badge text-bg-secondary">You</span>' };
+const color = { Active: 'success', New: 'primary', Pending: 'warning', 'On Hold': 'secondary', Closed: 'dark', Disposed: 'dark', Draft: 'light', Filed: 'primary', 'In Progress': 'info', Adjourned: 'warning' };
+const RB = { open: 'warning', overdue: 'danger', fulfilled: 'success' };
+const opts = a => a.map(x => `<option>${x}</option>`).join('');
+$('ucat').innerHTML = opts(CATS); $('rcat').innerHTML = opts(CATS);
+const safe = s => esc(s).replace(/'/g, '');
+const fmt = b => b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+const localDay = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+let C;
+
+async function load() {
+  try { C = await api('/api/clients/' + id); } catch (e) { return toast(e.message, 'danger'); }
+  document.title = C.name + ' | Client';
+  const ini = n => n.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
+  $('avBox').innerHTML = C.user_id ? avt(C.user_id, C.name, 84) : `<div class="ini">${esc(ini(C.name))}</div>`;
+  $('nm').textContent = C.name; $('idChip').textContent = C.code;
+  $('chips').innerHTML = (C.archived ? '<span class="chip chip-grey"><i class="bi bi-archive"></i>Archived</span>' : '<span class="chip chip-green"><i class="bi bi-check-circle"></i>Active client</span>')
+    + (C.portal ? '<span class="chip chip-gold"><i class="bi bi-person-check"></i>Portal account linked</span>'
+                : '<span class="chip chip-grey" title="Add their email. They register with it to get a portal account."><i class="bi bi-person-dash"></i>No portal account yet</span>');
+  $('meta').innerHTML = [['telephone', C.phone], ['envelope', C.email], ['geo-alt', C.address], ['calendar-check', C.registered ? 'Registered ' + C.registered : 'Registration date not recorded']]
+    .filter(x => x[1]).map(([i, t]) => `<span><i class="bi bi-${i}"></i>${esc(t)}</span>`).join('');
+  $('arBtn').innerHTML = `<i class="bi bi-archive me-1"></i>${C.archived ? 'Unarchive' : 'Archive'}`;
+  document.title = C.name + ' | Client';
+  $('newCase').href = '/static/new-case.html?client=' + C.id;
+  $('msg').href = '/static/messages.html?client=' + C.id; $('msg').classList.toggle('disabled', !C.portal);
+  const open = C.cases.filter(c => !['Closed', 'Disposed'].includes(c.status)).length;
+  $('cards').innerHTML = [['briefcase', 'Cases', C.cases.length], ['folder2-open', 'Open cases', open], ['cash-coin', 'Paid', money(C.paid)], ['hourglass-split', 'Outstanding', money(C.pending)]]
+    .map(([i, a, b]) => `<div class="col-6 col-lg-3"><div class="stat"><div class="ic"><i class="bi bi-${i}"></i></div><div><small>${a}</small><h4>${esc(b)}</h4></div></div></div>`).join('');
+  $('cntCases').textContent = C.cases.length; $('cntH').textContent = (C.hearings || []).length; $('cntA').textContent = (C.appointments || []).length;
+  $('hlist').innerHTML = (C.hearings || []).map(h => { const w = h.at.split(' ');
+    return `<div class="li"><div class="dt"><b>${esc(w[0])}</b><span>${esc(w[1])}</span></div><div class="li-b"><div class="fw-medium">${esc(h.case_no)} <span class="text-secondary fw-normal">· ${esc(w[w.length - 1])}</span></div>
+      <div class="small text-secondary">${esc(h.court) || 'Court not set'}${h.purpose ? ' · ' + esc(h.purpose) : ''}</div></div></div>`; }).join('')
+    || '<div class="empty"><i class="bi bi-calendar2-x"></i>No upcoming hearings</div>';
+  const AB = { Pending: 'warning', Accepted: 'success', Confirmed: 'success', Rejected: 'danger', Cancelled: 'secondary', Declined: 'danger' };
+  const MI = { online: 'camera-video', office: 'building', phone: 'telephone' };
+  $('alist').innerHTML = (C.appointments || []).map(a => `<div class="li"><div class="ai"><i class="bi bi-${MI[String(a.mode).toLowerCase()] || 'calendar-check'}"></i></div>
+      <div class="li-b"><div class="fw-medium">${esc(a.when)} <span class="badge text-bg-${AB[a.status] || 'secondary'} ms-1">${esc(a.status)}</span></div>
+      <div class="small text-secondary">${esc(a.mode) || 'Consultation'}${a.note ? ' · ' + esc(a.note) : ''}</div></div></div>`).join('')
+    || '<div class="empty"><i class="bi bi-calendar2-x"></i>No appointments yet</div>';
+  $('notesBox').classList.toggle('d-none', !C.notes); $('noteText').textContent = C.notes || '';
+  $('cases').innerHTML = C.cases.map(c => `<tr><td>${esc(c.case_no)}</td>
+    <td class="fw-semibold"><a class="text-decoration-none" href="/static/workspace.html?id=${c.id}">${esc(c.title)}</a></td>
+    <td>${esc(c.category)}</td><td><span class="badge text-bg-${color[c.status] || 'secondary'}">${esc(c.status)}</span></td>
+    <td class="text-nowrap">${esc(c.started)}</td><td class="text-nowrap">${esc(c.closed) || '<span class="text-secondary">Running</span>'}</td>
+    <td>${esc(c.duration)}</td>
+    <td class="small">${c.outcome ? `<span class="badge text-bg-${c.outcome === 'won' ? 'success' : 'danger'} me-1">${c.outcome === 'won' ? 'Won' : 'Lost'}</span>` : ''}${esc((c.result || '').slice(0, 90))}${(c.result || '').length > 90 ? '…' : ''}</td></tr>`).join('')
+    || '<tr><td colspan="8" class="text-center text-secondary py-4">No cases yet</td></tr>';
+  $('cntCases2').textContent = C.cases.length; $('newCase2').href = '/static/new-case.html?client=' + C.id; $('cases2').innerHTML = $('cases').innerHTML;
+  if (ptab === 'messages') loadThread();
+  refreshDocs();
+}
+const refreshDocs = () => Promise.all([loadDocs(), loadReqs()]);
+
+async function loadReqs() {
+  const l = await api('/api/doc-requests?client_id=' + id);
+  $('reqs').innerHTML = l.map(r => `<tr><td class="fw-semibold">${esc(r.category)}<div class="small text-secondary fw-normal">${esc(r.note)}</div></td>
+    <td>${esc(r.case_no)}</td><td>${r.due}</td><td><span class="badge text-bg-${RB[r.state]}">${r.state}</span></td>
+    <td class="text-end">${r.state !== 'fulfilled' ? `<button class="btn btn-sm btn-outline-danger" title="Withdraw request" onclick="delReq(${r.id})"><i class="bi bi-x-lg"></i></button>` : ''}</td></tr>`).join('')
+    || '<tr><td colspan="5" class="text-center text-secondary py-3">No document requests for this client</td></tr>';
+}
+async function loadDocs() {
+  const [docs, miss] = await Promise.all([api('/api/documents?client_id=' + id), api('/api/documents/missing')]);
+  const gaps = miss.filter(m => m.client_id === +id);
+  $('gaps').innerHTML = gaps.length ? `<div class="alert alert-warning mt-3 mb-0"><b><i class="bi bi-exclamation-triangle me-2"></i>Missing documents</b><ul class="mb-0 mt-1">
+    ${gaps.map(g => `<li>${esc(g.case_no)}: <b>${g.missing.map(esc).join(', ')}</b></li>`).join('')}</ul></div>` : '';
+  $('docs').innerHTML = docs.map(d => `<tr><td class="fw-semibold">${esc(d.name)} <small class="text-secondary fw-normal">${fmt(d.size)}</small></td>
+    <td>${esc(d.case_no)}</td><td>${esc(d.category)}</td><td>${WHO[d.by] || '<span class="text-muted">-</span>'}</td>
+    <td><select class="form-select form-select-sm" style="width:170px" onchange="setStatus(${d.id},this.value,this)">${STATUSES.map(s => `<option value="${s}" ${s === d.status ? 'selected' : ''}>${SLABEL[s]}</option>`).join('')}</select></td>
+    <td>${d.uploaded}</td><td class="text-end text-nowrap">
+      <button class="btn btn-sm btn-outline-secondary" title="Preview" onclick="previewFile('/api/documents/${d.id}/preview','${safe(d.name)}')"><i class="bi bi-zoom-in"></i></button>
+      <button class="btn btn-sm ${d.shared ? 'btn-success' : 'btn-outline-secondary'}" title="${d.shared ? 'Shared with client' : 'Share with client'}" onclick="share(${d.id})"><i class="bi bi-eye${d.shared ? '' : '-slash'}"></i></button>
+      <button class="btn btn-sm btn-outline-secondary" title="Download" onclick="getFile('/api/documents/${d.id}/download','${safe(d.name)}')"><i class="bi bi-download"></i></button>
+      <button class="btn btn-sm btn-outline-danger" title="Delete" onclick="delDoc(${d.id})"><i class="bi bi-trash"></i></button></td></tr>`).join('')
+    || '<tr><td colspan="7" class="text-center text-secondary py-4">No documents for this client yet</td></tr>';
+  loadChecklist();
+}
+const act = async (fn, ok) => { try { await fn(); if (ok) toast(ok); } catch (e) { toast(e.message, 'danger'); } };
+const setStatus = async (d, status, el) => {
+  try {
+    if (status === 'Uploaded') await api('/api/documents/' + d, 'PATCH', { status });
+    else {
+      let remarks = '';
+      if (status === 'Rejected' || status === 'Correction') {
+        remarks = (prompt(status === 'Rejected' ? 'Why is this document rejected? The client will see this.' : 'What must the client correct? The client will see this.') || '').trim();
+        if (remarks.length < 3) { toast('A remark is needed for this status', 'warning'); refreshDocs(); return; }
+      }
+      await api(`/api/documents/${d}/review`, 'POST', { status, remarks });
+    }
+    toast('Status updated' + (status === 'Uploaded' || status === 'Under Review' || status === 'Submitted' ? '' : ' and the client was notified'));
+    if (typeof refreshDocs === 'function') refreshDocs(); else if (typeof loadAll === 'function') loadAll();
+  } catch (e) { toast(e.message, 'danger'); }
+};
+const share = d => act(async () => { const r = await api(`/api/documents/${d}/share`, 'PATCH'); toast(r.shared ? 'Shared with client' : 'Hidden from client'); await loadDocs(); });
+const delDoc = d => confirm('Delete this document permanently?') && act(async () => { await api('/api/documents/' + d, 'DELETE'); toast('Document deleted'); await refreshDocs(); });
+const delReq = r => confirm('Withdraw this request?') && act(async () => { await api('/api/doc-requests/' + r, 'DELETE'); toast('Request withdrawn'); await loadReqs(); });
+
+const caseOpts = () => C.cases.map(c => `<option value="${c.id}">${esc(c.case_no)} - ${esc(c.title)}</option>`).join('');
+$('upBtn').onclick = () => {
+  if (!C.cases.length) return toast('Create a case for this client first', 'warning');
+  $('ucase').innerHTML = caseOpts(); $('uf').reset(); um.show();
+};
+$('reqBtn').onclick = () => {
+  if (!C.cases.length) return toast('Create a case for this client first', 'warning');
+  $('rcase').innerHTML = caseOpts(); $('rf').reset(); $('rdue').min = localDay(); rm.show();
+};
+$('uf').onsubmit = async e => {
+  e.preventDefault(); const file = $('ufile').files[0];
+  if (!file) return;
+  if (file.size > 10 * 1024 * 1024) return toast('File exceeds 10 MB', 'danger');
+  const fd = new FormData(); fd.append('case_id', $('ucase').value); fd.append('category', $('ucat').value); fd.append('file', file);
+  $('ubtn').disabled = true;
+  try {
+    const r = await fetch('/api/documents', { method: 'POST', body: fd, headers: { Authorization: 'Bearer ' + me.access_token } });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(typeof d.detail === 'string' ? d.detail : 'Upload failed');
+    um.hide(); toast('Document uploaded'); refreshDocs();
+  } catch (err) { toast(err.message, 'danger'); } finally { $('ubtn').disabled = false; }
+};
+$('rf').onsubmit = async e => {
+  e.preventDefault();
+  try { await api(`/api/cases/${$('rcase').value}/doc-requests`, 'POST', { category: $('rcat').value, due_date: $('rdue').value, note: $('rnote').value });
+    rm.hide(); toast('Request sent'); loadReqs();
+  } catch (x) { toast(x.message, 'danger'); }
+};
+$('editBtn').onclick = () => { $('en').value = C.name; $('ep').value = C.phone; $('ee').value = C.email; $('ead').value = C.address || ''; $('eno').value = C.notes || ''; modal.show(); };
+$('f').onsubmit = async e => {
+  e.preventDefault();
+  try { await api('/api/clients/' + id, 'PUT', { name: $('en').value, phone: $('ep').value, email: $('ee').value, address: $('ead').value, notes: $('eno').value });
+    modal.hide(); toast('Client updated'); load();
+  } catch (x) { toast(x.message, 'danger'); }
+};
+
+// ----- download file, archive, delete -----
+$('exBtn').onclick = () => getFile(`/api/clients/${id}/export`, `client-${id}-file.zip`);
+$('arBtn').onclick = async () => {
+  const to = !C.archived;
+  if (!confirm(to ? 'Archive this client? They are hidden from active lists, and all records are kept.' : 'Restore this client to your active list?')) return;
+  try { await api(`/api/clients/${id}/archive`, 'PATCH', { archived: to }); toast(to ? 'Client archived' : 'Client restored'); load(); }
+  catch (e) { toast(e.message, 'danger'); }
+};
+$('delBtn').onclick = async () => {
+  if (confirm("Download this client's complete file (documents, receipts, timeline) before deleting?"))
+    await getFile(`/api/clients/${id}/export`, `client-${id}-file.zip`);
+  const t = prompt(`This permanently deletes ${C.name}, all their cases, documents, payments, receipts and messages. It cannot be undone.\n\nType the client's name to confirm:`);
+  if (t === null) return;
+  if (t.trim().toLowerCase() !== C.name.toLowerCase()) return toast('Name did not match. Nothing was deleted.', 'warning');
+  try { await api('/api/clients/' + id, 'DELETE'); location = '/static/clients.html'; }
+  catch (e) { toast(e.message, 'danger'); }
+};
+load();
+
+// ---------- client panel tabs: everything about this one client in one place
+const PT = [['overview', 'Overview', 'grid'], ['cases', 'Cases', 'briefcase'], ['updates', 'Case Updates', 'signpost-split'], ['documents', 'Documents', 'folder2-open'], ['messages', 'Messages', 'chat-dots'],
+  ['tasks', 'Tasks', 'check2-square'], ['meetings', 'Appointments', 'calendar-check'], ['money', 'Payments & Expenses', 'cash-coin'], ['activity', 'Activity', 'clock-history']];
+let ptab = (location.hash || '#overview').slice(1), PD = null, loaded = {};
+const inr = n => '\u20B9' + Number(n || 0).toLocaleString('en-IN');
+function drawPT() {
+  $('ptabs').innerHTML = PT.map(([k, l, i]) => `<button class="${k === ptab ? 'on' : ''}" onclick="goPT('${k}')"><i class="bi bi-${i} me-1"></i>${l}</button>`).join('');
+  document.querySelectorAll('.ppane').forEach(p => p.classList.toggle('d-none', p.dataset.p !== ptab));
+}
+async function goPT(k) {
+  ptab = k; history.replaceState(null, '', '#' + k); drawPT();
+  if (k === 'messages') loadThread();
+  if (['money', 'activity', 'updates', 'tasks', 'meetings'].includes(k)) loadPanel();
+}
+async function loadThread() {
+  if (!C || !C.portal) { $('thread').innerHTML = '<div class="empty"><i class="bi bi-chat-dots"></i>This client has no portal account yet, so messaging is not available.</div>'; $('msgForm').classList.add('d-none'); return; }
+  $('msgFull').href = '/static/messages.html?client=' + id;
+  try { const t = await api('/api/chat/' + id);
+    $('thread').innerHTML = t.messages.map(m => `<div class="bub ${m.mine ? 'mine' : ''}">${esc(m.body)}${m.doc ? `<div class="small mt-1"><i class="bi bi-paperclip"></i> ${esc(m.doc.name)}</div>` : ''}<div class="small opacity-75">${dtFmt(m.at)}</div></div>`).join('')
+      || '<div class="empty"><i class="bi bi-chat-dots"></i>No messages yet</div>';
+    $('thread').scrollTop = $('thread').scrollHeight;
+  } catch (e) { toast(e.message, 'danger'); }
+}
+$('msgFile').onchange = () => { const f = $('msgFile').files[0]; $('msgFileName').classList.toggle('d-none', !f); $('msgFileName').textContent = f ? 'Attached: ' + f.name : ''; };
+$('msgForm').onsubmit = async e => {
+  e.preventDefault(); const b = $('msgText').value.trim(), f = $('msgFile').files[0]; if (!b && !f) return;
+  try {
+    if (f) {
+      const fd = new FormData(); fd.append('file', f); fd.append('body', b);
+      const r = await fetch('/api/chat/' + id + '/upload', { method: 'POST', headers: { Authorization: 'Bearer ' + me.access_token }, body: fd });
+      const j = await r.json(); if (!r.ok) throw new Error(typeof j.detail === 'string' ? j.detail : 'The file could not be sent');
+    } else await api('/api/chat/' + id, 'POST', { body: b });
+    $('msgText').value = ''; $('msgFile').value = ''; $('msgFileName').classList.add('d-none'); loadThread(); refreshDocs();
+  } catch (x) { toast(x.message, 'danger'); }
+};
+async function loadPanel() {
+  try { PD = await api('/api/clients/' + id + '/panel'); } catch (e) { return toast(e.message, 'danger'); }
+  const p = PD.payments, x = PD.expenses;
+  $('moneyTiles').innerHTML = [['Total fees', p.total], ['Received', p.paid], ['Outstanding', p.total - p.paid], ['Case expenses', x.total]]
+    .map(([a, b]) => `<div class="col-6 col-lg-3"><div class="stat"><div><small>${a}</small><h4>${inr(b)}</h4></div></div></div>`).join('');
+  $('payRows').innerHTML = p.items.map(r => `<tr><td><a class="text-decoration-none" href="/static/workspace.html?id=${r.case_id}#money">${esc(r.case_no)}</a></td><td>${esc(r.kind)}<div class="small text-secondary">${esc(r.description)}</div></td><td>${inr(r.amount)}</td><td>${inr(r.paid)}</td><td>${r.due ? dateFmt(r.due) : '-'}</td><td>${esc(r.status)}${r.method && r.paid > 0 ? `<div class="small text-secondary">${esc(r.method)}${r.reference ? ' · ' + esc(r.reference) : ''}</div>` : ''}${r.claim ? `<div class="small mt-1 p-1 px-2 rounded" style="background:#FFF4D6">Client says they paid <b>${inr(r.claim.amount)}</b> by ${esc(r.claim.method)}${r.claim.ref ? ' (' + esc(r.claim.ref) + ')' : ''}. Please confirm.</div>` : ''}</td>
+    <td class="text-nowrap"><button class="btn btn-sm btn-outline-secondary" onclick="getFile('/api/payments/${r.id}/invoice','Invoice-${r.id}.pdf')" title="Download invoice"><i class="bi bi-file-earmark-text"></i></button>
+      ${r.claim ? `<button class="btn btn-sm btn-success ms-1" onclick="confirmClaim(${r.id})">Confirm</button><button class="btn btn-sm btn-outline-danger ms-1" onclick="rejectClaim(${r.id})">Not received</button>` : ''}
+      ${r.status !== 'paid' ? `<button class="btn btn-sm btn-outline-secondary ms-1" onclick="openRec(${r.id})">Record payment</button>` : ''}
+      ${r.receipt && r.status !== 'pending' ? `<button class="btn btn-sm btn-outline-secondary ms-1" onclick="getFile('/api/payments/${r.id}/receipt','Receipt-${esc(r.receipt)}.pdf')" title="Receipt"><i class="bi bi-receipt"></i></button>` : ''}</td></tr>`).join('')
+    || '<tr><td colspan="7" class="text-center text-secondary py-4">No payments recorded</td></tr>';
+  $('expRows').innerHTML = x.items.map(r => `<tr><td>${dateFmt(r.date)}</td><td>${esc(r.case_no)}</td><td>${esc(r.description)}<div class="small text-secondary">${esc(r.category)}</div></td><td>${inr(r.amount)}</td><td>${esc(r.status)}</td></tr>`).join('')
+    || '<tr><td colspan="5" class="text-center text-secondary py-4">No expenses recorded</td></tr>';
+  renderExtra();
+  const I = { Case: 'briefcase', Document: 'file-earmark-text', Payment: 'cash-coin', Expense: 'receipt', Progress: 'signpost-split', Consultation: 'calendar-check', Profile: 'person' };
+  $('actList').innerHTML = PD.activity.map(a => `<div class="ae"><i class="bi bi-${I[a.type] || 'circle'}"></i><div class="flex-grow-1"><b>${esc(a.title)}</b>${a.case_no ? ` <a class="small text-decoration-none" href="/static/workspace.html?id=${a.case_id}">${esc(a.case_no)}</a>` : ''}
+    ${a.details ? `<div class="small text-secondary">${esc(a.details)}</div>` : ''}</div><small class="text-muted text-nowrap">${dtFmt(a.at)}</small></div>`).join('') || '<div class="empty"><i class="bi bi-clock-history"></i>Nothing yet</div>';
+}
+
+// ---------- everything the lawyer needs to tell this client, without leaving the page
+const STAGES = ["Case Filed", "Notice Issued", "Defendant's Reply", "Evidence Submission", "Witness Examination", "Final Arguments", "Judgment Reserved", "Judgment Delivered", "Case Closed"];
+const EXPCATS = ['Court fees', 'Stamp duty', 'Filing / registry', 'Travel', 'Printing & copying', 'Courier', 'Expert / witness fees', 'Other'];
+const todayISO = () => new Date().toISOString().slice(0, 10);
+const caseSel = (name, openOnly) => {
+  const done = c => ['Closed', 'Disposed'].includes(c.status);
+  const cs = (C.cases || []).filter(c => !openOnly || !done(c)).sort((a, b) => done(a) - done(b));     // open cases come first
+  return `<select id="${name}" class="form-select" required>${cs.map(c => `<option value="${c.id}">${esc(c.case_no)} - ${esc(c.title)}</option>`).join('')}</select>`;
+};
+const fld = (cls, label, html, hint = '') => `<div class="${cls}"><label class="form-label">${label}</label>${html}${hint ? `<div class="form-text">${hint}</div>` : ''}</div>`;
+let onOk = null;
+function dlg(title, body, ok, save = 'Save') {
+  if (!(C.cases || []).length && !/no-case-ok/.test(body)) { toast('Create a case for this client first', 'danger'); return false; }
+  $('mT').textContent = title; $('mB').innerHTML = body; $('mOk').textContent = save; onOk = ok;
+  bootstrap.Modal.getOrCreateInstance($('mdl')).show(); return true;
+}
+$('mf').onsubmit = async e => {
+  e.preventDefault(); const b = $('mOk'); b.disabled = true;
+  try { await onOk(); bootstrap.Modal.getInstance($('mdl')).hide(); await loadPanel(); load(); } catch (x) { toast(x.message, 'danger'); } finally { b.disabled = false; }
+};
+const v = i => $(i).value;
+
+function openTask() {
+  dlg('Add a task', fld('col-12', 'Case', caseSel('f1', true)) + fld('col-12', 'Task *', '<input id="f2" class="form-control" required minlength="3" maxlength="150">') +
+    fld('col-12', 'Details', '<textarea id="f3" class="form-control" rows="2" maxlength="500"></textarea>') +
+    fld('col-md-6', 'Due date *', `<input id="f4" type="date" class="form-control" required min="${todayISO()}">`) +
+    fld('col-md-6', 'Who does it', '<select id="f5" class="form-select"><option value="client">The client</option><option value="lawyer">Me</option></select>', 'Tasks for the client appear in their portal.'),
+    async () => { await api('/api/deadlines', 'POST', { case_id: +v('f1'), title: v('f2').trim(), description: v('f3').trim(), due_date: v('f4'), assigned_to: v('f5') }); toast('Task added'); });
+}
+function openAppt() {
+  dlg('Add an appointment', fld('col-12', 'Case', caseSel('f1', false)) + fld('col-12', 'What is it for *', '<input id="f2" class="form-control" required minlength="2" maxlength="150" placeholder="e.g. Case discussion">') +
+    fld('col-md-6', 'Date *', `<input id="f3" type="date" class="form-control" required min="${todayISO()}">`) + fld('col-md-6', 'Start time *', '<input id="f4" type="time" class="form-control" required value="11:00">') +
+    fld('col-md-6', 'Length', '<select id="f5" class="form-select"><option value="30">30 minutes</option><option value="60" selected>1 hour</option><option value="90">1.5 hours</option></select>') +
+    fld('col-md-6', 'Where', '<input id="f6" class="form-control" maxlength="150" placeholder="Office, video link or phone">'),
+    async () => {
+      const s = new Date(v('f3') + 'T' + v('f4') + ':00'), e = new Date(s.getTime() + (+v('f5')) * 60000), p = n => String(n).padStart(2, '0');
+      const iso = d => `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`;
+      await api('/api/appointments', 'POST', { title: v('f2').trim(), kind: 'meeting', starts_at: iso(s), ends_at: iso(e), location: v('f6').trim(), case_id: +v('f1') }); toast('Appointment added. The client has been notified.');
+    });
+}
+function openUpd() {
+  dlg('Post a case update', fld('col-12', 'Case', caseSel('f1', true)) +
+    fld('col-md-7', 'Stage *', `<select id="f2" class="form-select">${STAGES.map(s => `<option>${esc(s)}</option>`).join('')}</select>`) + fld('col-md-5', 'Date *', `<input id="f3" type="date" class="form-control" required max="${todayISO()}" value="${todayISO()}">`) +
+    fld('col-12', '', '<div class="form-check"><input class="form-check-input" type="checkbox" id="f4"><label class="form-check-label" for="f4">This stage is completed</label></div>') +
+    fld('col-12', 'What happened (the client will read this) *', '<textarea id="f5" class="form-control" rows="3" required minlength="3" maxlength="1000"></textarea>') +
+    fld('col-md-7', 'Next action', '<input id="f6" class="form-control" maxlength="300">') + fld('col-md-5', 'Next action date', '<input id="f7" type="date" class="form-control">'),
+    async () => { await api(`/api/cases/${v('f1')}/progress`, 'POST', { stage: v('f2'), stage_status: $('f4').checked ? 'Completed' : 'In Progress', update_date: v('f3'), description: v('f5').trim(), next_action: v('f6').trim(), next_action_date: v('f7') || null }); toast('Update posted. The client has been notified.'); }, 'Post update');
+}
+function openPay() {
+  dlg('Add a fee', fld('col-12', 'Case', caseSel('f1', false)) + fld('col-md-6', 'Type', '<select id="f2" class="form-select"><option>Case fee</option><option>Consultation fee</option><option>Other</option></select>') +
+    fld('col-md-6', 'Amount (Rs.) *', '<input id="f3" type="number" min="1" step="0.01" class="form-control" required>') + fld('col-md-6', 'Due date', '<input id="f4" type="date" class="form-control">') +
+    fld('col-md-6', 'Note', '<input id="f5" class="form-control" maxlength="200" placeholder="e.g. First installment">'),
+    async () => { await api('/api/payments', 'POST', { case_id: +v('f1'), kind: v('f2'), amount: parseFloat(v('f3')), due_date: v('f4') || null, description: v('f5').trim() }); toast('Fee added. The client can see it in their portal.'); });
+}
+function openRec(pid) {
+  const r = PD.payments.items.find(x => x.id === pid), bal = r.amount - r.paid;
+  dlg('Record a payment received', `<div class="col-12 small text-secondary">${esc(r.case_no)} - ${esc(r.kind)}. Balance ${inr(bal)}.</div>` + fld('col-12', 'Amount received (Rs.) *', `<input id="f1" type="number" min="1" max="${bal}" step="0.01" class="form-control" required value="${bal}">`, 'Enter less than the balance for an installment.') +
+    fld('col-md-6', 'How was it paid? *', `<select id="f2" class="form-select"><option>Cash</option><option>UPI</option><option>Bank transfer</option><option>Cheque</option><option>Demand draft</option><option>Other</option></select>`) + fld('col-md-6', 'Reference', '<input id="f3" class="form-control" maxlength="60" placeholder="UPI ref, cheque no.">') + '<!--no-case-ok-->',
+    async () => { const a = parseFloat(v('f1')), m = { method: v('f2'), reference: v('f3').trim() }; await api(`/api/payments/${pid}/paid`, 'POST', a < bal ? { amount: a, ...m } : m); toast('Payment recorded. A receipt is ready.'); }, 'Record payment');
+}
+const confirmClaim = id => act(async () => { await api(`/api/payments/${id}/claim/confirm`, 'POST', {}); await loadPanel(); load(); }, 'Payment confirmed. A receipt is ready.');
+const rejectClaim = id => {
+  const reason = (prompt('Why was the payment not received? The client will see this.') || '').trim();
+  if (reason.length < 3) return toast('A reason is needed', 'warning');
+  act(async () => { await api(`/api/payments/${id}/claim/reject`, 'POST', { reason }); await loadPanel(); load(); }, 'The client was told the payment was not received');
+};
+function openExp() {
+  dlg('Add a case expense', fld('col-12', 'Case', caseSel('f1', false)) + fld('col-md-6', 'Category', `<select id="f2" class="form-select">${EXPCATS.map(c => `<option>${esc(c)}</option>`).join('')}</select>`) +
+    fld('col-md-6', 'Amount (Rs.) *', '<input id="f3" type="number" min="1" step="0.01" class="form-control" required>') + fld('col-12', 'Description *', '<input id="f4" class="form-control" required minlength="2" maxlength="200">') +
+    fld('col-md-6', 'Date *', `<input id="f5" type="date" class="form-control" required max="${todayISO()}" value="${todayISO()}">`) + fld('col-md-6', 'Status', '<select id="f6" class="form-select"><option>Paid</option><option>Pending</option></select>'),
+    async () => { if (!v('f5')) throw new Error('Please choose a valid expense date'); await api('/api/expenses', 'POST', { case_id: +v('f1'), category: v('f2'), description: v('f4').trim(), amount: parseFloat(v('f3')), expense_date: v('f5'), status: v('f6') }); toast('Expense added'); });
+}
+async function toggleTask(tid, done) { try { await api(`/api/deadlines/${tid}/done`, 'PATCH', { done }); await loadPanel(); } catch (e) { toast(e.message, 'danger'); } }
+function renderExtra() {
+  const E = { meeting: 'people', hearing: 'bank' };
+  const rows = PD.appointments;
+  $('apptList').innerHTML = rows.map(a => `<div class="ae"><i class="bi bi-${E[a.kind] || 'calendar-check'}"></i><div class="flex-grow-1"><b>${esc(a.title)}</b> ${a.upcoming ? '<span class="badge text-bg-success">Upcoming</span>' : '<span class="badge text-bg-secondary">Past</span>'}
+    <div class="small text-secondary">${dtFmt(a.start)}${a.location ? ' - ' + esc(a.location) : ''}${a.case_no ? ' - ' + esc(a.case_no) : ''}</div></div></div>`).join('') || '<div class="empty"><i class="bi bi-calendar2-x"></i>No appointments yet</div>';
+  $('taskRows').innerHTML = PD.tasks.map(t => `<tr><td><input type="checkbox" class="form-check-input" ${t.status === 'Completed' ? 'checked' : ''} onchange="toggleTask(${t.id},this.checked)" aria-label="Mark complete"></td>
+    <td>${esc(t.title)}<div class="small text-secondary">${esc(t.description)}</div></td><td>${esc(t.case_no)}</td><td class="${t.overdue ? 'text-danger' : ''}">${dateFmt(t.due)}${t.overdue ? ' (overdue)' : ''}</td>
+    <td><span class="badge text-bg-${t.assigned_to === 'client' ? 'warning' : 'secondary'}">${t.assigned_to === 'client' ? 'Client' : 'Me'}</span></td></tr>`).join('') || '<tr><td colspan="5" class="text-center text-secondary py-4">No tasks yet</td></tr>';
+  $('updList').innerHTML = PD.updates.map(u => `<div class="ae"><i class="bi bi-signpost-split"></i><div class="flex-grow-1"><b>${esc(u.stage)}</b> <span class="badge text-bg-${u.stage_status === 'Completed' ? 'success' : 'warning'}">${esc(u.stage_status)}</span>
+    <a class="small text-decoration-none ms-1" href="/static/workspace.html?id=${u.case_id}#progress">${esc(u.case_no)}</a>${u.voided ? ' <span class="badge text-bg-secondary">Reversed</span>' : ''}
+    <div>${esc(u.description)}</div>${u.next_action ? `<div class="small text-secondary">Next: ${esc(u.next_action)}${u.next_action_date ? ' by ' + dateFmt(u.next_action_date) : ''}</div>` : ''}</div><small class="text-muted text-nowrap">${dateFmt(u.update_date)}</small></div>`).join('')
+    || '<div class="empty"><i class="bi bi-signpost-split"></i>No updates yet. Post the first one when something happens in the case.</div>';
+}
+
+// ---------- required documents: what the case type needs, who uploads it, and where each one stands
+let chkTarget = null;
+async function loadChecklist() {
+  let P; try { P = await api('/api/clients/' + id + '/panel'); } catch (e) { return; }
+  const rows = P.checklist;
+  $('chk').innerHTML = rows.map(r => `<tr><td>${esc(r.case_no)}${['Closed', 'Disposed'].includes(r.case_status) ? ' <span class="badge text-bg-secondary">Closed</span>' : ''}</td>
+    <td class="fw-semibold">${esc(r.name)}${r.required ? '' : ' <span class="badge text-bg-light border">Optional</span>'}<div class="small text-secondary fw-normal">${esc(r.category)}${r.note ? ' - ' + esc(r.note) : ''}</div>
+      ${r.doc && r.doc.remarks ? `<div class="small text-danger fw-normal">${esc(r.doc.remarks)}</div>` : ''}</td>
+    <td><span class="badge text-bg-warning">Client</span></td>
+    <td><span class="badge text-bg-${SBADGE[r.status] || 'secondary'}">${SLABEL[r.status] || esc(r.status)}</span>${r.doc ? `<div class="small text-secondary">${esc(r.doc.name)} - ${esc(r.doc.uploaded)}</div>` : ''}${r.doc && r.doc.reviewed_by ? `<div class="small text-secondary">Reviewed by ${esc(r.doc.reviewed_by)}${r.doc.reviewed_at ? ' on ' + esc(r.doc.reviewed_at) : ''}</div>` : ''}</td>
+    <td class="text-end text-nowrap">${r.doc ? `<button class="btn btn-sm btn-outline-secondary" title="Preview" onclick="previewFile('/api/documents/${r.doc.id}/preview','${safe(r.doc.name)}')"><i class="bi bi-zoom-in"></i></button>` : ''}
+      ${r.doc ? `<select class="form-select form-select-sm d-inline-block ms-1 align-middle" style="width:150px" title="Review this document" onchange="chkReview(${r.doc.id},this)"><option value="">Review...</option><option value="Under Review">Start reviewing</option><option value="Reviewed">Mark reviewed</option><option value="Approved">Approve</option><option value="Correction">Needs correction</option><option value="Rejected">Reject</option></select>` : ''}
+      ${['Required', 'Rejected', 'Correction'].includes(r.status) ? `<button class="btn btn-sm btn-outline-secondary ms-1" title="Use this if the client gave you a paper or emailed copy" onclick="chkUpload(${r.id})"><i class="bi bi-upload me-1"></i>Upload for client</button>` : ''}</td></tr>`).join('')
+    || '<tr><td colspan="5" class="text-center text-secondary py-4">No required documents are set for this client\'s cases</td></tr>';
+  const open = {}; rows.forEach(r => { if (r.required && ['Required', 'Rejected', 'Correction'].includes(r.status) && !['Closed', 'Disposed'].includes(r.case_status)) open[r.case_id] = r.case_no; });
+  $('remindBtns').innerHTML = Object.entries(open).map(([cid_, no]) => `<button class="btn btn-outline-secondary btn-sm ms-1" onclick="remind(${cid_})"><i class="bi bi-bell me-1"></i>Remind client (${esc(no)})</button>`).join('');
+}
+function chkReview(docId, el) { const v = el.value; el.value = ''; if (v) setStatus(docId, v, el); }
+function chkUpload(itemId) { chkTarget = itemId; $('chkFile').value = ''; $('chkFile').click(); }
+$('chkFile').onchange = async () => {
+  const f = $('chkFile').files[0]; if (!f || !chkTarget) return;
+  const fd = new FormData(); fd.append('file', f);
+  try { const r = await fetch('/api/checklist/' + chkTarget + '/upload', { method: 'POST', headers: { Authorization: 'Bearer ' + me.access_token }, body: fd });
+    const j = await r.json(); if (!r.ok) throw new Error(typeof j.detail === 'string' ? j.detail : 'Upload failed');
+    toast('Uploaded for the client. You can now review it.'); refreshDocs();
+  } catch (e) { toast(e.message, 'danger'); }
+};
+async function remind(cid_) { try { const r = await api('/api/cases/' + cid_ + '/checklist/remind', 'POST'); toast('Reminder sent for ' + r.count + ' missing document(s)'); } catch (e) { toast(e.message, 'danger'); } }
+window.addEventListener('hashchange', () => goPT((location.hash || '#overview').slice(1)));
+drawPT(); if (ptab === 'messages') loadThread(); if (['money', 'activity', 'updates', 'tasks', 'meetings'].includes(ptab)) loadPanel();
+</script></body></html>
